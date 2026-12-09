@@ -30,8 +30,9 @@ TIPOS = {
     "frecuente": "Frecuentes",
     "especial": "Especiales (se hacen menos, gustan mucho)",
     "sugerencia": "Sugerencias (fuera del recetario de la casa)",
+    "acompañamiento": "Acompañamientos simples (pueden repetirse en la semana)",
     "no-va": "No va",
-}
+}  # any other tipo (e.g. "otro" for leftovers) is not listed in recetas.md
 TEMPORADAS = {"todo", "verano", "invierno", "fiestas"}
 PLURAL_UNITS = {"atado", "lata", "paquete", "frasco", "bolsa", "caja", "cabeza", "plancha", "pote"}
 GENERATED = "<!-- Generado por planner.py desde {src}. No editar a mano: editá el .toml y corré `python3 planner.py build`. -->"
@@ -93,7 +94,7 @@ def validate(path, menu, reglas, platos):
             if p is None:
                 errors.append(f"{where}: plato desconocido '{pid}'")
                 continue
-            if pid in seen:
+            if pid in seen and p.get("tipo") != "acompañamiento":
                 errors.append(f"{where}: {p['nombre']} se repite en la semana (ya está el {seen[pid]})")
             seen.setdefault(pid, f"{DIAS_LABEL[i]} {comida}")
             if p.get("tipo") == "no-va":
@@ -168,7 +169,7 @@ def shopping(menu, platos, extras):
         line = f"{item}: {fmt_qty(qty, unidad)}"
         if key in extra_keys:
             line += " (incluye extra semanal)"
-        by_section.setdefault(seccion, []).append(line)
+        by_section.setdefault(seccion, []).append((item, line))
     return by_section, sorted(despensa)
 
 
@@ -235,7 +236,7 @@ def render_menu(path, menu, platos, extras):
     for seccion in SECCIONES + sorted(set(by_section) - set(SECCIONES)):
         if seccion in by_section:
             out += ["", f"### {seccion}"]
-            out += [f"- [ ] {line}" for line in sorted(by_section[seccion])]
+            out += [f"- [ ] {line}" for _item, line in sorted(by_section[seccion])]
     if despensa:
         out += ["", "### Revisar en la despensa"]
         out += [f"- [ ] {item}" for item in despensa]

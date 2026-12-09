@@ -97,6 +97,14 @@ class PlannerTest(unittest.TestCase):
         root = self.project(slots=["a", "a"] + FILLERS)
         self.assertTrue(any("Plato A" in e and "repite" in e for e in self.errors(root)))
 
+    def test_side_dish_may_repeat(self):
+        extra = plato("s", tipo="acompañamiento")
+        root = self.project(extra, slots=["a", "b"] + FILLERS)
+        menu_path = root / "menus" / "2026-12-14.toml"
+        text = menu_path.read_text().replace('["a"]', '["a", "s"]').replace('["b"]', '["b", "s"]')
+        menu_path.write_text(text)
+        self.assertEqual(self.errors(root), [])
+
     def test_forbidden_tag(self):
         root = self.project(plato("t", tags=["tomate"]), slots=["t", "b"] + FILLERS)
         self.assertTrue(any("tomate" in e for e in self.errors(root)))

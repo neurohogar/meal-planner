@@ -1,0 +1,36 @@
+# Weekly menu. Dish ids live in ../recetas.toml. After editing run: python3 planner.py build
+inicio = 2026-12-14
+temporada = "verano"
+preparacion = [
+  "Domingo 13: remojar los garbanzos y cocinarlos el lunes para la ensalada.",
+  "Lunes: hacer pesto con albahaca, ajo, parmesano y aceite de oliva (dura 4-5 días en la heladera, tapado con aceite).",
+  "Miércoles: blanquear la acelga para los buñuelos del jueves.",
+]
+
+[dias.lunes]
+almuerzo = ["ensalada-garbanzos"]
+cena = ["fajitas"]
+
+[dias.martes]
+almuerzo = ["sandwich-mortadela"]
+cena = ["brocoli-pasta"]
+
+[dias.miercoles]
+almuerzo = ["avocado-toast"]
+cena = ["ensalada-cesar"]
+
+[dias.jueves]
+almuerzo = ["bunuelos-acelga", "ensalada-hojas"]
+cena = ["merluza", "arroz-peruana"]
+
+[dias.viernes]
+almuerzo = ["nachos-palta"]
+cena = ["tarta-zapallitos"]
+
+[dias.sabado]
+almuerzo = ["milanesa-berenjena", "ensalada-zanahoria"]
+cena = ["zapallitos-monio"]
+
+[dias.domingo]
+almuerzo = ["ensalada-rusa"]
+cena = ["milanesa-pechuga", "papas-horno"]
