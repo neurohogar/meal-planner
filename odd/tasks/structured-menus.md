@@ -14,12 +14,15 @@ Objective: apply the retro of 2026-12-09 (items 1-6). Branch: `feat/structured-m
 ## Tasks
 
 - [x] T1 S1-S6 baseline: commit existing markdown (47f43e8)
-- [ ] T2 S2,S4 planner script + tests (inline)
-- [ ] T3 S2,S3,S4 migrate data to TOML, regenerate markdown (inline)
-- [ ] T4 S2 pre-commit hook (inline)
-- [ ] T5 S1,S3,S5 AGENTS.md, project settings, profile/memory cleanup (inline)
+- [x] T2 S2,S4 planner script + tests (inline) — RED: ImportError / side-dish test failing; GREEN 13/13 (51cea18, 1ecce3b)
+- [x] T3 S2,S3,S4 migrate data to TOML, regenerate markdown (inline) — build+check exit 0 (1ecce3b)
+- [x] T4 S2 pre-commit hook (inline) — blocked a commit repeating César in week 1, exit 1 (73a14c0)
+- [x] T5 S1,S3,S5 AGENTS.md, project settings, profile/memory cleanup (inline) (see last commit)
+- [ ] T6 S6 price/season source — pending user decision: no authorized source available
 
 ## Log
 
 - L1 (2026-12-09, user): "hace todo" (after the retro listing items 1-6).
 - L2: memory decision for S5: built-in file memory wins; Engram plugin disabled for this project, so this document has no Engram mirror.
+- L3: shopping lists are now computed from per-dish ingredients, so quantities differ slightly from the hand-made lists; pantry items moved to "Revisar en la despensa".
+- L4: S5 verification pending: the Engram plugin opt-out in .claude/settings.json takes effect on the next session.

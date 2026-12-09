@@ -2,4 +2,10 @@
 
 # meal-planner
 
-Created in [T3 Code](https://t3.codes).
+Menús semanales y listas de compras. Las reglas y los platos están en `recetas.toml`; cada semana en `menus/<lunes>.toml`.
+
+```sh
+python3 planner.py build   # regenera recetas.md y menus/*.md
+python3 planner.py check   # valida las reglas de la casa
+git config core.hooksPath .githooks   # activa el chequeo antes de cada commit
+```
