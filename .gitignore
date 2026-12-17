@@ -1,7 +1,5 @@
-__pycache__/
-tmp/
-.metrics/
-tests/acceptance/generated/
-.atl/
-target/
-.coverage
+node_modules/
+dist/
+.env
+.env.*
+!.env.example

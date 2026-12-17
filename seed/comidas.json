@@ -1,0 +1,446 @@
+[
+  {
+    "fecha": "2026-12-14",
+    "momento": "almuerzo",
+    "receta": "Ensalada de garbanzos, palta, zanahoria rallada y cebolla morada",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-14",
+    "momento": "cena",
+    "receta": "Fajitas de pollo y verduras en tortillas de espinaca",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-15",
+    "momento": "almuerzo",
+    "receta": "Sándwich de mortadela, lechuga, queso y pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-15",
+    "momento": "cena",
+    "receta": "Brócoli con pasta y salsa blanca",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-16",
+    "momento": "almuerzo",
+    "receta": "Avocado toast con huevo revuelto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-16",
+    "momento": "cena",
+    "receta": "Ensalada César",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-17",
+    "momento": "almuerzo",
+    "receta": "Buñuelos de acelga",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-17",
+    "momento": "almuerzo",
+    "receta": "Ensalada de hojas",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-17",
+    "momento": "cena",
+    "receta": "Merluza al horno con ajo y perejil",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-17",
+    "momento": "cena",
+    "receta": "Arroz a la peruana (con ajo)",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-18",
+    "momento": "almuerzo",
+    "receta": "Nachos con palta",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-18",
+    "momento": "cena",
+    "receta": "Tarta de zapallitos",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-19",
+    "momento": "almuerzo",
+    "receta": "Milanesa de berenjena",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-19",
+    "momento": "almuerzo",
+    "receta": "Ensalada de zanahoria",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-19",
+    "momento": "cena",
+    "receta": "Zapallitos salteados con fideos moño",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-20",
+    "momento": "almuerzo",
+    "receta": "Ensalada rusa",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-20",
+    "momento": "cena",
+    "receta": "Milanesa de pechuga",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-20",
+    "momento": "cena",
+    "receta": "Papas al horno",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-21",
+    "momento": "almuerzo",
+    "receta": "Sándwich de mortadela, lechuga, queso y pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-21",
+    "momento": "almuerzo",
+    "receta": "Escabeche de berenjenas, cebollas y zanahorias",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-21",
+    "momento": "cena",
+    "receta": "Nuggets de pollo",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-21",
+    "momento": "cena",
+    "receta": "Ensalada de lechuga y zanahoria",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-22",
+    "momento": "almuerzo",
+    "receta": "Ensalada de arroz, huevo, atún y zanahoria",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-22",
+    "momento": "cena",
+    "receta": "Fideos con pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-23",
+    "momento": "almuerzo",
+    "receta": "Avocado toast con huevo revuelto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-23",
+    "momento": "cena",
+    "receta": "Wok de pollo y verduras",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-24",
+    "momento": "almuerzo",
+    "receta": "Nachos con palta",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-24",
+    "momento": "cena",
+    "receta": "Pionono de jamón, queso, palta y huevo",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-24",
+    "momento": "cena",
+    "receta": "Lomo de cerdo al horno",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-24",
+    "momento": "cena",
+    "receta": "Ensalada de hojas",
+    "orden": 2
+  },
+  {
+    "fecha": "2026-12-25",
+    "momento": "almuerzo",
+    "receta": "Carne fría y pionono que sobraron + ensalada",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-25",
+    "momento": "cena",
+    "receta": "Ensalada César",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-26",
+    "momento": "almuerzo",
+    "receta": "Garbanzos salteados con espinaca y huevo",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-26",
+    "momento": "cena",
+    "receta": "Milanesa de berenjena",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-26",
+    "momento": "cena",
+    "receta": "Papas al horno",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-27",
+    "momento": "almuerzo",
+    "receta": "Buñuelos de acelga",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-27",
+    "momento": "almuerzo",
+    "receta": "Ensalada de hojas",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-27",
+    "momento": "cena",
+    "receta": "Fajitas de pollo y verduras en tortillas de espinaca",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-28",
+    "momento": "almuerzo",
+    "receta": "Palta rellena de atún y huevo",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-28",
+    "momento": "cena",
+    "receta": "Brócoli con pasta y salsa blanca",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-29",
+    "momento": "almuerzo",
+    "receta": "Sándwich de mortadela, lechuga, queso y pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-29",
+    "momento": "cena",
+    "receta": "Milanesa de pechuga",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-29",
+    "momento": "cena",
+    "receta": "Ensalada rusa",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-30",
+    "momento": "almuerzo",
+    "receta": "Tortilla de papas",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-30",
+    "momento": "almuerzo",
+    "receta": "Ensalada de hojas",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-30",
+    "momento": "cena",
+    "receta": "Merluza al horno con ajo y perejil",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-30",
+    "momento": "cena",
+    "receta": "Arroz a la peruana (con ajo)",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-31",
+    "momento": "almuerzo",
+    "receta": "Ensalada de arroz, huevo, atún y zanahoria",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-31",
+    "momento": "cena",
+    "receta": "Pionono de pollo, lechuga y zanahoria",
+    "orden": 0
+  },
+  {
+    "fecha": "2026-12-31",
+    "momento": "cena",
+    "receta": "Peceto a la parrilla o al horno",
+    "orden": 1
+  },
+  {
+    "fecha": "2026-12-31",
+    "momento": "cena",
+    "receta": "Ensalada de hojas",
+    "orden": 2
+  },
+  {
+    "fecha": "2027-01-01",
+    "momento": "almuerzo",
+    "receta": "Carne fría y pionono que sobraron + ensalada",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-01",
+    "momento": "cena",
+    "receta": "Tarta de zapallitos",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-02",
+    "momento": "almuerzo",
+    "receta": "Ensalada de garbanzos, palta, zanahoria rallada y cebolla morada",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-02",
+    "momento": "cena",
+    "receta": "Zapallitos salteados con fideos moño",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-03",
+    "momento": "almuerzo",
+    "receta": "Avocado toast con huevo revuelto",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-03",
+    "momento": "cena",
+    "receta": "Fugazzeta casera (pizza de cebolla y queso, sin tomate)",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-04",
+    "momento": "almuerzo",
+    "receta": "Wrap de pollo, lechuga, zanahoria y queso en tortilla de espinaca",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-04",
+    "momento": "cena",
+    "receta": "Milanesa de berenjena",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-04",
+    "momento": "cena",
+    "receta": "Papas al horno",
+    "orden": 1
+  },
+  {
+    "fecha": "2027-01-05",
+    "momento": "almuerzo",
+    "receta": "Nachos con palta",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-05",
+    "momento": "cena",
+    "receta": "Fideos con pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-06",
+    "momento": "almuerzo",
+    "receta": "Tabulé de burgol con zapallito grillado y menta",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-06",
+    "momento": "cena",
+    "receta": "Ensalada César",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-07",
+    "momento": "almuerzo",
+    "receta": "Buñuelos de acelga",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-07",
+    "momento": "almuerzo",
+    "receta": "Ensalada de hojas",
+    "orden": 1
+  },
+  {
+    "fecha": "2027-01-07",
+    "momento": "cena",
+    "receta": "Brochetas de pollo y verduras",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-08",
+    "momento": "almuerzo",
+    "receta": "Sándwich de mortadela, lechuga, queso y pesto",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-08",
+    "momento": "cena",
+    "receta": "Nuggets de pollo",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-08",
+    "momento": "cena",
+    "receta": "Aritos de cebolla",
+    "orden": 1
+  },
+  {
+    "fecha": "2027-01-09",
+    "momento": "almuerzo",
+    "receta": "Ensalada de lentejas, zanahoria y huevo",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-09",
+    "momento": "cena",
+    "receta": "Fajitas de pollo y verduras en tortillas de espinaca",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-10",
+    "momento": "almuerzo",
+    "receta": "Ensalada rusa",
+    "orden": 0
+  },
+  {
+    "fecha": "2027-01-10",
+    "momento": "cena",
+    "receta": "Hamburguesas caseras de carne magra al plato + ensalada",
+    "orden": 0
+  }
+]

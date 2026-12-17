@@ -1,0 +1,919 @@
+[
+  {
+    "nombre": "Ensalada César",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Limón",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Parmesano o reggianito",
+        "cantidad": 50,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Yogur natural sin azúcar",
+        "cantidad": 1,
+        "unidad": "pote"
+      },
+      {
+        "nombre": "Ajo"
+      }
+    ],
+    "hc_g": 15,
+    "nota": "Aderezo liviano de yogur, ajo, limón y parmesano"
+  },
+  {
+    "nombre": "Fajitas de pollo y verduras en tortillas de espinaca",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 500,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Morrón rojo",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Morrón verde",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Tortillas de espinaca",
+        "cantidad": 4
+      },
+      {
+        "nombre": "Especias: comino y pimentón dulce"
+      }
+    ],
+    "hc_g": 45,
+    "nota": "Condimento suave, sin picante"
+  },
+  {
+    "nombre": "Sándwich de mortadela, lechuga, queso y pesto",
+    "ingredientes": [
+      {
+        "nombre": "Mortadela",
+        "cantidad": 150,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Queso de máquina",
+        "cantidad": 100,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Parmesano o reggianito",
+        "cantidad": 30,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 0.5
+      },
+      {
+        "nombre": "Albahaca",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Pan para sándwich",
+        "cantidad": 1,
+        "unidad": "paquete"
+      },
+      {
+        "nombre": "Aceite de oliva"
+      }
+    ],
+    "hc_g": 40,
+    "nota": "Máximo 1-2 veces por semana (grasa). Pesto casero: albahaca, ajo, parmesano y aceite de oliva"
+  },
+  {
+    "nombre": "Burgol con calabaza y queso mantecoso",
+    "ingredientes": [],
+    "hc_g": 45,
+    "nota": "En verano: tabulé de burgol frío"
+  },
+  {
+    "nombre": "Zapallitos salteados con fideos moño",
+    "ingredientes": [
+      {
+        "nombre": "Zapallitos",
+        "cantidad": 500,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 150,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Fideos moño",
+        "cantidad": 140,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Parmesano o reggianito",
+        "cantidad": 30,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 50,
+    "nota": "70 g de fideos secos por persona"
+  },
+  {
+    "nombre": "Arroz a la peruana (con ajo)",
+    "ingredientes": [
+      {
+        "nombre": "Arroz largo fino",
+        "cantidad": 100,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Ajo"
+      }
+    ],
+    "hc_g": 40,
+    "nota": "Guarnición. 50 g de arroz seco por persona"
+  },
+  {
+    "nombre": "Brócoli con pasta y salsa blanca",
+    "ingredientes": [
+      {
+        "nombre": "Brócoli",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Fideos",
+        "cantidad": 140,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Leche descremada",
+        "cantidad": 500,
+        "unidad": "ml"
+      },
+      {
+        "nombre": "Parmesano o reggianito",
+        "cantidad": 30,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Maicena"
+      },
+      {
+        "nombre": "Nuez moscada"
+      }
+    ],
+    "hc_g": 55,
+    "nota": "Salsa blanca liviana: leche descremada y maicena, poca manteca, nuez moscada. 70 g de fideos secos por persona"
+  },
+  {
+    "nombre": "Tarta de zapallitos",
+    "ingredientes": [
+      {
+        "nombre": "Zapallitos",
+        "cantidad": 600,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 3
+      },
+      {
+        "nombre": "Tapas de tarta",
+        "cantidad": 1,
+        "unidad": "paquete"
+      }
+    ],
+    "hc_g": 35
+  },
+  {
+    "nombre": "Buñuelos de acelga",
+    "ingredientes": [
+      {
+        "nombre": "Acelga",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 100,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Harina leudante"
+      }
+    ],
+    "hc_g": 25,
+    "nota": "Al horno en vez de fritos"
+  },
+  {
+    "nombre": "Nuggets de pollo",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Pan rallado"
+      }
+    ],
+    "hc_g": 20,
+    "nota": "Al horno en vez de fritos"
+  },
+  {
+    "nombre": "Nachos con palta",
+    "ingredientes": [
+      {
+        "nombre": "Nachos de maíz",
+        "cantidad": 1,
+        "unidad": "bolsa"
+      },
+      {
+        "nombre": "Palta",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Cebolla morada",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Limón",
+        "cantidad": 1
+      }
+    ],
+    "hc_g": 40,
+    "nota": "Guacamole sin tomate, cilantro ni picante: palta, cebolla, limón y sal"
+  },
+  {
+    "nombre": "Aritos de cebolla",
+    "ingredientes": [
+      {
+        "nombre": "Cebolla",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Pan rallado"
+      }
+    ],
+    "hc_g": 15,
+    "nota": "Al horno en vez de fritos"
+  },
+  {
+    "nombre": "Milanesa de pechuga",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Pan rallado"
+      }
+    ],
+    "hc_g": 10,
+    "nota": "Al horno"
+  },
+  {
+    "nombre": "Avocado toast con huevo revuelto",
+    "ingredientes": [
+      {
+        "nombre": "Palta",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 4
+      },
+      {
+        "nombre": "Pan de masa madre o integral",
+        "cantidad": 1
+      }
+    ],
+    "hc_g": 30,
+    "nota": "Buen almuerzo liviano"
+  },
+  {
+    "nombre": "Papas al horno",
+    "ingredientes": [
+      {
+        "nombre": "Papas",
+        "cantidad": 600,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 35,
+    "nota": "Guarnición"
+  },
+  {
+    "nombre": "Milanesa de berenjena",
+    "ingredientes": [
+      {
+        "nombre": "Berenjenas",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Pan rallado"
+      }
+    ],
+    "hc_g": 15,
+    "nota": "Al horno"
+  },
+  {
+    "nombre": "Fideos con pesto",
+    "ingredientes": [
+      {
+        "nombre": "Fideos",
+        "cantidad": 140,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Albahaca",
+        "cantidad": 2,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Parmesano o reggianito",
+        "cantidad": 50,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Ajo"
+      },
+      {
+        "nombre": "Aceite de oliva"
+      }
+    ],
+    "hc_g": 55,
+    "nota": "70 g de fideos secos por persona. Aprovechar el pesto casero de la semana"
+  },
+  {
+    "nombre": "Ensalada rusa",
+    "ingredientes": [
+      {
+        "nombre": "Papas",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Arvejas",
+        "cantidad": 1,
+        "unidad": "lata"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Mayonesa"
+      }
+    ],
+    "hc_g": 25,
+    "nota": "Mayonesa mezclada con yogur natural para alivianarla. Sola como almuerzo con huevo duro, o de guarnición"
+  },
+  {
+    "nombre": "Escabeche de berenjenas, cebollas y zanahorias",
+    "ingredientes": [
+      {
+        "nombre": "Berenjenas",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Vinagre de alcohol"
+      }
+    ],
+    "hc_g": 5,
+    "nota": "Conserva: se hace una tanda y dura semanas en la heladera. El vinagre les cae bien"
+  },
+  {
+    "nombre": "Sopa ramen",
+    "ingredientes": []
+  },
+  {
+    "nombre": "Sopa Knorr de calabaza Balance",
+    "ingredientes": [],
+    "nota": "Solo para Reimon: a Agus no le gusta"
+  },
+  {
+    "nombre": "Pastel de papas",
+    "ingredientes": [],
+    "nota": "Con carne picada magra para que no caiga pesado"
+  },
+  {
+    "nombre": "Panzanella",
+    "ingredientes": [],
+    "hc_g": 40,
+    "nota": "En pausa: lleva tomate. Medir el pan: es casi todo el carbohidrato"
+  },
+  {
+    "nombre": "Tortilla de papas",
+    "ingredientes": [
+      {
+        "nombre": "Papas",
+        "cantidad": 600,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 5
+      }
+    ],
+    "hc_g": 30,
+    "nota": "Les encanta. En invierno caliente; en verano fría de heladera (hacerla la noche anterior)"
+  },
+  {
+    "nombre": "Pionono de jamón, queso, palta y huevo",
+    "ingredientes": [
+      {
+        "nombre": "Plancha de pionono",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Jamón cocido",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Queso de máquina",
+        "cantidad": 150,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Palta",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 0.5
+      },
+      {
+        "nombre": "Mayonesa"
+      }
+    ],
+    "hc_g": 20,
+    "nota": "Sin tomate. Armarlo el día anterior"
+  },
+  {
+    "nombre": "Pionono de pollo, lechuga y zanahoria",
+    "ingredientes": [
+      {
+        "nombre": "Plancha de pionono",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 0.5
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Mayonesa"
+      }
+    ],
+    "hc_g": 20,
+    "nota": "Sin tomate. Armarlo el día anterior"
+  },
+  {
+    "nombre": "Lomo de cerdo al horno",
+    "ingredientes": [
+      {
+        "nombre": "Lomo de cerdo",
+        "cantidad": 1000,
+        "unidad": "g"
+      }
+    ],
+    "nota": "Corte magro. 1 kg alcanza para la cena y las sobras"
+  },
+  {
+    "nombre": "Peceto a la parrilla o al horno",
+    "ingredientes": [
+      {
+        "nombre": "Peceto o colita de cuadril",
+        "cantidad": 1200,
+        "unidad": "g"
+      }
+    ],
+    "nota": "Corte magro (o colita de cuadril). 1,2 kg alcanza para la cena y las sobras"
+  },
+  {
+    "nombre": "Ensalada de garbanzos, palta, zanahoria rallada y cebolla morada",
+    "ingredientes": [
+      {
+        "nombre": "Garbanzos secos",
+        "cantidad": 250,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Palta",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Cebolla morada",
+        "cantidad": 1
+      }
+    ],
+    "hc_g": 30,
+    "nota": "Remojar los garbanzos la noche anterior"
+  },
+  {
+    "nombre": "Merluza al horno con ajo y perejil",
+    "ingredientes": [
+      {
+        "nombre": "Filet de merluza",
+        "cantidad": 600,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Perejil",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Ajo"
+      }
+    ],
+    "hc_g": 5
+  },
+  {
+    "nombre": "Tabulé de burgol con zapallito grillado y menta",
+    "ingredientes": [
+      {
+        "nombre": "Burgol",
+        "cantidad": 150,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zapallitos",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Menta",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Perejil",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Limón",
+        "cantidad": 1
+      }
+    ],
+    "hc_g": 35
+  },
+  {
+    "nombre": "Wok de pollo y verduras",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zapallitos",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Brócoli",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Morrón rojo",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 150,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Salsa de soja"
+      }
+    ],
+    "hc_g": 15
+  },
+  {
+    "nombre": "Garbanzos salteados con espinaca y huevo",
+    "ingredientes": [
+      {
+        "nombre": "Garbanzos secos",
+        "cantidad": 250,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Espinaca",
+        "cantidad": 1,
+        "unidad": "atado"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Ajo"
+      }
+    ],
+    "hc_g": 30,
+    "nota": "Remojar los garbanzos la noche anterior"
+  },
+  {
+    "nombre": "Hamburguesas caseras de carne magra al plato + ensalada",
+    "ingredientes": [
+      {
+        "nombre": "Carne picada magra",
+        "cantidad": 600,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 5
+  },
+  {
+    "nombre": "Ensalada de lentejas, zanahoria y huevo",
+    "ingredientes": [
+      {
+        "nombre": "Lentejas",
+        "cantidad": 250,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Cebolla morada",
+        "cantidad": 1
+      }
+    ],
+    "hc_g": 30
+  },
+  {
+    "nombre": "Wrap de pollo, lechuga, zanahoria y queso en tortilla de espinaca",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 300,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Tortillas de espinaca",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Queso de máquina",
+        "cantidad": 100,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Lechuga",
+        "cantidad": 0.5
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 150,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 25
+  },
+  {
+    "nombre": "Palta rellena de atún y huevo",
+    "ingredientes": [
+      {
+        "nombre": "Palta",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Atún al natural",
+        "cantidad": 1,
+        "unidad": "lata"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Mayonesa"
+      }
+    ],
+    "hc_g": 5
+  },
+  {
+    "nombre": "Ensalada de arroz, huevo, atún y zanahoria",
+    "ingredientes": [
+      {
+        "nombre": "Arroz largo fino",
+        "cantidad": 120,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Atún al natural",
+        "cantidad": 1,
+        "unidad": "lata"
+      },
+      {
+        "nombre": "Huevos",
+        "cantidad": 2
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 200,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 40
+  },
+  {
+    "nombre": "Fugazzeta casera (pizza de cebolla y queso, sin tomate)",
+    "ingredientes": [
+      {
+        "nombre": "Prepizza",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Mozzarella",
+        "cantidad": 400,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 500,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 60
+  },
+  {
+    "nombre": "Brochetas de pollo y verduras",
+    "ingredientes": [
+      {
+        "nombre": "Pechuga de pollo",
+        "cantidad": 500,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Morrón rojo",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Morrón verde",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Cebolla",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Zapallitos",
+        "cantidad": 200,
+        "unidad": "g"
+      },
+      {
+        "nombre": "Palitos de brochette"
+      }
+    ],
+    "hc_g": 10
+  },
+  {
+    "nombre": "Ensalada de hojas",
+    "ingredientes": [
+      {
+        "nombre": "Lechuga",
+        "cantidad": 1
+      }
+    ]
+  },
+  {
+    "nombre": "Ensalada de lechuga y zanahoria",
+    "ingredientes": [
+      {
+        "nombre": "Lechuga",
+        "cantidad": 1
+      },
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 150,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 5
+  },
+  {
+    "nombre": "Ensalada de zanahoria",
+    "ingredientes": [
+      {
+        "nombre": "Zanahoria",
+        "cantidad": 300,
+        "unidad": "g"
+      }
+    ],
+    "hc_g": 10
+  },
+  {
+    "nombre": "Carne fría y pionono que sobraron + ensalada",
+    "ingredientes": [],
+    "hc_g": 20
+  }
+]

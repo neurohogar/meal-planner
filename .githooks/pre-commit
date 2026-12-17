@@ -1,6 +1,0 @@
-#!/bin/sh
-# Validates menus against the house rules and checks the generated markdown is up to date.
-# Enable once per clone: git config core.hooksPath .githooks
-set -e
-python3 planner.py check
-python3 -m unittest discover -s tests -q
