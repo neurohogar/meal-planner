@@ -71,16 +71,160 @@
 
 ## Artifacts
 
+- Gherkin: `features/entrar.feature` (S1, S2, S3, S4, S7, S11, S16, S32), `features/grupo.feature` (S4, S6, S8, S9, S10, S11, S12, S13, S23, S24), `features/invitacion.feature` (S5, S6, S11, S14, S15, S16, S17, S18, S19, S20, S21, S22, S31, S32, S33), `features/sacar.feature` (S6, S14, S23, S25, S26, S27, S28, S33, S34), `features/salir.feature` (S22, S28, S29, S30, S31, S32)
+- QA: `qa/entrar-y-grupos.md` (un procedimiento para los cinco features; su script es `e2e/entrar-y-grupos.spec.ts`)
+
+Solo en QA, porque en Gherkin no aporta:
+
+- S3: que «Cerrar sesión» valga solo para ese dispositivo (flujo 8).
+- S13: la foto o la inicial de cada miembro (flujos 1 y 2). El orden de llegada sí está en Gherkin.
+- S33 y S34: que el cambio aparezca sin recargar (flujos 2 a 6). Qué ve cada persona después del cambio sí está en Gherkin.
+- S4: crear un grupo sin conexión (flujo 9).
+
+Sin verificar en esta feature:
+
+- S27, S29, S30: «lo cargado» todavía no existe, porque recetas, calendario y compras llegan con las features 2 a 4. Acá se verifica que el grupo queda o desaparece.
+- S1 y S4 con Google de verdad: en modo qa no hay Google. Es una prueba manual al final de `qa/entrar-y-grupos.md`.
+
+Cómo se leyó el spec donde no era literal:
+
+- El spec no fija el texto de los avisos de entrada fallida y de acción fallida, ni el del error del nombre. Los elige `core`, en castellano rioplatense.
+- S30: el aviso de borrado reemplaza a la pregunta común de «Salir del grupo», que promete poder volver. En el cambio de grupo (S19) se muestran las dos: la pregunta y el aviso.
+- S6: sin sesión no se muestra nada del grupo del link, ni el nombre ni si el link sirve. El link se resuelve después de entrar.
+- S27: el aviso «Ya no estás en el grupo «X».» es solo para quien fue sacado, no para quien salió o se cambió desde otro dispositivo.
+
 ### Traceability (@s ↔ test)
 
+- S1: entrar «entrar 1»
+- S2: entrar «entrar 3»
+- S3: entrar «entrar 4»; QA flujo 8
+- S4: entrar «entrar 2»; grupo «grupo 6»; QA flujo 9
+- S5: invitacion «invitacion 5, invitacion 7»
+- S6: grupo «grupo 5»; invitacion «invitacion 5»; sacar «sacar 3»
+- S7: entrar «entrar 1»
+- S8: grupo «grupo 1, grupo 2, grupo 3»
+- S9: grupo «grupo 4»
+- S10: grupo «grupo 1, grupo 4»
+- S11: entrar «entrar 2»; grupo «grupo 1»; invitacion «invitacion 1, invitacion 5»
+- S12: grupo «grupo 4»
+- S13: grupo «grupo 4»; QA flujos 1 y 2
+- S14: invitacion «invitacion 1, invitacion 3»; sacar «sacar 1, sacar 5»
+- S15: invitacion «invitacion 3»
+- S16: entrar «entrar 2»; invitacion «invitacion 1»
+- S17: invitacion «invitacion 2»
+- S18: invitacion «invitacion 5, invitacion 6»
+- S19: invitacion «invitacion 7»
+- S20: invitacion «invitacion 7, invitacion 8»
+- S21: invitacion «invitacion 4»
+- S22: invitacion «invitacion 4, invitacion 7»; salir «salir 3»
+- S23: grupo «grupo 4»; sacar «sacar 6»
+- S24: grupo «grupo 4»
+- S25: sacar «sacar 2»
+- S26: sacar «sacar 1, sacar 5»
+- S27: sacar «sacar 3, sacar 4»
+- S28: sacar «sacar 6, sacar 7»; salir «salir 4»
+- S29: salir «salir 1, salir 2»
+- S30: salir «salir 3»
+- S31: invitacion «invitacion 9, invitacion 10»; salir «salir 4, salir 5»
+- S32: entrar «entrar 4»; invitacion «invitacion 7»; salir «salir 3»
+- S33: invitacion «invitacion 3»; sacar «sacar 1»; QA flujos 2 a 6
+- S34: sacar «sacar 3»; QA flujo 5
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/`
+
+Decisiones puras y textos. Sin Supabase, navegador ni Svelte, y sincrónicas: las usan por igual el repositorio en memoria de `acceptance` y las pantallas de `ui`.
+
+**Rules**:
+- Nombre del grupo (S8): se recorta al principio y al final, y después tiene que tener entre 1 y 40 caracteres. Devuelve el nombre recortado o el error.
+- Qué pantalla se ve (S7, S11): entrada sin sesión; sin grupo con sesión y sin grupo; la del grupo si tiene uno.
+- Qué pasa al abrir un link, según la persona y el link:
+
+| Persona | Link | Resultado |
+|---|---|---|
+| Sin sesión | cualquiera | Pantalla de entrada. La invitación se guarda, también si la entrada falla o se cancela, y se resuelve al entrar (S4, S16) |
+| Sin grupo | válido | Queda unida, sin preguntar (S16) |
+| En «X» | de «X» | Pantalla de «X», sin pregunta ni aviso (S17) |
+| En «X» | de «Y» | Pregunta de cambio (S18), con el aviso de borrado si es la última de «X» (S19) |
+| Con o sin grupo | inexistente, reemplazado o de un grupo borrado | Mensaje de S21, y su grupo no cambia |
+
+- Salir y cambiar de grupo (S20, S30, S31): se decide con los miembros que hay al confirmar y con lo que se le avisó a la persona.
+
+| Al confirmar | ¿Vio el aviso de borrado? | Resultado |
+|---|---|---|
+| Quedan otros miembros | sí o no | Se va; el grupo sigue |
+| Es la última | sí | Se va y el grupo se borra. En un cambio, solo si el pase se concretó |
+| Es la última | no | No cambia nada; se le muestra el aviso de borrado y tiene que confirmar otra vez |
+
+- Miembros (S13): orden de llegada. Quien vuelve llega de nuevo, al final. Inicial del nombre para quien no tiene foto.
+- Permiso de sacar (S10, S23, S24, S28): lo tiene quien creó el grupo; si se va, pasa a quien lleva más tiempo de los que quedan. Volver no lo devuelve. «Sacar» va junto a cada otro miembro y solo lo ve quien tiene el permiso.
+- Sacar (S26) genera un link nuevo. Salir y cambiar de grupo no lo cambian.
+- Textos literales, con las comillas «» y la puntuación del spec: la pregunta de S18, los avisos de borrado de S19 y S30, el mensaje de S21, la pregunta de S25, el aviso de S27 y la pregunta de S29. Los que el spec no fija (entrada fallida, acción fallida, error del nombre y la línea de S7) los escribe `core`.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/steps/`, `acceptance/equivalence.ts`
+
+**Features to connect**: `features/entrar.feature`, `features/grupo.feature`, `features/invitacion.feature`, `features/sacar.feature`, `features/salir.feature`
+
+Repositorio en memoria con personas, sesiones, grupos, links y la pantalla que ve cada persona. Toda decisión y todo texto salen de `core`; los pasos no repiten reglas. Los pasos son sincrónicos.
+
+**New steps** (`P` es una persona, `G` un grupo; cualquier valor puede venir de `Examples`):
+
+Estado inicial. Quien se nombra ya entró y tiene la app abierta, salvo que el paso diga otra cosa.
+- `el grupo "G" con P, P…`: en orden de llegada; la primera lo creó y tiene el permiso.
+- `P no tiene grupo`; `P todavía no entró`; `P tiene la app abierta`; `P tiene la app cerrada`.
+
+Acciones.
+- `P abre la app`; `P cierra la app y la vuelve a abrir`.
+- `P toca "Entrar con Google" y elige su cuenta`, `… y cancela`, `… y Google falla`.
+- `P crea un grupo con el nombre "N"`: cada «·» del valor es un espacio.
+- `P abre el link de "G"`: el vigente. `P abre el link nuevo de "G"`: el vigente después de un cambio. `P abre el link anterior de "G"`: el reemplazado.
+- `P abre un link que no existe`; `P abre un link reemplazado de "G"` (el paso reemplaza el link y abre el viejo); `P abre el link de un grupo borrado` (el paso crea el grupo y lo borra).
+- `P toca "Nuevo link"`, `"Salir del grupo"`, `"Cerrar sesión"`; `P toca "Sacar" junto a P`. Las acciones con pregunta no se concretan hasta `P confirma`; `P cancela` las descarta.
+- `P saca a P`, `P sale del grupo`, `P se pasa a "G"`: la acción completa, con su confirmación.
+- `P quiere generar un link nuevo | sacar a P | salir del grupo y la acción falla`: la acción completa, confirmada, con el repositorio fallando.
+- `… antes de que P confirme`, con P mirando la pregunta: `se corta la conexión`, `P genera un link nuevo`, `P se suma a "G"`, `P sale de "G"`.
+
+Resultados.
+- `P ve la pantalla de entrada`, `P ve la pantalla sin grupo`, `P ve la pantalla del grupo "G"`.
+- `P ve la opción "Crear un grupo"`; `P ve que para sumarse a un grupo existente tiene que abrir su link` (la línea de `core`).
+- `P ve estos miembros: P, P…`: la lista completa, en orden, como la ve P en su grupo.
+- `P queda en "G"`, `P queda en ningún grupo`; `el grupo "G" ya no existe`: no está en el repositorio y su link ya no sirve.
+- `P ve la pregunta "…"`, `P ve el aviso de borrado "…"`, `P ve el mensaje "…"`: texto exacto.
+- `P no ve ningún aviso de borrado`; `P no ve ninguna pregunta ni aviso`.
+- `P ve un aviso de que no pudo entrar | la acción falló | el link ya no sirve`: el último es el mensaje de S21.
+- `P ve un error en el nombre`.
+- `P ve el link nuevo de "G"`: ve el vigente, y es distinto del que había al empezar el escenario. `el link de "G" sigue siendo el mismo`; `P y P ven links de invitación distintos`.
+- `P ve el botón "Sacar" junto a: P, P… | nadie`; `en "G" solo P puede sacar a otros`.
+- `P puede copiar el link, generar uno nuevo y salir del grupo`; `P no puede cambiar el nombre del grupo`: según las acciones que ofrece la pantalla del grupo.
+- `P no ve el nombre, los miembros ni el link de "G"`: nada de lo que recibe P trae datos de «G».
+
+**Notes**:
+- El runtime busca el patrón en el texto sin reemplazar y solo reemplaza una captura que sea entera un `<columna>`. En estos pasos la columna es una frase y el patrón tiene que aceptarla: `<persona> abre <link>`, `<persona> <se_va>`, `<persona> queda en <grupo>` (la celda puede ser `ningún grupo` o `"Oficina"`, con comillas), `<problema> antes de que Caro confirme`, `Caro ve un aviso de que <aviso>`, `Ana quiere <accion> y la acción falla`, `Ana toca "Entrar con Google" y <problema>`. Un valor desconocido hace fallar el paso.
+- `acceptance/equivalence.ts` no existe y `acceptance-mutate` lo necesita. Son equivalentes las mutaciones de `escrito` que dejan el mismo resultado: en `grupo 1`, las que recortadas dan el mismo `guardado`; en `grupo 2`, las que siguen siendo inválidas.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/`, `src/App.svelte`, `src/main.ts`, `src/app.css`, `src/adapters/`, `index.html`, `public/`, `supabase/migrations/`, `supabase/tests/`, `supabase/seed.sql`, `supabase/config.jsonc`, `.env.example`, `package.json`, `package-lock.json`, `vite.config.ts`
+
+**Visible behavior**: las cuatro pantallas de «Pantallas» en `docs/spec.md` y los recorridos de `qa/entrar-y-grupos.md`. Las decisiones y los textos salen de `core`.
+
+**Rules**:
+- El link es `<url de la app>/?unirse=<código>`, con un código aleatorio imposible de adivinar y sin vencimiento. La invitación pendiente sobrevive a la ida a Google y a una entrada fallida o cancelada. Se descarta al resolverse o al cancelar la pregunta: recargar no vuelve a preguntar.
+- La base garantiza las reglas; la pantalla sola no alcanza:
+  - Una persona está en un solo grupo (S5), y el nombre cumple S8 también en la base.
+  - Con Row Level Security, cada persona lee solo su grupo y sus miembros (S6). Las tablas no se escriben directo: crear, unirse o cambiar, generar link, sacar y salir son funciones de la base que comprueban quién llama.
+  - El nombre de un grupo ajeno se obtiene solo con su código vigente y con sesión, para la pregunta de S18.
+  - Solo quien tiene el permiso puede sacar, y sacar cambia el link en la misma operación (S23, S26).
+  - Salir y cambiar de grupo son atómicos y reciben si la persona vio el aviso de borrado. La función bloquea el grupo, cuenta los miembros en ese momento y aplica la tabla de `core` (S20, S31). Dos personas que salen a la vez, o una que sale mientras otra se suma, no dejan un grupo vacío ni borran uno con miembros.
+  - Al irse quien tiene el permiso, pasa a quien lleva más tiempo en la misma operación (S28).
+  - Borrar el grupo borra todo lo suyo. Las tablas de las features siguientes cuelgan del grupo con borrado en cascada.
+- Pruebas pgTAP en `supabase/tests/` (`npm run test:db`) para cada garantía: que alguien de otro grupo, alguien sin grupo y alguien sin sesión no lean ni cambien nada; quién puede sacar; link reemplazado y de grupo borrado; un solo grupo por persona; última persona con y sin aviso, al salir y al cambiar; a quién pasa el permiso.
+- Sincronización (S33, S34): miembros, link y permiso se actualizan sin recargar. A quien sacan, el aviso tiene que llegarle aunque ya no tenga permiso de leer el grupo, y solo a quien sacan. Al recuperar la conexión o volver a la app se lee todo de nuevo.
+- «Cerrar sesión» cierra solo la sesión de ese dispositivo (S3).
+- Si una acción falla, la pantalla muestra el aviso de `core` y queda como estaba (S4). No se muestra un cambio antes de que la base lo confirme.
+- Modo qa: la pantalla de entrada ofrece además mail y contraseña para usuarios de prueba. Una contraseña incorrecta sigue el mismo camino que una entrada fallida con Google: aviso y la invitación se conserva. Los usuarios son Ana (con foto, servida por la app), Beto, Caro y Dani (sin foto), con su nombre en los mismos datos de perfil que completa Google. El formulario no existe en el build de producción.
+- `.env.example` lista las variables de Supabase. `.env.*` está ignorado por git: el modo qa tiene que andar con el Supabase local sin un archivo sin commitear.
+- El documento de diseño (`docs/superpowers/specs/`) dice que un grupo sin miembros queda guardado y que no hay permisos distintos. Ya no vale: manda `docs/spec.md`.
 
 ## Log
 
