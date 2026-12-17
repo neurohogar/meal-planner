@@ -1,4 +1,8 @@
-export { createWorld, type StepDefinition, type World } from './world'
+import { pasosDeAcciones } from './acciones'
+import { pasosDeEstado } from './estado'
+import { pasosDeResultados } from './resultados'
 import type { StepDefinition } from './world'
 
-export const steps: StepDefinition[] = []
+export { createWorld, type StepDefinition, type World } from './world'
+
+export const steps: StepDefinition[] = [...pasosDeEstado, ...pasosDeAcciones, ...pasosDeResultados]

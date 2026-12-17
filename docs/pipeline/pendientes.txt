@@ -1,5 +1,0 @@
-entrar
-grupo
-invitacion
-sacar
-salir
