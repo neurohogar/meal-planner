@@ -75,7 +75,11 @@ async function leerTodo(conAvisoDeSacado: boolean): Promise<void> {
   const lectura = leer(numero, conAvisoDeSacado)
   lecturaEnCurso = lectura.catch(() => {})
   await lectura
-  // Si llegó una lectura más nueva, se espera: quien llama decide con lo último, no con lo viejo.
+  await esperarLaLecturaMasNueva(numero)
+}
+
+/** Si llegó una lectura más nueva, se espera: quien llama decide con lo último, no con lo viejo. */
+async function esperarLaLecturaMasNueva(numero: number): Promise<void> {
   while (numero !== ultimaLectura) {
     const pendiente = lecturaEnCurso
     await pendiente
@@ -83,13 +87,15 @@ async function leerTodo(conAvisoDeSacado: boolean): Promise<void> {
   }
 }
 
+function aplicarGrupoLeido(grupo: Grupo | null) {
+  estado.grupo = grupo
+  if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
+}
+
 async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
   const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
   // Una respuesta vieja no pisa a una más nueva; el aviso de sacado se muestra igual.
-  if (numero === ultimaLectura) {
-    estado.grupo = grupo
-    if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
-  }
+  if (numero === ultimaLectura) aplicarGrupoLeido(grupo)
   if (avisos.length > 0) {
     if (conAvisoDeSacado && grupo === null) estado.aviso = avisoDeSacado(avisos[avisos.length - 1]!)
     await descartarAvisos()
