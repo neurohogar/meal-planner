@@ -65,12 +65,31 @@ function limpiarAvisos() {
   estado.mensaje = null
 }
 
+let ultimaLectura = 0
+let lecturaEnCurso: Promise<void> = Promise.resolve()
+
 /** Lo que muestra la pantalla es lo que la base confirmó: se vuelve a leer. */
 async function leerTodo(conAvisoDeSacado: boolean): Promise<void> {
   if (!estado.sesion) return
+  const numero = ++ultimaLectura
+  const lectura = leer(numero, conAvisoDeSacado)
+  lecturaEnCurso = lectura.catch(() => {})
+  await lectura
+  // Si llegó una lectura más nueva, se espera: quien llama decide con lo último, no con lo viejo.
+  while (numero !== ultimaLectura) {
+    const pendiente = lecturaEnCurso
+    await pendiente
+    if (pendiente === lecturaEnCurso) break
+  }
+}
+
+async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
   const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
-  estado.grupo = grupo
-  if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
+  // Una respuesta vieja no pisa a una más nueva; el aviso de sacado se muestra igual.
+  if (numero === ultimaLectura) {
+    estado.grupo = grupo
+    if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
+  }
   if (avisos.length > 0) {
     if (conAvisoDeSacado && grupo === null) estado.aviso = avisoDeSacado(avisos[avisos.length - 1]!)
     await descartarAvisos()

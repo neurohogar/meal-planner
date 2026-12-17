@@ -66,6 +66,10 @@ export function alCambiarElGrupo(alCambiar: () => void, alReconectar: () => void
   for (const table of ['grupos', 'miembros', 'avisos_de_sacado']) {
     canal.on('postgres_changes', { event: '*', schema: 'public', table }, alCambiar)
   }
+  // El canal se une antes de que la base empiece a escuchar: lo que pasa en el hueco no llega como evento.
+  canal.on('system', {}, (mensaje) => {
+    if (mensaje.extension === 'postgres_changes' && mensaje.status === 'ok') alReconectar()
+  })
   canal.subscribe((estado) => {
     // Al suscribirse (y al reconectar) se lee todo: lo que cambió antes no llegó como evento.
     if (estado === 'SUBSCRIBED') alReconectar()

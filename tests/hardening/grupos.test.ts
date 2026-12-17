@@ -129,8 +129,10 @@ describe('adapters/grupos alCambiarElGrupo', () => {
     const alCambiar = vi.fn()
     alCambiarElGrupo(alCambiar, vi.fn())
     expect(supabase.channel).toHaveBeenCalledWith('cambios-del-grupo')
-    expect(c.on.mock.calls.map((l) => l[1].table)).toEqual(['grupos', 'miembros', 'avisos_de_sacado'])
-    for (const l of c.on.mock.calls) {
+    const cambios = c.on.mock.calls.filter((l) => l[0] === 'postgres_changes')
+    expect(cambios.map((l) => l[1].table)).toEqual(['grupos', 'miembros', 'avisos_de_sacado'])
+    expect(c.on.mock.calls).toHaveLength(4)
+    for (const l of cambios) {
       expect(l[0]).toBe('postgres_changes')
       expect(l[1]).toMatchObject({ event: '*', schema: 'public' })
       expect(l[2]).toBe(alCambiar)
@@ -146,6 +148,20 @@ describe('adapters/grupos alCambiarElGrupo', () => {
     estado('CLOSED')
     expect(alReconectar).not.toHaveBeenCalled()
     estado('SUBSCRIBED')
+    expect(alReconectar).toHaveBeenCalledTimes(1)
+  })
+
+  it('al llegar el mensaje de sistema de la base lista, relee; con otro estado u otra extensión, no', () => {
+    const c = canal()
+    const alReconectar = vi.fn()
+    alCambiarElGrupo(vi.fn(), alReconectar)
+    const sistema = c.on.mock.calls.find((l) => l[0] === 'system')
+    expect(sistema?.[1]).toEqual({})
+    const alLlegar = sistema![2]
+    alLlegar({ extension: 'postgres_changes', status: 'error' })
+    alLlegar({ extension: 'system', status: 'ok' })
+    expect(alReconectar).not.toHaveBeenCalled()
+    alLlegar({ extension: 'postgres_changes', status: 'ok', message: 'Subscribed to PostgreSQL' })
     expect(alReconectar).toHaveBeenCalledTimes(1)
   })
 
