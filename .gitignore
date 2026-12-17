@@ -3,3 +3,10 @@ dist/
 .env
 .env.*
 !.env.example
+tmp/
+acceptance/generated/
+target/
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/

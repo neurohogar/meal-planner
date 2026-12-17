@@ -7,18 +7,34 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
-    "test": "vitest run --project unit && svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings",
-    "test:acceptance": "vitest run --project acceptance"
+    "check": "svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings",
+    "test": "npm run acceptance:generate --silent && vitest run --project unit --project acceptance --project props && npm run check --silent",
+    "build:qa": "vite build --mode qa",
+    "test:unit": "vitest run --project unit",
+    "test:props": "vitest run --project props",
+    "acceptance:generate": "bdd-pipeline generate",
+    "acceptance": "npm run acceptance:generate --silent && vitest run --project acceptance",
+    "acceptance:mutate": "bdd-pipeline acceptance-mutate",
+    "coverage": "npm run acceptance:generate --silent && vitest run --project unit --project acceptance --coverage",
+    "check:arch": "node scripts/check-arch.ts",
+    "db:start": "supabase start",
+    "qa": "supabase start >/dev/null && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^5.0.0",
+    "supabase": "^3.6.0",
     "svelte": "^5.61.0",
     "svelte-check": "^4.8.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1"
   }
 }
