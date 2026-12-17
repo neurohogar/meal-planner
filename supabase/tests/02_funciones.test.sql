@@ -1,5 +1,5 @@
 begin;
-select plan(41);
+select plan(45);
 
 create function pg_temp.como(p text) returns void language plpgsql as $$
 begin
@@ -34,6 +34,16 @@ select pg_temp.yo();
 select throws_ok($$insert into public.grupos (nombre, codigo) values (' Casa', 'a')$$, '23514', null, 'la tabla rechaza un nombre sin recortar');
 select throws_ok($$insert into public.grupos (nombre, codigo) values ('', 'b')$$, '23514', null, 'la tabla rechaza un nombre vacío');
 select throws_ok($$insert into public.miembros (persona_id, grupo_id, nombre) select 'a0000000-0000-4000-8000-000000000001', id, 'Ana' from public.grupos$$, '23505', null, 'una persona no puede estar en dos filas de miembros');
+delete from public.grupos;
+
+-- El nombre puede repetirse entre grupos (S8): no es una clave, al grupo lo identifica su link
+select pg_temp.como('a0000000-0000-4000-8000-000000000001');
+select lives_ok($$select crear_grupo('Casa')$$, 'Ana crea «Casa»');
+select pg_temp.como('a0000000-0000-4000-8000-000000000002');
+select lives_ok($$select crear_grupo('Casa')$$, 'Beto crea otro «Casa»');
+select pg_temp.yo();
+select is((select count(distinct id)::int from public.grupos where nombre = 'Casa'), 2, 'son dos grupos distintos');
+select is((select count(distinct codigo)::int from public.grupos where nombre = 'Casa'), 2, 'cada uno con su link');
 delete from public.grupos;
 
 -- Casa: Ana crea, Beto y Caro se suman
