@@ -1,6 +1,6 @@
 import { ERROR_NOMBRE_LARGO, ERROR_NOMBRE_VACIO } from './textos'
 
-export const MAXIMO_NOMBRE_DE_GRUPO = 40
+const MAXIMO_NOMBRE_DE_GRUPO = 40
 
 export type ResultadoNombre = { ok: true; nombre: string } | { ok: false; error: string }
 
