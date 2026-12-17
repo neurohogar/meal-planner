@@ -2,6 +2,18 @@
 
 ## Specs
 
+- S1 (Reglas del dominio): `check` falla si hay un error o si un archivo generado está desactualizado; `build` no escribe nada si hay un error. Un aviso no es un error: no hace fallar a `check` ni impide que `build` escriba los archivos.
+- S2 (Aviso de platos repetidos en 4 semanas seguidas): El máximo de veces que un plato puede aparecer en 4 semanas seguidas es una regla de la casa en `recetas.toml`: `max_por_4_semanas` (hoy 3). Es un único máximo para todos los platos controlados. Si no está cargado, no se avisa.
+- S3 (Aviso de platos repetidos en 4 semanas seguidas): Un período es un tramo de 4 semanas seguidas de menú, de lunes a domingo: sus cuatro lunes son `L`, `L + 7`, `L + 14` y `L + 21` días, y termina el domingo de la cuarta semana. Los períodos pueden superponerse (cada lunes de un menú cargado es la última semana de un período).
+- S4 (Aviso de platos repetidos en 4 semanas seguidas): Solo se cuentan los menús cargados con `inicio` válido: una semana sin menú suma cero y un menú sin `inicio` válido no se cuenta (ya da error). La última semana del período tiene que tener un menú cargado; un período cuya última semana no tiene menú no se evalúa.
+- S5 (Aviso de platos repetidos en 4 semanas seguidas): Se cuentan las apariciones de los platos de tipo «frecuente», «especial» y «sugerencia»; cada aparición en una comida suma uno. No cuentan los acompañamientos, las sobras de fiestas (tipo «otro»), los platos «no-va» ni los desconocidos (los dos últimos ya dan error). El sándwich de mortadela no tiene excepción, aunque su límite semanal permita 2 veces por semana.
+- S6 (Aviso de platos repetidos en 4 semanas seguidas): Un plato está excedido en un período si aparece más veces que el máximo: con máximo 3, 3 veces está bien y desde la cuarta se avisa. Aparecer menos de 2 veces no avisa.
+- S7 (Aviso de platos repetidos en 4 semanas seguidas): El aviso sale solo mientras el período no haya terminado. Un período termina al cerrar su último domingo: ese domingo todavía se avisa y el lunes siguiente ya no. Se usa la fecha del día en que se corre el comando. Se avisa aunque las comidas repetidas ya hayan pasado, porque cuenta el período y no cada comida. Un período que todavía no empezó también se avisa.
+- S8 (Aviso de platos repetidos en 4 semanas seguidas): Cada plato excedido da un solo aviso. Primero se descartan los períodos terminados; entre los períodos que quedan donde el plato está excedido, se muestra el más reciente (el que termina más tarde), y la cantidad y las fechas del aviso son las de ese período. Si todos los períodos excedidos terminaron, no hay aviso.
+- S9 (Aviso de platos repetidos en 4 semanas seguidas): El aviso se imprime por consola con `check` y con `build`, después de los avisos de HC, con este formato, uno por plato y en el orden de `recetas.toml`: `aviso: <nombre> aparece <N> veces entre el <lunes>/<mes> y el <domingo>/<mes> (máximo <M>): <día>/<mes> <comida>, <día>/<mes> <comida>, ...`. Las fechas van en orden cronológico.
+- S10 (Aviso de platos repetidos en 4 semanas seguidas): El aviso no cambia `recetas.md` ni `menus/*.md`.
+- S11 (Aviso de platos repetidos en 4 semanas seguidas): Los criterios de `recetas.toml` conservan «Platos frecuentes: 2 o 3 veces por mes, sin repetir dentro de la misma semana.» y suman «Ningún plato más de 3 veces en 4 semanas seguidas, salvo acompañamientos y sobras de fiestas.»; `recetas.md` se regenera con ese criterio.
+
 ## Decisions
 
 - D1 (2026-12-16, analyst): es un aviso (`aviso: …`), no un error: se muestra en `check` y en `build`, pero no bloquea ni el commit ni la generación de archivos. Porqué: el usuario pidió un «aviso», y así funciona hoy el de HC.
