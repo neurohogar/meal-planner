@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, entra, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
+import { abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, entra, limpiarLaBase, miembros, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -34,7 +34,8 @@ test('Flujo 2: invitar con el link', async ({ browser }) => {
   await expect(beto.page.locator('.miembros li').nth(1).locator('.avatar.inicial')).toHaveText('B')
 
   // 6
-  await verMiembros(ana.page, ['Ana', 'Beto'])
+  // Realtime puede estar arrancando en frío (hasta ~40 s); si el cambio se perdiera, no llegaría nunca y falla igual.
+  await expect(miembros(ana.page)).toHaveText(['Ana', 'Beto'], { timeout: 75_000 })
 
   // 7
   await abreYEntra(caro.page, 'Caro')
