@@ -204,7 +204,7 @@ Resultados.
 - `acceptance/equivalence.ts` no existe y `acceptance-mutate` lo necesita. Son equivalentes las mutaciones de `escrito` que dejan el mismo resultado: en `grupo 1`, las que recortadas dan el mismo `guardado`; en `grupo 2`, las que siguen siendo inválidas.
 
 ## ui
-**Allowed edits**: `src/ui/`, `src/App.svelte`, `src/main.ts`, `src/app.css`, `src/adapters/`, `index.html`, `public/`, `supabase/migrations/`, `supabase/tests/`, `supabase/seed.sql`, `supabase/config.jsonc`, `.env.example`, `package.json`, `package-lock.json`, `vite.config.ts`
+**Allowed edits**: `src/ui/`, `src/App.svelte`, `src/main.ts`, `src/app.css`, `src/adapters/`, `index.html`, `public/`, `supabase/migrations/`, `supabase/tests/`, `supabase/seed.sql`, `supabase/config.jsonc`, `.env.example`, `package.json`, `package-lock.json`, `vite.config.ts`, `tests/hardening/grupos.test.ts`
 
 **Visible behavior**: las cuatro pantallas de «Pantallas» en `docs/spec.md` y los recorridos de `qa/entrar-y-grupos.md`. Las decisiones y los textos salen de `core`.
 
@@ -230,3 +230,4 @@ Resultados.
 
 - L1 (2026-12-16): «quiero q se puedan crear "grupos", entonces todos podrian loguearse con sus gmail pero solo verian o podrian modificar lo de su grupo»
 - L2 (2026-12-17, usuario): «sí, apruebo los escenarios, arrancá con core» (aprueba los 32 escenarios y el procedimiento de QA).
+- L3 (2026-12-17, orquestador): retrabajo de `ui` por un error de S33: los cambios entre el `SUBSCRIBED` del canal y el «Subscribed to PostgreSQL» de la base se perdían. Se autoriza a `ui` a actualizar `tests/hardening/grupos.test.ts`, que fija las llamadas del canal.
