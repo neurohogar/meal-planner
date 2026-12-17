@@ -229,3 +229,4 @@ Resultados.
 ## Log
 
 - L1 (2026-12-16): «quiero q se puedan crear "grupos", entonces todos podrian loguearse con sus gmail pero solo verian o podrian modificar lo de su grupo»
+- L2 (2026-12-17, usuario): «sí, apruebo los escenarios, arrancá con core» (aprueba los 32 escenarios y el procedimiento de QA).
