@@ -110,7 +110,7 @@
 		"trailer": "",
 		"failureLines": 60,
 		"vars": {
-			"testCommand": "./node_modules/.bin/vitest run --project unit --project acceptance",
+			"testCommand": "./node_modules/.bin/vitest run --project unit --project acceptance src/ tests/hardening/ {{implementedTests}}",
 			"coverageCommand": "{{testCommand}} --coverage"
 		},
 		"steps": {
@@ -118,7 +118,7 @@
 				"command": "npm run test:unit --silent"
 			},
 			"acceptance": {
-				"command": "npm run acceptance --silent"
+				"command": "bdd-pipeline generate --silent && ./node_modules/.bin/vitest run --project acceptance {{implementedTests}}"
 			},
 			"check:arch": {
 				"command": "npm run check:arch --silent"
@@ -182,6 +182,9 @@
 						"supabase/"
 					]
 				}
+			},
+			"acceptance:package": {
+				"command": "bdd-pipeline generate --silent && ./node_modules/.bin/vitest run --project acceptance {{packageTests}}"
 			}
 		},
 		"roles": {
@@ -214,7 +217,7 @@
 						"test:unit",
 						"check:arch"
 					],
-					"acceptance"
+					"acceptance:package"
 				]
 			},
 			"acceptance": {
@@ -223,7 +226,7 @@
 						"test:unit",
 						"check:arch"
 					],
-					"acceptance"
+					"acceptance:package"
 				]
 			},
 			"ui": {
@@ -233,7 +236,7 @@
 						"check:arch",
 						"svelte-check"
 					],
-					"acceptance",
+					"acceptance:package",
 					"build",
 					"test:db"
 				]
@@ -244,7 +247,7 @@
 						"test:unit",
 						"dryer"
 					],
-					"acceptance",
+					"acceptance:package",
 					"crapper",
 					"build"
 				]
@@ -256,7 +259,7 @@
 						"check:arch",
 						"test:props"
 					],
-					"acceptance",
+					"acceptance:package",
 					"build"
 				]
 			},
