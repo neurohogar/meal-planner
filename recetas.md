@@ -15,6 +15,7 @@ Para 2 personas (Reimon y Agus). HC = carbohidratos aproximados por porción.
 - Pasta: máximo 2 veces por semana. Sándwich de mortadela: máximo 2 veces por semana.
 - Zanahoria: consumen bastante; la lista de compras suma 1 kg extra por semana.
 - Platos frecuentes: 2 o 3 veces por mes, sin repetir dentro de la misma semana.
+- Ningún plato más de 3 veces en 4 semanas seguidas, salvo acompañamientos y sobras de fiestas.
 - Las fiestas (24 y 31 de diciembre) las pasan en casa.
 - Favoritos: garbanzos, palta, chocolate, menta, zapallito, albahaca, ajo, cebolla.
 

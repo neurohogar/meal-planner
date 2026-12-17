@@ -33,6 +33,8 @@ TIPOS = {
     "acompañamiento": "Acompañamientos simples (pueden repetirse en la semana)",
     "no-va": "No va",
 }  # any other tipo (e.g. "otro" for leftovers) is not listed in recetas.md
+TIPOS_CONTROLADOS = {"frecuente", "especial", "sugerencia"}  # counted against max_por_4_semanas
+DIAS_POR_PERIODO = 28
 TEMPORADAS = {"todo", "verano", "invierno", "fiestas"}
 PLURAL_UNITS = {"atado", "lata", "paquete", "frasco", "bolsa", "caja", "cabeza", "plancha", "pote"}
 GENERATED = "<!-- Generado por planner.py desde {src}. No editar a mano: editá el .toml y corré `python3 planner.py build`. -->"
@@ -128,6 +130,47 @@ def warnings(path, menu, reglas, platos):
     return out
 
 
+def valid_start(menu):
+    """Return the menu's 'inicio' if it is a date that falls on Monday, else None."""
+    inicio = menu.get("inicio")
+    return inicio if type(inicio) is dt.date and inicio.weekday() == 0 else None
+
+
+def appearances(menus):
+    """Map each dish id to its (date, meal) appearances, in chronological order."""
+    by_dish = {}
+    for menu in sorted(menus, key=valid_start):
+        for i, comida, _titulo, ids in slots(menu):
+            for pid in ids or []:
+                by_dish.setdefault(pid, []).append((valid_start(menu) + dt.timedelta(days=i), comida))
+    return by_dish
+
+
+def repetition_warnings(menus, reglas, platos, hoy):
+    """Warn once per dish served more than `max_por_4_semanas` times in 4 weeks in a row not over by `hoy`."""
+    limit = reglas.get("max_por_4_semanas")
+    if limit is None:
+        return []
+    dated_menus = [menu for _path, menu in menus if valid_start(menu)]
+    period_ends = sorted({valid_start(menu) + dt.timedelta(days=6) for menu in dated_menus}, reverse=True)
+    by_dish = appearances(dated_menus)
+    out = []
+    for pid, plato in platos.items():
+        if plato.get("tipo") not in TIPOS_CONTROLADOS:
+            continue
+        for end in period_ends:  # latest first: only the latest exceeded period is reported
+            start = end - dt.timedelta(days=DIAS_POR_PERIODO - 1)
+            meals = [(day, comida) for day, comida in by_dish.get(pid, []) if start <= day <= end]
+            if end >= hoy and len(meals) > limit:
+                listed = ", ".join(f"{short_date(day)} {comida}" for day, comida in meals)
+                out.append(
+                    f"{plato['nombre']} aparece {len(meals)} veces entre el {short_date(start)} "
+                    f"y el {short_date(end)} (máximo {limit}): {listed}"
+                )
+                break
+    return out
+
+
 # --- rendering ---------------------------------------------------------------
 
 def fmt_num(x):
@@ -180,6 +223,10 @@ def fecha(d, year=True, month=True):
     if year:
         s += f" de {d.year}"
     return s
+
+
+def short_date(d):
+    return f"{d.day}/{d.month}"
 
 
 def week_title(inicio):
@@ -299,16 +346,19 @@ def build(root):
     return []
 
 
-def main(argv=None):
+def main(argv=None, hoy=None):
+    """Run a command; `hoy` (a date, today by default) decides which 4-week periods are over."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=Path(__file__).resolve().parent, type=Path)
     parser.add_argument("command", choices=["build", "check"])
     args = parser.parse_args(argv)
     errors = build(args.root) if args.command == "build" else check(args.root)
     reglas, platos, _ = load_recetas(args.root)
-    for path, menu in load_menus(args.root):
-        for w in warnings(path, menu, reglas, platos):
-            print(f"aviso: {w}")
+    menus = load_menus(args.root)
+    avisos = [w for path, menu in menus for w in warnings(path, menu, reglas, platos)]
+    avisos += repetition_warnings(menus, reglas, platos, hoy or dt.date.today())
+    for w in avisos:
+        print(f"aviso: {w}")
     for e in errors:
         print(f"error: {e}")
     return 1 if errors else 0
