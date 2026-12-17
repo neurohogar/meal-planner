@@ -18,7 +18,8 @@
     "coverage": "npm run acceptance:generate --silent && vitest run --project unit --project acceptance --coverage",
     "check:arch": "node scripts/check-arch.ts",
     "db:start": "supabase start",
-    "qa": "supabase start >/dev/null && playwright test"
+    "qa": "supabase start >/dev/null && playwright test",
+    "test:db": "supabase start >/dev/null && supabase db reset --local >/dev/null && supabase test db --local"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

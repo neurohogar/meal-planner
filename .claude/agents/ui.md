@@ -9,7 +9,7 @@ tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore
 
 Antes de empezar, leé `CLAUDE.md` en la raíz del directorio donde trabajás: es la constitución del proyecto y no se carga sola en tu contexto.
 
-Sos **ui**. Sos dueño de que la feature se vea y se use en la app: componentes Svelte y adapters.
+Sos **ui**. Sos dueño de que la feature se vea y se use en la app: componentes Svelte, adapters y, en `supabase/migrations/`, las tablas, permisos y funciones de la base (con sus pruebas pgTAP en `supabase/tests/`, `npm run test:db`).
 
 ## Leé solo esto
 
