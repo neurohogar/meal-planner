@@ -66,6 +66,8 @@ function limpiarAvisos() {
 }
 
 let ultimaLectura = 0
+/** Cambia cada vez que la sesión pasa a ser de otra persona o se cierra: lo que responde de la anterior no cuenta. */
+let generacionDeSesion = 0
 let lecturaEnCurso: Promise<void> = Promise.resolve()
 
 /** Lo que muestra la pantalla es lo que la base confirmó: se vuelve a leer. */
@@ -93,7 +95,10 @@ function aplicarGrupoLeido(grupo: Grupo | null) {
 }
 
 async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
+  const generacion = generacionDeSesion
   const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
+  // Una respuesta de otra sesión no toca nada: ni el grupo, ni el aviso, ni los avisos de la persona nueva.
+  if (generacion !== generacionDeSesion) return
   // Una respuesta vieja no pisa a una más nueva; el aviso de sacado se muestra igual.
   if (numero === ultimaLectura) aplicarGrupoLeido(grupo)
   if (avisos.length > 0) {
@@ -164,6 +169,8 @@ async function unirseConLink(codigo: string, vioAviso: boolean): Promise<void> {
 
 async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
   const mismaPersona = sesion?.personaId === estado.sesion?.personaId
+  if (!mismaPersona || !sesion) generacionDeSesion++
+  const generacion = generacionDeSesion
   estado.sesion = sesion
   if (!sesion) {
     dejarDeEscuchar?.()
@@ -174,16 +181,20 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     return
   }
   if (mismaPersona && !estado.cargando) return
+  let superada = false
   try {
-    await Promise.all([leerMiGrupo(), leerAvisosDeSacado()]).then(([grupo]) => (estado.grupo = grupo))
+    const [grupo] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
+    if (generacion !== generacionDeSesion) return void (superada = true)
+    estado.grupo = grupo
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
+    if (generacion !== generacionDeSesion) return void (superada = true)
     escuchar()
     await resolverInvitacion()
   } catch {
-    estado.aviso = ACCION_FALLIDA
+    if (generacion === generacionDeSesion) estado.aviso = ACCION_FALLIDA
   } finally {
-    estado.cargando = false
+    if (!superada && generacion === generacionDeSesion) estado.cargando = false
   }
 }
 
@@ -222,6 +233,7 @@ export async function entrarConClave(email: string, clave: string): Promise<void
 export async function cerrarSesion(): Promise<void> {
   await conAccion(async () => {
     if (!(await cerrarLaSesion())) throw new Error('no se pudo cerrar la sesión')
+    generacionDeSesion++
     estado.sesion = null
     estado.grupo = null
     estado.pendiente = null
