@@ -2,4 +2,80 @@
 
 ## Summary
 
+Menú es una app web instalable (PWA) para que un grupo de personas cargue recetas, arme el menú del mes y saque la lista de compras. Cada persona entra con su cuenta de Google y pertenece a un solo grupo; solo ve y modifica lo de su grupo. Esta versión cubre entrar, crear un grupo, invitar con un link, ver los miembros, sacar a alguien, salir y borrar. Recetas, calendario, compras y uso sin conexión se agregan en las próximas features, en sus propias secciones.
+
 ## Domain Rules
+
+### 1. Entrar
+
+- Se entra solo con el botón «Entrar con Google», y puede entrar cualquier cuenta de Google, sin aprobación previa.
+- La sesión queda abierta hasta que la persona toca «Cerrar sesión».
+- «Cerrar sesión» vale solo para ese dispositivo, no saca a la persona de su grupo y nunca borra el grupo, aunque sea la última persona. Al volver a entrar ve el mismo grupo.
+- Si se cancela o falla la entrada con Google, se vuelve a la pantalla de entrada con un aviso y se puede reintentar sin perder la invitación que se estaba abriendo. Si falla cualquier otra acción, se avisa y no cambia nada.
+
+Ejemplo: Ana abre el link de «Casa», todavía no entró, toca «Entrar con Google» y cancela. Ve la pantalla de entrada con un aviso; toca de nuevo «Entrar con Google», entra y queda unida a «Casa».
+
+### 2. Grupo
+
+- Cada persona está en un solo grupo, o en ninguno.
+- Quien no pertenece a un grupo no ve su nombre, sus miembros ni sus datos. La única excepción es el nombre del grupo en la pregunta de cambio de grupo (sección 4).
+- Quien entra sin grupo y sin link ve la opción «Crear un grupo» y una línea que explica que para sumarse a un grupo existente tiene que abrir su link.
+- El nombre del grupo es obligatorio, sin contar espacios al principio y al final, y tiene hasta 40 caracteres. Puede repetirse entre grupos. Lo que identifica al grupo es su link.
+- El nombre del grupo no se puede cambiar.
+- Quien crea un grupo queda como su primer miembro y es quien puede sacar a otros miembros (sección 5).
+- Después de crear un grupo o unirse a uno se ve la pantalla del grupo.
+
+Ejemplos: «  Casa  » se guarda como «Casa». Un nombre vacío o de solo espacios no se acepta. Un nombre de 41 caracteres no se acepta; uno de 40 sí.
+
+### 3. Miembros
+
+- Todos los miembros ven la lista de miembros, copian el link de invitación, generan un link nuevo y salen del grupo. La única diferencia entre miembros es que solo quien tiene el permiso de sacar puede sacar a otro (sección 5).
+- Los miembros se muestran con nombre y foto de Google, en orden de llegada al grupo; si no tienen foto, se muestra la inicial del nombre.
+
+### 4. Invitación y link
+
+- Cada grupo tiene un link de invitación. No vence y sirve para varias personas, hasta que un miembro genera uno nuevo con «Nuevo link» o se saca a alguien (sección 5): en ese momento el link anterior deja de servir y los demás miembros siguen en el grupo.
+- «Nuevo link» no pide confirmación.
+- Quien abre un link válido y no tiene grupo queda unido directamente, sin confirmar. Si no había entrado, entra con Google y queda unido al volver.
+- Quien abre el link de su propio grupo entra normalmente, sin pregunta ni aviso.
+- Quien ya tiene grupo y abre el link de otro grupo ve la pregunta «Vas a dejar «X» y pasar a «Y». ¿Seguro?», donde X es su grupo actual e Y el del link. Si cancela, sigue en su grupo sin cambios. Si confirma, pasa a «Y» y deja de tener acceso a «X».
+- Si es la última persona de «X», la pregunta de cambio de grupo avisa además: «Sos la última persona de «X». Si pasás a «Y», «X» y todo lo cargado se borran y no se pueden recuperar.»
+- «X» se borra solo si el pase a «Y» se concretó. Si el pase falla, «X» y sus datos quedan como estaban.
+- Un link inexistente o reemplazado muestra «Este link de invitación ya no sirve. Pedí uno nuevo.» y no cambia el grupo de la persona.
+- El link de un grupo borrado se comporta como un link que ya no sirve.
+
+Ejemplo: Beto está en «Casa» con Ana. Abre el link de «Oficina». Ve «Vas a dejar «Casa» y pasar a «Oficina». ¿Seguro?». Si confirma, queda en «Oficina» y Ana sigue en «Casa».
+
+### 5. Sacar a un miembro y permiso de sacar
+
+- Solo una persona por grupo tiene el permiso de sacar a otros: al principio, quien creó el grupo.
+- El botón «Sacar» aparece junto a cada uno de los demás miembros, y lo ve solo quien tiene el permiso. Quien tiene el permiso, para irse, usa «Salir del grupo».
+- «Sacar» pide confirmación: «¿Sacar a «N» del grupo? Se genera un link de invitación nuevo y el anterior deja de servir. «N» solo puede volver si alguien le pasa el link nuevo.»
+- Al sacar a alguien se genera un link nuevo y el anterior deja de servir. No hay lista de bloqueados: la persona sacada puede volver con el link nuevo si alguien se lo pasa.
+- La persona sacada pierde el acceso en el momento. Si tiene la app abierta, pasa sin recargar a la pantalla de quien no tiene grupo con el aviso «Ya no estás en el grupo «X».»; si no, ve esa pantalla, sin el aviso, la próxima vez que entra. Lo que había cargado queda en el grupo.
+- Cuando quien tiene el permiso se va del grupo (sale o se pasa a otro) y quedan otros miembros, el permiso pasa solo a quien lleva más tiempo en el grupo. Si quien creó el grupo vuelve, entra como un miembro más.
+
+Ejemplo: «Casa» tiene a Ana (creó el grupo), Beto y Caro, en ese orden de llegada. Ana sale: el permiso pasa a Beto. Si Ana vuelve con un link, queda tercera y sin permiso.
+
+### 6. Salir y borrar el grupo
+
+- «Salir del grupo» pide confirmación: «¿Salir de «X»? Vas a quedar sin grupo y vas a poder volver solo con un link de invitación.» Después deja a la persona sin grupo. Si quedan otros miembros, los datos quedan para ellos.
+- Si es la última persona del grupo, la confirmación de «Salir del grupo» avisa: «Sos la última persona de «X». Si salís, «X» y todo lo cargado se borran y no se pueden recuperar.» Si confirma, el grupo desaparece con todo lo cargado y no se puede recuperar.
+- Si alguien es la última persona se decide al confirmar, no al mostrar el aviso. Si mientras tanto se sumó alguien, el grupo no se borra. Si mientras tanto quedó sola, se le muestra el aviso de borrado antes de seguir. Nunca se borra un grupo con otros miembros ni sin haber avisado.
+- Un grupo solo se borra cuando su última persona sale o se pasa a otro grupo; «Cerrar sesión» nunca lo borra.
+
+Ejemplo: Ana es la única persona de «Casa». Toca «Salir del grupo» y ve el aviso de borrado. Mientras lo lee, Beto abre el link y se suma. Ana confirma: sale, «Casa» no se borra y Beto queda como quien tiene el permiso de sacar.
+
+## Pantallas
+
+| Pantalla | Quién la ve | Contenido |
+|---|---|---|
+| Entrada | Quien no tiene sesión | Botón «Entrar con Google»; aviso si la entrada se canceló o falló |
+| Sin grupo | Quien entró y no tiene grupo | Opción «Crear un grupo» y la línea que explica que para sumarse a uno existente hay que abrir su link; aviso «Ya no estás en el grupo «X».» si lo sacaron con la app abierta |
+| Crear un grupo | Quien no tiene grupo | Campo del nombre y botón para crear; error si el nombre no cumple las reglas del nombre |
+| Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso |
+
+## Sincronización
+
+- La lista de miembros, el link de invitación y el permiso de sacar se actualizan sin recargar cuando otro miembro los cambia, para que nadie comparta un link que ya no sirve.
+- Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
