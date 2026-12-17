@@ -11,7 +11,31 @@ function recortado(escrito: string): string {
   return escrito.replaceAll('·', ' ').trim()
 }
 
+/**
+ * entrar 4 y salir 2: la columna `miembros` alimenta el Given y el Then, y solo actúa Ana.
+ * Renombrar a los otros miembros en los dos lados no cambia nada; Ana sí tiene que seguir siendo Ana.
+ */
+function renombraSoloAOtros(feature: Feature, candidate: { scenario: number; example: number; mutated: string }): boolean {
+  const escenario = feature.scenarios[candidate.scenario]
+  const original = escenario?.examples[candidate.example]?.miembros
+  if (original === undefined) return false
+  const antes = original.split(', ')
+  const despues = candidate.mutated.split(', ')
+  return (
+    antes.length === despues.length &&
+    antes.every((nombre, i) => (nombre === 'Ana' ? despues[i] === 'Ana' : despues[i].length > 0 && despues[i] !== 'Ana')) &&
+    new Set(despues).size === despues.length
+  )
+}
+
 export function isEquivalent(feature: Feature, candidate: { scenario: number; example: number; key: string; mutated: string }): boolean {
+  if (candidate.key === 'miembros') {
+    const escenario = feature.scenarios[candidate.scenario]?.name
+    if ((feature.name === 'entrar' && escenario === 'entrar 4') || (feature.name === 'salir' && escenario === 'salir 2')) {
+      return renombraSoloAOtros(feature, candidate)
+    }
+    return false
+  }
   if (feature.name !== 'grupo' || candidate.key !== 'escrito') return false
   const escenario = feature.scenarios[candidate.scenario]?.name
   const nombre = recortado(candidate.mutated)

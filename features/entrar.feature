@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=166fe97030efb21bdc752d3c0ab86b4cda8a7163f8228a15720f30c12784e5d2
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-17T20:18:57.309396761Z","feature_name":"entrar","feature_path":"features/entrar.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:19f95d4697b6aba1d44fdf51081664b95743ff6fb4be3ebc20a7f03f6bc12ccc","scenarios":[{"index":1,"name":"entrar 2","scenario_hash":"27a4cab02921457b08440f158d9a9ee3b8bc5378d6576ef451059afde7500e19","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:57.309396761Z"},{"index":3,"name":"entrar 4","scenario_hash":"f7a693a05a501623ffd239a5f07a3236773390c90f419c12c0bfee36a5f44391","mutation_count":1,"result":{"Total":1,"Killed":1,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:57.309396761Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: entrar
   Entrar con Google, seguir adentro y cerrar sesión.
   Los miembros de un grupo se nombran en orden de llegada; el primero lo creó.

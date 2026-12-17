@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=df99b224ac7842f771fb27f1ef5da61b6ed7748b000a04bee968874b00b63d94
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-17T20:18:58.937845606Z","feature_name":"invitacion","feature_path":"features/invitacion.feature","background_hash":"52b33447a20c4f574d067cb807b5a5fa46838d276a6fef8bc19df5fc7ccc1b6a","implementation_hash":"sha256:7b3d0ae4c9fab864feb56f37930018a87bf7b404c39601bc97c544d93657a7e0","scenarios":[{"index":2,"name":"invitacion 3","scenario_hash":"11265e2f87770e25c0938a11a1631f7aa4fac809f39f3dbcec05dbaf58e12135","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:58.937845606Z"},{"index":3,"name":"invitacion 4","scenario_hash":"3cafd203bfd2b7898f878f7d27099105304abf2ef9b4f5e098b25bfd5cc43117","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:58.937845606Z"},{"index":5,"name":"invitacion 6","scenario_hash":"2add749ead4280b6a01f1f67ce93645bfec60c40f647d426c690aba3459312ff","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:58.937845606Z"},{"index":7,"name":"invitacion 8","scenario_hash":"7602052b4f34e3d027750756af78459f95b77a8fb463537f2b825876bad2e289","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-17T20:18:58.937845606Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: invitacion
   Sumarse a un grupo con su link y cambiar de grupo.
   Los miembros de un grupo se nombran en orden de llegada; el primero lo creó.

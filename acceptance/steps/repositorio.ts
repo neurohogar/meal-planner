@@ -23,6 +23,11 @@ export function persona(w: World, nombre: string): Persona {
   return p
 }
 
+/** Quien actúa tiene que estar declarado antes en el escenario: un nombre mal escrito no crea a nadie. */
+function declarada(w: World, nombre: string): void {
+  if (!w.personas.has(nombre)) throw new Error(`${nombre} no está declarada en el escenario`)
+}
+
 export function vista(w: World, nombre: string): Vista {
   persona(w, nombre)
   return w.vistas.get(nombre)!
@@ -102,6 +107,7 @@ export function noEntro(w: World, nombre: string): void {
 }
 
 export function abrirLaApp(w: World, nombre: string): void {
+  declarada(w, nombre)
   const v = vista(w, nombre)
   if (!v.appAbierta) {
     v.appAbierta = true
@@ -180,6 +186,7 @@ export function crearGrupo(w: World, nombre: string, escrito: string): void {
 }
 
 export function abrirLinkConCodigo(w: World, nombre: string, codigo: string): void {
+  declarada(w, nombre)
   const p = persona(w, nombre)
   const v = limpiar(w, nombre)
   const conSesion = w.sesiones.has(nombre)
