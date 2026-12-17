@@ -12,6 +12,15 @@
 - D6 (2026-12-16, analyst): el máximo (3) es una regla de la casa en `recetas.toml`; si no está cargado, no se avisa. Porqué: igual que el límite de HC.
 - D7 (2026-12-16, analyst): cada plato excedido da un solo aviso, con su nombre, cuántas veces aparece, el máximo y las fechas. Si se excede en varios períodos, se muestra el más reciente. Porqué: las fechas dicen qué comida cambiar, y períodos superpuestos repetirían el mismo aviso.
 - D8 (2026-12-16, analyst): se cuentan los menús cargados; una semana sin menú suma cero, y un menú sin `inicio` válido no se cuenta (ya da error). Porqué: sin fecha no se puede ubicar en el mes.
+- D9 (2026-12-16, usuario): «4 semanas seguidas». «Un mes» es cualquier tramo de 4 semanas seguidas de menú, de lunes a domingo.
+- D10 (2026-12-16, usuario): «Todos los platos». Se controlan frecuentes, especiales y sugerencias, con máximo 3.
+- D11 (2026-12-16, usuario): «No, solo si se puede cambiar». El aviso sale solo mientras el período contado no haya terminado.
+- D12 (2026-12-16, analyst): precisa D7 con D11: primero se descartan los períodos terminados y, entre los excedidos que quedan, se muestra el más reciente; la cantidad y las fechas son las de ese período. Porqué: si no, un período viejo o un conteo mezclado taparía lo que todavía se puede cambiar.
+- D13 (2026-12-16, analyst): el período termina al cerrar su último domingo: ese domingo todavía se avisa y el lunes siguiente ya no (14/12 al 10/1: avisa hasta el 10/1 inclusive). Se usa la fecha del día en que se corre el comando. Porqué: el domingo todavía tiene comidas por cambiar.
+- D14 (2026-12-16, analyst): mientras el período no termine se avisa aunque las comidas repetidas ya hayan pasado. Porqué: D11 se define por el período, no por cada comida.
+- D15 (2026-12-16, analyst): la última semana del período tiene que tener un menú cargado; las semanas sin menú en el medio suman cero (D8). Porqué: un período que termina en semanas sin planificar prolongaría el aviso de comidas viejas.
+- D16 (2026-12-16, analyst): precisa D10: las sobras de fiestas (tipo «otro») no cuentan, como los acompañamientos; un plato desconocido o «no-va» tampoco. Porqué: la opción elegida las dejaba afuera, y los otros dos ya dan error.
+- D17 (2026-12-16, analyst): D6 no cambia: un único máximo (3) para todos los platos controlados. En `criterios` de `recetas.toml` se conserva «Platos frecuentes: 2 o 3 veces por mes, sin repetir dentro de la misma semana.» y se agrega «Ningún plato más de 3 veces en 4 semanas seguidas, salvo acompañamientos y sobras de fiestas.»; `recetas.md` se regenera con ese criterio (D5 habla solo de los avisos). Porqué: el criterio escrito solo alcanza a los frecuentes y D10 controla también especiales y sugerencias.
 
 ## Artifacts
 
