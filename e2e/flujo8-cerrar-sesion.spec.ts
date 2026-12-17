@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreYEntra, celular, creaGrupo, entra, limpiarLaBase, verGrupo, verMiembros } from './ayuda'
+import { abreYEntra, celular, creaGrupo, entra, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -23,6 +23,19 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
   await verGrupo(segundo.page, 'Casa')
 
   // 4
+  await entra(celu.page, 'Beto')
+  await verSinGrupo(celu.page)
+  await expect(celu.page.getByText('Casa')).toHaveCount(0)
+  await expect(celu.page.getByText('Ana')).toHaveCount(0)
+  await expect(celu.page.getByTestId('link')).toHaveCount(0)
+  await expect(celu.page.locator('.miembros')).toHaveCount(0)
+
+  // 5
+  await celu.page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(celu.page.getByRole('button', { name: 'Entrar con Google' })).toBeVisible()
+  await expect(celu.page.getByText('Casa')).toHaveCount(0)
+
+  // 6
   await entra(celu.page, 'Ana')
   await verGrupo(celu.page, 'Casa')
   await verMiembros(celu.page, ['Ana'])

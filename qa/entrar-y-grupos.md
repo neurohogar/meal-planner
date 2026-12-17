@@ -102,7 +102,9 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 1. Ana crea «Casa» en su celular. Entra también desde un segundo dispositivo y ve «Casa».
 2. Ana toca «Cerrar sesión» en el celular. Ve la pantalla de entrada.
 3. En el segundo dispositivo recarga: sigue adentro, en «Casa».
-4. Ana entra de nuevo en el celular. Ve «Casa», con ella como miembro y el mismo link.
+4. En el celular de Ana, ahora en la pantalla de entrada, entra Beto (que no tiene grupo). Ve la pantalla sin grupo: no aparece «Casa», ni Ana en una lista, ni el link de invitación.
+5. Beto toca «Cerrar sesión». Ve la pantalla de entrada, sin nada de «Casa».
+6. Ana entra de nuevo en el celular. Ve «Casa», con ella como miembro y el mismo link.
 
 ## Flujo 9: sin conexión no cambia nada
 
