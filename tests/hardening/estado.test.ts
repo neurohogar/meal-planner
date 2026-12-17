@@ -12,6 +12,14 @@ const m = vi.hoisted(() => ({
   salirDelGrupo: vi.fn(),
   alCambiarElGrupo: vi.fn(),
   alVolverALaApp: vi.fn(),
+  crearGrupo: vi.fn(),
+  generarLinkNuevo: vi.fn(),
+  sacarMiembro: vi.fn(),
+  usarLink: vi.fn(),
+  leerGrupoDelLink: vi.fn(),
+  invitacionPendiente: vi.fn(),
+  descartarInvitacion: vi.fn(),
+  copiarAlPortapapeles: vi.fn(),
 }))
 
 vi.mock('../../src/adapters/entrada', () => ({
@@ -24,25 +32,25 @@ vi.mock('../../src/adapters/entrada', () => ({
 }))
 vi.mock('../../src/adapters/grupos', () => ({
   alCambiarElGrupo: m.alCambiarElGrupo,
-  crearGrupo: vi.fn(),
+  crearGrupo: m.crearGrupo,
   descartarAvisos: m.descartarAvisos,
-  generarLinkNuevo: vi.fn(),
+  generarLinkNuevo: m.generarLinkNuevo,
   leerAvisosDeSacado: m.leerAvisosDeSacado,
-  leerGrupoDelLink: vi.fn(),
+  leerGrupoDelLink: m.leerGrupoDelLink,
   leerMiGrupo: m.leerMiGrupo,
-  sacarMiembro: vi.fn(),
+  sacarMiembro: m.sacarMiembro,
   salirDelGrupo: m.salirDelGrupo,
-  usarLink: vi.fn(),
+  usarLink: m.usarLink,
 }))
 vi.mock('../../src/adapters/invitacion', () => ({
-  descartarInvitacion: vi.fn(),
+  descartarInvitacion: m.descartarInvitacion,
   guardarInvitacionDeLaUrl: vi.fn(),
-  invitacionPendiente: () => null,
+  invitacionPendiente: m.invitacionPendiente,
   linkDeInvitacion: (codigo: string) => `https://app/#/${codigo}`,
 }))
 vi.mock('../../src/adapters/navegador', () => ({
   alVolverALaApp: m.alVolverALaApp,
-  copiarAlPortapapeles: vi.fn(),
+  copiarAlPortapapeles: m.copiarAlPortapapeles,
 }))
 
 const ana: Persona = { id: 'ana', nombre: 'Ana', foto: null }
@@ -111,6 +119,12 @@ beforeEach(async () => {
     return () => {}
   })
   m.alVolverALaApp.mockReturnValue(() => {})
+  for (const f of [m.crearGrupo, m.generarLinkNuevo, m.sacarMiembro, m.usarLink, m.leerGrupoDelLink, m.salirDelGrupo, m.copiarAlPortapapeles]) {
+    f.mockReset()
+    f.mockResolvedValue(undefined)
+  }
+  m.invitacionPendiente.mockReset()
+  m.invitacionPendiente.mockReturnValue(null)
   estadoApp = await import('../../src/ui/estado.svelte')
 })
 
@@ -381,5 +395,418 @@ describe('ui/estado: la sesión pasa directo de una persona a otra', () => {
     expect(estadoApp.estado.grupo).toBeNull()
     expect(estadoApp.estado.aviso).toBe(ACCION_FALLIDA)
     expect(estadoApp.estado.cargando).toBe(false)
+  })
+})
+
+describe('ui/estado: los últimos huecos de la sesión que se va', () => {
+  async function iniciarSinResponder() {
+    const g = diferido<Grupo | null>()
+    m.leerMiGrupo.mockImplementationOnce(() => g.promesa)
+    m.leerAvisosDeSacado.mockResolvedValueOnce([])
+    void estadoApp.iniciar()
+    await vaciar()
+    return g
+  }
+
+  it('si la sesión se cierra mientras se descartan los avisos, no se empieza a escuchar', async () => {
+    const descarte = diferido<void>()
+    m.descartarAvisos.mockImplementationOnce(() => descarte.promesa)
+    const delaAna = await iniciarSinResponder()
+    delaAna.resolver(grupo('0', [ana, beto]))
+    await vaciar()
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(1)
+
+    cuandoCambiaLaSesion(null)
+    await vaciar()
+    descarte.resolver()
+    await vaciar()
+
+    expect(m.alCambiarElGrupo).not.toHaveBeenCalled()
+    expect(estadoApp.estado.grupo).toBeNull()
+  })
+
+  it('si la lectura inicial falla después de cerrar la sesión, no queda aviso de error', async () => {
+    const delaAna = await iniciarSinResponder()
+    cuandoCambiaLaSesion(null)
+    await vaciar()
+
+    delaAna.rechazar(new Error('sin conexión'))
+    await vaciar()
+
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('sin sesión al empezar, termina de cargar', async () => {
+    m.sesionActual.mockResolvedValue(null)
+    await estadoApp.iniciar()
+
+    expect(estadoApp.estado.sesion).toBeNull()
+    expect(estadoApp.estado.cargando).toBe(false)
+  })
+
+  it('cerrar la sesión dos veces deja de escuchar una sola vez', async () => {
+    const dejar = vi.fn()
+    m.alCambiarElGrupo.mockImplementation((alCambiar: () => void) => {
+      cuandoCambiaElGrupo = alCambiar
+      return dejar
+    })
+    await iniciarCon(grupo('0', [ana, beto]))
+    cuandoCambiaLaSesion(null)
+    await vaciar()
+    cuandoCambiaLaSesion(null)
+    await vaciar()
+
+    expect(dejar).toHaveBeenCalledTimes(1)
+  })
+})
+
+/** Una relectura que responde de inmediato. */
+function relecturaCon(grupoLeido: Grupo | null, avisos: string[] = []) {
+  m.leerMiGrupo.mockResolvedValueOnce(grupoLeido)
+  m.leerAvisosDeSacado.mockResolvedValueOnce(avisos)
+}
+
+async function refrescarCon(grupoLeido: Grupo | null, avisos: string[] = []) {
+  relecturaCon(grupoLeido, avisos)
+  cuandoCambiaElGrupo()
+  await vaciar()
+}
+
+describe('ui/estado: valores iniciales y derivados', () => {
+  it('antes de iniciar: cargando, sin sesión ni grupo, y nada en curso', () => {
+    const e = estadoApp.estado
+    expect(e).toMatchObject({
+      cargando: true,
+      sesion: null,
+      grupo: null,
+      pendiente: null,
+      avisoDeEntrada: null,
+      aviso: null,
+      mensaje: null,
+      ocupado: false,
+      creando: false,
+      errorDeNombre: null,
+      linkCopiado: false,
+    })
+  })
+
+  it('la pantalla y el link salen de la sesión y el grupo', async () => {
+    expect(estadoApp.pantalla()).toBe('entrada')
+    expect(estadoApp.link()).toBeNull()
+    await iniciarCon(grupo('0', [ana]))
+    expect(estadoApp.pantalla()).toBe('grupo')
+    expect(estadoApp.link()).toBe('https://app/#/codigo-0')
+    await refrescarCon(null)
+    expect(estadoApp.pantalla()).toBe('sin-grupo')
+    expect(estadoApp.link()).toBeNull()
+  })
+})
+
+describe('ui/estado: relectura y preguntas en pantalla', () => {
+  it('si el grupo desaparece se va la pregunta de salir o de sacar, pero no la de cambiar', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    await refrescarCon(null)
+    expect(estadoApp.estado.pendiente).toBeNull()
+
+    await refrescarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSacar(beto)
+    await refrescarCon(null)
+    expect(estadoApp.estado.pendiente).toBeNull()
+  })
+
+  it('si el grupo sigue, la pregunta sigue; sin pregunta, el grupo nulo no falla y avisos descartados', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    await refrescarCon(grupo('0', [ana, beto]))
+    expect(estadoApp.estado.pendiente?.tipo).toBe('salir')
+
+    estadoApp.cancelar()
+    await refrescarCon(grupo('0', [ana, beto]), ['Grupo 0'])
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('la pregunta de cambiar de grupo sobrevive a una relectura sin grupo', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: 'otro', nombre: 'Otro' })
+    await iniciarCon(grupo('0', [ana, beto]))
+    expect(estadoApp.estado.pendiente?.tipo).toBe('cambiar')
+    await refrescarCon(null)
+    expect(estadoApp.estado.pendiente?.tipo).toBe('cambiar')
+  })
+
+  it('el aviso de sacado solo se muestra si no queda grupo y se pidió mostrarlo', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    await refrescarCon(grupo('1', [ana]), ['Grupo 0'])
+    expect(estadoApp.estado.aviso).toBeNull()
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+    await refrescarCon(null, ['Grupo 1'])
+    expect(estadoApp.estado.aviso).toBe(avisoDeSacado('Grupo 1'))
+  })
+
+  it('se muestra el aviso del último de varios', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    await refrescarCon(null, ['Primero', 'Ultimo'])
+    expect(estadoApp.estado.aviso).toBe(avisoDeSacado('Ultimo'))
+  })
+})
+
+describe('ui/estado: las acciones no muestran el aviso de sacado', () => {
+  const conAviso = () => relecturaCon(null, ['Grupo 0'])
+
+  it('crear grupo', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    conAviso()
+    await estadoApp.crearGrupo('Nuevo')
+    expect(m.crearGrupo).toHaveBeenCalledWith('Nuevo')
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('nuevo link', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    conAviso()
+    await estadoApp.nuevoLink()
+    expect(m.generarLinkNuevo).toHaveBeenCalledTimes(1)
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('confirmar sacar', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSacar(beto)
+    conAviso()
+    await estadoApp.confirmar()
+    expect(m.sacarMiembro).toHaveBeenCalledWith('beto')
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+    expect(estadoApp.estado.aviso).toBeNull()
+    expect(estadoApp.estado.pendiente).toBeNull()
+  })
+
+  it('confirmar salir, en la lectura previa y en la posterior', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    relecturaCon(grupo('0', [ana, beto]), ['Otro'])
+    conAviso()
+    m.salirDelGrupo.mockResolvedValue('salio')
+    await estadoApp.confirmar()
+    expect(m.salirDelGrupo).toHaveBeenCalledWith(false)
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(3)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('confirmar cambiar de grupo', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: 'otro', nombre: 'Otro' })
+    m.usarLink.mockResolvedValue('cambiado')
+    await iniciarCon(grupo('0', [ana, beto]))
+    relecturaCon(grupo('0', [ana, beto]))
+    conAviso()
+    await estadoApp.confirmar()
+    expect(m.usarLink).toHaveBeenCalledWith('abc', false)
+    expect(estadoApp.estado.aviso).toBeNull()
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ui/estado: confirmar salir', () => {
+  it('sin pregunta en pantalla no hace nada', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    await expect(estadoApp.confirmar()).resolves.toBeUndefined()
+    expect(m.leerMiGrupo).toHaveBeenCalledTimes(1)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('si la base dice que hay que preguntar y el grupo sigue, vuelve a preguntar con el aviso de borrado', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    relecturaCon(grupo('0', [ana, beto]))
+    m.salirDelGrupo.mockResolvedValue('preguntar')
+    relecturaCon(grupo('0', [ana]))
+    await estadoApp.confirmar()
+    expect(estadoApp.estado.pendiente?.tipo).toBe('salir')
+    expect(estadoApp.estado.pendiente?.confirmacion.avisoDeBorrado).not.toBeNull()
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('si la base dice que hay que preguntar pero ya no hay grupo, no queda pregunta ni error', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    relecturaCon(grupo('0', [ana, beto]))
+    m.salirDelGrupo.mockResolvedValue('preguntar')
+    relecturaCon(null)
+    await estadoApp.confirmar()
+    expect(estadoApp.estado.pendiente).toBeNull()
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('si salió, no vuelve a preguntar aunque la relectura todavía muestre un grupo', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    relecturaCon(grupo('0', [ana, beto]))
+    m.salirDelGrupo.mockResolvedValue('salio')
+    relecturaCon(grupo('0', [ana, beto]))
+    await estadoApp.confirmar()
+    expect(estadoApp.estado.pendiente).toBeNull()
+  })
+
+  it('pedir salir sin grupo no hace nada', async () => {
+    await iniciarCon(null as unknown as Grupo)
+    estadoApp.pedirSalir()
+    expect(estadoApp.estado.pendiente).toBeNull()
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+})
+
+describe('ui/estado: confirmar salir cuando el grupo ya no está', () => {
+  it('no sale, no queda pregunta y no se muestra el aviso de sacado', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    relecturaCon(null, ['Grupo 0'])
+    await estadoApp.confirmar()
+    expect(m.salirDelGrupo).not.toHaveBeenCalled()
+    expect(estadoApp.estado.pendiente).toBeNull()
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+})
+
+describe('ui/estado: invitación pendiente', () => {
+  it('sin invitación no consulta ningún link', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    expect(m.leerGrupoDelLink).not.toHaveBeenCalled()
+  })
+
+  it('con invitación y sesión consulta el link', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: '0', nombre: 'Grupo 0' })
+    await iniciarCon(grupo('0', [ana]))
+    expect(m.leerGrupoDelLink).toHaveBeenCalledWith('abc')
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+  })
+
+  it('un link que no sirve se descarta y avisa', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue(null)
+    await iniciarCon(grupo('0', [ana]))
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+    expect(estadoApp.estado.mensaje).not.toBeNull()
+  })
+
+  it('si no tenía grupo se une con el link sin haber visto aviso, y relee sin mostrar aviso de sacado', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: '1', nombre: 'Grupo 1' })
+    m.usarLink.mockResolvedValue('unido')
+    m.leerMiGrupo.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
+    m.leerAvisosDeSacado.mockResolvedValueOnce([]).mockResolvedValueOnce(['x'])
+    await estadoApp.iniciar()
+    expect(m.usarLink).toHaveBeenCalledWith('abc', false)
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+    expect(estadoApp.estado.aviso).toBeNull()
+  })
+
+  it('si la base pide preguntar, la invitación se conserva y se vuelve a resolver', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: '1', nombre: 'Grupo 1' })
+    m.usarLink.mockResolvedValue('preguntar')
+    m.leerMiGrupo.mockResolvedValueOnce(null).mockResolvedValueOnce(grupo('0', [ana, beto]))
+    await estadoApp.iniciar()
+    expect(m.descartarInvitacion).not.toHaveBeenCalled()
+    expect(m.leerGrupoDelLink).toHaveBeenCalledTimes(2)
+    expect(estadoApp.estado.pendiente?.tipo).toBe('cambiar')
+  })
+
+  it('si la base dice que el link no sirve, se muestra el mensaje y se descarta', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: '1', nombre: 'Grupo 1' })
+    m.usarLink.mockResolvedValue('link-no-sirve')
+    m.leerMiGrupo.mockResolvedValue(null)
+    await estadoApp.iniciar()
+    expect(estadoApp.estado.mensaje).not.toBeNull()
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancelar la pregunta de cambiar descarta la invitación; cancelar otra no', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    estadoApp.cancelar()
+    expect(estadoApp.estado.pendiente).toBeNull()
+    expect(m.descartarInvitacion).not.toHaveBeenCalled()
+  })
+
+  it('cancelar la pregunta de cambiar de grupo descarta la invitación', async () => {
+    m.invitacionPendiente.mockReturnValue('abc')
+    m.leerGrupoDelLink.mockResolvedValue({ id: 'otro', nombre: 'Otro' })
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.cancelar()
+    expect(m.descartarInvitacion).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ui/estado: sesión', () => {
+  it('cerrar y volver a entrar lee el grupo y no limpia el aviso en la primera entrada ni al salir', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    estadoApp.estado.aviso = 'un aviso'
+    cuandoCambiaLaSesion(null)
+    await vaciar()
+    expect(estadoApp.estado.aviso).toBe('un aviso')
+
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('9', [ana]))
+    cuandoCambiaLaSesion(sesionAna)
+    await vaciar()
+    expect(estadoApp.estado.aviso).toBe('un aviso')
+    expect(estadoApp.estado.grupo?.id).toBe('9')
+    expect(estadoApp.estado.cargando).toBe(false)
+  })
+
+  it('el cambio directo de Ana a Carla lee el grupo de Carla', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('c', [carla]))
+    cuandoCambiaLaSesion(sesionCarla)
+    await vaciar()
+    expect(estadoApp.estado.grupo?.id).toBe('c')
+  })
+})
+
+describe('ui/estado: acciones', () => {
+  it('mientras una acción está en curso, ocupado y se ignora otra', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    const d = diferido<void>()
+    m.generarLinkNuevo.mockImplementationOnce(() => d.promesa)
+    const primera = estadoApp.nuevoLink()
+    expect(estadoApp.estado.ocupado).toBe(true)
+    await estadoApp.nuevoLink()
+    expect(m.generarLinkNuevo).toHaveBeenCalledTimes(1)
+    d.resolver()
+    await primera
+    expect(estadoApp.estado.ocupado).toBe(false)
+  })
+
+  it('crear grupo cierra el formulario; empezar y cancelar lo abren y cierran', async () => {
+    await iniciarCon(null as unknown as Grupo)
+    estadoApp.empezarACrear()
+    expect(estadoApp.estado.creando).toBe(true)
+    estadoApp.cancelarCrear()
+    expect(estadoApp.estado.creando).toBe(false)
+    estadoApp.empezarACrear()
+    await estadoApp.crearGrupo('Casa')
+    expect(estadoApp.estado.creando).toBe(false)
+  })
+
+  it('copiar el link: sin grupo no copia; con grupo marca copiado por dos segundos', async () => {
+    vi.useFakeTimers()
+    try {
+      await estadoApp.copiarLink()
+      expect(m.copiarAlPortapapeles).not.toHaveBeenCalled()
+      await iniciarCon(grupo('0', [ana]))
+      m.copiarAlPortapapeles.mockResolvedValue(true)
+      await estadoApp.copiarLink()
+      expect(m.copiarAlPortapapeles).toHaveBeenCalledWith('https://app/#/codigo-0')
+      expect(estadoApp.estado.linkCopiado).toBe(true)
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(estadoApp.estado.linkCopiado).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
