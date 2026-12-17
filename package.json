@@ -19,7 +19,8 @@
     "check:arch": "node scripts/check-arch.ts",
     "db:start": "supabase start",
     "qa": "supabase start >/dev/null && playwright test",
-    "test:db": "supabase start >/dev/null && supabase db reset --local >/dev/null && supabase test db --local"
+    "test:db": "supabase start >/dev/null && supabase db reset --local >/dev/null && supabase test db --local",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

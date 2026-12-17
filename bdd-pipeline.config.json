@@ -144,7 +144,8 @@
 				"match": "^src/(core|adapters)/[^/]+\\.ts$",
 				"exclude": "\\.test\\.ts$",
 				"name": "mutate {{file}}",
-				"command": "bdd-pipeline mutate {{file}} --test-command '{{testCommand}}'"
+				"command": "bdd-pipeline mutate {{file}} --fresh --test-command '{{testCommand}}'",
+				"inputs": ["src/*.test.ts", "tests/hardening", "acceptance/steps"]
 			},
 			"acceptance:mutate": {
 				"kind": "perChangedFile",

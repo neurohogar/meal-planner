@@ -1,0 +1,6 @@
+#!/bin/sh
+# Quick checks on every commit. The whole suite (npm test) also runs the scenarios of pending features, so it stays out.
+set -e
+npm run --silent test:unit
+npm run --silent check:arch
+npm run --silent check
