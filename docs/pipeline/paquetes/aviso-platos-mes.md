@@ -33,6 +33,7 @@
 - D15 (2026-12-16, analyst): la última semana del período tiene que tener un menú cargado; las semanas sin menú en el medio suman cero (D8). Porqué: un período que termina en semanas sin planificar prolongaría el aviso de comidas viejas.
 - D16 (2026-12-16, analyst): precisa D10: las sobras de fiestas (tipo «otro») no cuentan, como los acompañamientos; un plato desconocido o «no-va» tampoco. Porqué: la opción elegida las dejaba afuera, y los otros dos ya dan error.
 - D17 (2026-12-16, analyst): D6 no cambia: un único máximo (3) para todos los platos controlados. En `criterios` de `recetas.toml` se conserva «Platos frecuentes: 2 o 3 veces por mes, sin repetir dentro de la misma semana.» y se agrega «Ningún plato más de 3 veces en 4 semanas seguidas, salvo acompañamientos y sobras de fiestas.»; `recetas.md` se regenera con ese criterio (D5 habla solo de los avisos). Porqué: el criterio escrito solo alcanza a los frecuentes y D10 controla también especiales y sugerencias.
+- D18 (2026-12-16, usuario): «si». Aprueba los 17 escenarios y confirma D14 tal como está: se avisa hasta que termina el período, aunque las comidas repetidas ya hayan pasado.
 
 ## Artifacts
 
