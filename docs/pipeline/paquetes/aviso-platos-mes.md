@@ -36,13 +36,79 @@
 
 ## Artifacts
 
+- Gherkin: `features/aviso-platos-mes.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10), `features/criterio-platos-mes.feature` (S2, S11)
+- QA: no hay procedimiento, el proyecto no tiene los roles `ui` ni `qa`.
+- Cada escenario fija la fecha de corrido en el paso «corro …». Que sin fecha fija se use la del día (S7) lo prueba un unit test de core.
+
 ### Traceability (@s ↔ test)
 
+- S1: aviso-platos-mes «aviso-platos-mes 13, 14, 15»
+- S2: aviso-platos-mes «aviso-platos-mes 2, 3»; criterio-platos-mes «criterio-platos-mes 2»
+- S3: aviso-platos-mes «aviso-platos-mes 1, 7, 10»
+- S4: aviso-platos-mes «aviso-platos-mes 7, 8, 9»
+- S5: aviso-platos-mes «aviso-platos-mes 1, 4, 5»
+- S6: aviso-platos-mes «aviso-platos-mes 2»
+- S7: aviso-platos-mes «aviso-platos-mes 6, 8, 11»
+- S8: aviso-platos-mes «aviso-platos-mes 10, 11»
+- S9: aviso-platos-mes «aviso-platos-mes 1, 12, 13»
+- S10: aviso-platos-mes «aviso-platos-mes 14»
+- S11: criterio-platos-mes «criterio-platos-mes 1»
+
 ## core
-Allowed edits:
+**Allowed edits**: `planner.py`, `tests/test_planner.py`, `recetas.toml`, `recetas.md`
+
+**Visible behavior**:
+- `check` y `build` imprimen los avisos de S9 después de todos los avisos de HC, también cuando hay errores (aviso-platos-mes 15). El código de salida y los archivos escritos no dependen de los avisos.
+- `recetas.toml`: `max_por_4_semanas = 3` en `[reglas]` y el criterio nuevo de S11 en `criterios`, sin cambiar el de «Platos frecuentes». `recetas.md` se regenera con `python3 planner.py build`, no a mano.
+
+**Rules**:
+- Fecha fijable: la aceptación necesita correr el comando con una fecha dada. `main` la recibe como parámetro opcional, `main(argv=None, hoy=None)` con `hoy` de tipo `datetime.date`; sin ella usa la fecha del día. No es una opción de la línea de comandos: el spec no la pide. Un unit test cubre el valor por defecto.
+- «Inicio válido» (S4) es una fecha que cae lunes: un menú sin `inicio` o con `inicio` en otro día no se cuenta ni corta el comando (aviso-platos-mes 9). Un plato desconocido tampoco lo corta (aviso-platos-mes 5).
+- Un menú con otros errores, pero con `inicio` válido, sí se cuenta (aviso-platos-mes 15).
+- Los features siguen en `docs/pipeline/pendientes.txt`: los saca acceptance.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `tests/acceptance/steps/`, `tests/acceptance/equivalence.py`
+
+**Features to connect**: `features/aviso-platos-mes.feature`, `features/criterio-platos-mes.feature`
+
+**Fecha del día**: nunca uses la fecha real. El paso «corro …» llama a `planner.main(["--root", <dir>, <comando>], hoy=<fecha>)` capturando stdout; devuelve el código de salida. Si `main` no acepta `hoy`, terminá con `STATUS: BLOCKED`: lo agrega core.
+
+**Casa de prueba**: un directorio temporal con `recetas.toml` y `menus/<lunes>.toml`, escrito recién al correr el comando (los pasos Given solo acumulan datos). Los menús tienen temporada `verano` y las 14 comidas completas con un acompañamiento de relleno, que puede repetirse y no se cuenta. Todos los platos tienen ingredientes, temporada `todo` y HC bajo, para que no aparezcan otros errores ni avisos. «Sándwich de mortadela» lleva la etiqueta `mortadela` y la casa tiene `max_por_semana = { mortadela = 2 }` (S5: sin excepción). Los platos van en `recetas.toml` en el orden en que los nombran los pasos.
+
+**New steps** (todas las formas son nuevas; lo que va entre comillas es una captura; anclá los patrones con `^` y `$`, porque el runtime usa `re.search`):
+- `la casa tiene un máximo de "<n>" veces por plato en 4 semanas seguidas`: `max_por_4_semanas`; reemplaza el del Background. Entero de 1 o más.
+- `la casa no tiene un máximo de veces por plato en 4 semanas seguidas`: saca la clave.
+- `el plato "<nombre>" es de tipo "<tipo>"`: agrega el plato. El tipo es uno de los seis del escenario 4.
+- `el plato "<nombre>" no está en recetas.toml`: las apariciones de ese nombre usan un id que no existe.
+- `recetas.toml lista "<primero>" antes que "<segundo>"`: agrega los dos, de tipo frecuente, en ese orden.
+- `hay menús para las semanas del "<lunes>, <lunes>"`: suma esas semanas a las que ya haya.
+- `no hay menú para la semana del "<lunes>"`: saca una semana que estaba cargada.
+- `"<plato>" aparece el "<fecha> <comida>, ..."`: agrega el plato a esas comidas.
+- `"<plato>" aparece una vez en cada una de las primeras "<n>" semanas`: en el almuerzo del lunes de las primeras n semanas cargadas.
+- `el menú de la semana del "<lunes>" tiene como inicio "<inicio>"`: cambia solo el campo `inicio`, no el nombre del archivo; `ninguno` lo saca.
+- `la comida del "<fecha> <comida>" supera el máximo de HC`: la casa tiene `max_hc_por_comida` y esa comida suma un acompañamiento que lo supera.
+- `los archivos generados están al día`: corre `build` antes del When, en el mismo directorio.
+- `corro "<comando>" el "<fecha>"`: ver «Fecha del día».
+- `la cantidad de avisos de platos repetidos es "<n>"`: cuenta las líneas que empiezan con `aviso: ` y no son de HC (las de HC contienen ` g de HC `).
+- `el único aviso de platos repetidos es "<línea>"`: hay uno solo y la línea completa es igual.
+- `los avisos de platos repetidos son, en orden, de "<primero>" y de "<segundo>"`: exactamente dos, y cada uno empieza con `aviso: <nombre> aparece `.
+- `el aviso de HC sale antes que los de platos repetidos`: hay un aviso de HC y su línea está antes que todas las de platos repetidos.
+- `el comando termina con código "<n>"`.
+- `los archivos generados son iguales a los de la misma casa sin ese máximo`: corre `build` en otra copia de la casa sin `max_por_4_semanas` y compara `recetas.md` y todos los `menus/*.md`: mismos nombres y mismo contenido, y no están vacíos.
+- `no se escribió ningún archivo generado`: no existe `recetas.md` ni ningún `menus/*.md`.
+- `las reglas de la casa del repositorio`: lee `recetas.toml` y `recetas.md` de la raíz del repositorio, sin modificarlos.
+- `los criterios de recetas.toml incluyen "<criterio>"`, `los criterios de recetas.md incluyen "<criterio>"`: igualdad exacta con un elemento de `criterios` y con una línea `- <criterio>`.
+- `el máximo de veces por plato en 4 semanas seguidas es "<n>"`: `max_por_4_semanas` del repositorio.
+
+**Handlers estrictos**: un valor mal formado tiene que fallar, no ignorarse, para que la mutación lo detecte: separá las listas por `, ` sin recortar espacios y rechazá una comida que no sea `almuerzo` o `cena`, una fecha fuera de las semanas cargadas, un tipo desconocido, un lunes que no está cargado o una cantidad de semanas mayor que las cargadas.
+
+**Equivalentes** (`tests/acceptance/equivalence.py`; la justificación sale de la regla, recalculada desde el spec, nunca de lo que devuelve `planner.py`). Estas mutaciones pueden no cambiar el resultado:
+- `maximo` y `semanas` del escenario 2: equivalente si `semanas > maximo` da lo mismo (S6).
+- `hoy` de los escenarios 6, 8 y 11: equivalente si queda del mismo lado del último domingo de cada período excedido (S7).
+- `semanas` del escenario 11: equivalente si sigue habiendo, o sigue sin haber, un período excedido sin terminar (S8).
+- `inicio` del escenario 9: equivalente si la fecha nueva tampoco es lunes (S4), o si es un lunes pero ningún período sin terminar llega a 4 apariciones (S6).
+- `apariciones` de la primera fila del escenario 10: equivalente si la fecha cambiada es una de las anteriores al 21/12 y sigue siéndolo (S8).
 
 ## Log
 
