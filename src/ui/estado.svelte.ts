@@ -171,7 +171,17 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
   const mismaPersona = sesion?.personaId === estado.sesion?.personaId
   if (!mismaPersona || !sesion) generacionDeSesion++
   const generacion = generacionDeSesion
+  const cambiaDePersona = sesion !== null && estado.sesion !== null && !mismaPersona
   estado.sesion = sesion
+  if (cambiaDePersona) {
+    // De una persona directo a otra: nada de lo de la anterior queda a la vista mientras se lee.
+    dejarDeEscuchar?.()
+    dejarDeEscuchar = null
+    estado.grupo = null
+    estado.pendiente = null
+    limpiarAvisos()
+    estado.cargando = true
+  }
   if (!sesion) {
     dejarDeEscuchar?.()
     dejarDeEscuchar = null
@@ -181,20 +191,19 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     return
   }
   if (mismaPersona && !estado.cargando) return
-  let superada = false
   try {
     const [grupo] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
-    if (generacion !== generacionDeSesion) return void (superada = true)
+    if (generacion !== generacionDeSesion) return
     estado.grupo = grupo
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
-    if (generacion !== generacionDeSesion) return void (superada = true)
+    if (generacion !== generacionDeSesion) return
     escuchar()
     await resolverInvitacion()
   } catch {
     if (generacion === generacionDeSesion) estado.aviso = ACCION_FALLIDA
   } finally {
-    if (!superada && generacion === generacionDeSesion) estado.cargando = false
+    if (generacion === generacionDeSesion) estado.cargando = false
   }
 }
 

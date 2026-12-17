@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Grupo, Persona } from '../../src/core/grupo'
-import { avisoDeSacado } from '../../src/core/textos'
+import { ACCION_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 
 const m = vi.hoisted(() => ({
   sesionActual: vi.fn(),
@@ -244,21 +244,29 @@ describe('ui/estado: la sesión cambia con una relectura en curso', () => {
     expect(estadoApp.estado.grupo?.id).toBe('carla')
   })
 
-  it('la respuesta tardía de la sesión anterior no toca la pregunta pendiente', async () => {
+  it('la pregunta de Ana desaparece al entrar Carla, y la respuesta tardía no borra la de Carla', async () => {
     await iniciarCon(grupo('0', [ana, beto]))
     estadoApp.pedirSalir()
+    const preguntaDeAna = estadoApp.estado.pendiente
+    expect(preguntaDeAna).not.toBeNull()
     const enCurso = proximaRelectura()
     cuandoCambiaElGrupo()
 
-    m.leerMiGrupo.mockResolvedValueOnce(grupo('carla', [carla]))
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('carla', [carla, beto]))
     cuandoCambiaLaSesion(sesionCarla)
+    expect(estadoApp.estado.pendiente).toBeNull()
     await vaciar()
-    const pendiente = estadoApp.estado.pendiente
+    expect(estadoApp.estado.pendiente).toBeNull()
+
+    estadoApp.pedirSalir()
+    const preguntaDeCarla = estadoApp.estado.pendiente
+    expect(preguntaDeCarla).not.toBeNull()
+    expect(preguntaDeCarla).not.toBe(preguntaDeAna)
 
     enCurso.responder(null)
     await vaciar()
 
-    expect(estadoApp.estado.pendiente).toBe(pendiente)
+    expect(estadoApp.estado.pendiente).toBe(preguntaDeCarla)
   })
 
   it('al cerrar la sesión con cerrarSesion, la respuesta tardía no deja grupo ni aviso ni descarta avisos', async () => {
@@ -336,5 +344,42 @@ describe('ui/estado: la sesión cambia durante la lectura inicial', () => {
     expect(estadoApp.estado.grupo).toBeNull()
     expect(m.alCambiarElGrupo).not.toHaveBeenCalled()
     expect(m.descartarAvisos).not.toHaveBeenCalled()
+  })
+})
+
+describe('ui/estado: la sesión pasa directo de una persona a otra', () => {
+  it('mientras Carla lee no queda el grupo, la pregunta ni el aviso de Ana, y se deja de escuchar', async () => {
+    const dejar = vi.fn()
+    m.alCambiarElGrupo.mockImplementation((alCambiar: () => void) => {
+      cuandoCambiaElGrupo = alCambiar
+      return dejar
+    })
+    await iniciarCon(grupo('0', [ana, beto]))
+    estadoApp.pedirSalir()
+    estadoApp.estado.aviso = 'aviso de Ana'
+    estadoApp.estado.mensaje = 'mensaje de Ana'
+
+    const delaCarla = diferido<Grupo | null>()
+    m.leerMiGrupo.mockImplementationOnce(() => delaCarla.promesa)
+    cuandoCambiaLaSesion(sesionCarla)
+    await vaciar()
+
+    expect(estadoApp.estado.grupo).toBeNull()
+    expect(estadoApp.estado.pendiente).toBeNull()
+    expect(estadoApp.estado.aviso).toBeNull()
+    expect(estadoApp.estado.mensaje).toBeNull()
+    expect(estadoApp.estado.cargando).toBe(true)
+    expect(dejar).toHaveBeenCalled()
+  })
+
+  it('si la lectura de Carla falla, no hay grupo, hay aviso de acción fallida y no se queda cargando', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    m.leerMiGrupo.mockRejectedValueOnce(new Error('sin conexión'))
+    cuandoCambiaLaSesion(sesionCarla)
+    await vaciar()
+
+    expect(estadoApp.estado.grupo).toBeNull()
+    expect(estadoApp.estado.aviso).toBe(ACCION_FALLIDA)
+    expect(estadoApp.estado.cargando).toBe(false)
   })
 })
