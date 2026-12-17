@@ -167,6 +167,14 @@ async function unirseConLink(codigo: string, vioAviso: boolean): Promise<void> {
   if (resultado === 'preguntar') await resolverInvitacion()
 }
 
+/** Deja de escuchar y saca de la vista el grupo y la invitación pendiente de la sesión que se va. */
+function olvidarLoDeLaSesion() {
+  dejarDeEscuchar?.()
+  dejarDeEscuchar = null
+  estado.grupo = null
+  estado.pendiente = null
+}
+
 async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
   const mismaPersona = sesion?.personaId === estado.sesion?.personaId
   if (!mismaPersona || !sesion) generacionDeSesion++
@@ -175,18 +183,12 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
   estado.sesion = sesion
   if (cambiaDePersona) {
     // De una persona directo a otra: nada de lo de la anterior queda a la vista mientras se lee.
-    dejarDeEscuchar?.()
-    dejarDeEscuchar = null
-    estado.grupo = null
-    estado.pendiente = null
+    olvidarLoDeLaSesion()
     limpiarAvisos()
     estado.cargando = true
   }
   if (!sesion) {
-    dejarDeEscuchar?.()
-    dejarDeEscuchar = null
-    estado.grupo = null
-    estado.pendiente = null
+    olvidarLoDeLaSesion()
     estado.cargando = false
     return
   }
@@ -244,10 +246,7 @@ export async function cerrarSesion(): Promise<void> {
     if (!(await cerrarLaSesion())) throw new Error('no se pudo cerrar la sesión')
     generacionDeSesion++
     estado.sesion = null
-    estado.grupo = null
-    estado.pendiente = null
-    dejarDeEscuchar?.()
-    dejarDeEscuchar = null
+    olvidarLoDeLaSesion()
   })
 }
 
