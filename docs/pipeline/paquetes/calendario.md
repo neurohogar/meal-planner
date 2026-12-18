@@ -262,3 +262,4 @@ Resultados.
 ## Log
 
 - L1 (2026-12-18): «calendario»
+- L2 (2026-12-18): «si», a «¿Aprobás los escenarios y la prueba a mano para que arranque a programar?». Aprueba los 45 escenarios, los cambios a los existentes y `qa/calendario.md` (14 flujos), con las tres lecturas del gherkin-writer tal como están.
