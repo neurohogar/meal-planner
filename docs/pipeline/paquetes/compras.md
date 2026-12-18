@@ -194,7 +194,7 @@ Resultados.
 - No escribir patrones `P <algo>` sueltos: `^(\S+) (<columna>|sale del grupo|se pasa a "…")$` ya existe y los capturaría. `P elige <columna>` no tiene que capturar `P elige la sugerencia "…"`, y `P ve la lista: …` no es `P ve la lista arrancando en "…"`.
 - El runtime solo reemplaza una captura que sea entera un `<columna>`: `elige <otro_rango>`, `del almuerzo del <fecha>`, `en la cena del <fecha>` y `<quien> …` necesitan patrones que acepten la columna en esa captura.
 - Las cantidades de los ingredientes del repositorio en memoria tienen que dar la suma exacta de `cantidades 3` (2,01 ÷ 2 = 1,005 → «1,01»): la cuenta es de `core`.
-- Al conectarlos, sacar de `docs/pipeline/pendientes.txt` los cinco nuevos y `recetas-del-grupo`.
+- Al conectarlos, sacar de `docs/pipeline/pendientes.txt` `rango`, `lista-de-compras`, `cantidades`, `tildes`, `compras-del-grupo` y `recetas-del-grupo`.
 - Mutaciones equivalentes para `acceptance/equivalence.ts`: `<quien>` (Ana ↔ Beto) en `tildes 4` a `tildes 8` y `tildes 10`, `<primero>`/`<segundo>` en `compras-del-grupo 1`, `<persona>` en `compras-del-grupo 2` y `<se_va>` en `compras-del-grupo 3` y `4` no cambian el resultado, porque la regla es la misma para todos; en `rango 4`, las fechas que siguen al revés; en `rango 5`, un `<despues>` dentro del mismo rango; en `tildes 3`, un `<nuevo_hoy>` en la misma semana.
 
 ## ui

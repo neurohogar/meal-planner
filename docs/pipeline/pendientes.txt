@@ -1,6 +1,6 @@
-features/rango.feature
-features/lista-de-compras.feature
-features/cantidades.feature
-features/tildes.feature
-features/compras-del-grupo.feature
-features/recetas-del-grupo.feature
+rango
+lista-de-compras
+cantidades
+tildes
+compras-del-grupo
+recetas-del-grupo
