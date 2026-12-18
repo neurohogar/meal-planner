@@ -21,6 +21,12 @@
 - D15 (2026-12-18, analyst): si el rango no tiene ningún ítem (no hay comidas, o sus recetas no tienen ingredientes), se ve «No hay nada para comprar en estas fechas.». Porque hace falta distinguir una lista vacía de una que no cargó, y un solo texto cubre los dos casos.
 - D16 (2026-12-18, analyst): no se agregan a mano ítems que no vienen de recetas, no se quitan ítems de la lista (para lo que ya hay en casa está el tilde), no hay «Destildar todo» y no se comparte ni se copia la lista. Porque no se pidieron y la app no tiene que crecer en opciones antes de usarse (anti-objetivo del diseño).
 - D17 (2026-12-18, analyst): los tildes son parte de «todo lo cargado» del grupo: si el grupo se borra (§6), se borran con él; si una persona sale, quedan para los demás. Porque §6 ya lo dice para todo lo cargado (calendario D20).
+- D18 (2026-12-18, usuario), a P1 «Las cantidades de la lista, ¿se ajustan según para cuántas personas es cada comida?»: «Sí, se ajustan (Recomendada)». Se multiplica por personas ÷ porciones cuando la comida tiene Personas y la receta tiene Porciones; si falta alguno, cuenta como está cargada.
+- D19 (2026-12-18, usuario), a P2 «“Esta semana” y “Este mes”, ¿incluyen los días que ya pasaron?»: «Sí, completos (Recomendada)».
+- D20 (2026-12-18, usuario), a P3 «Si un ítem tildado cambia de cantidad, ¿qué pasa con el tilde?»: «Se destilda solo (Recomendada)». Aparece sin tildar con la cantidad nueva.
+- D21 (2026-12-18, usuario), a P4 «¿En qué orden se ve la lista y dónde quedan los tildados?»: «Alfabético, tildados al final (Recomendada)», tachados.
+- D22 (2026-12-18, usuario), a P5 «¿Cada ítem de la lista muestra de qué recetas viene?»: «No, nombre y cantidad (Recomendada)».
+- D23 (2026-12-18, usuario), a P6 «Si el mismo ingrediente viene con cantidad en una receta y sin cantidad en otra, ¿cómo se ve?»: «“Huevos 2 y más” (Recomendada)».
 
 ## Artifacts
 
