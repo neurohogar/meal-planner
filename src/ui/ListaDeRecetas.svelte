@@ -1,0 +1,33 @@
+<script lang="ts">
+  import { mensajeDeLista, recetasDeLaLista } from '../core/receta'
+  import { abrirReceta, nuevaReceta, recetasEstado } from './recetas.svelte'
+
+  const visibles = $derived(recetasDeLaLista(recetasEstado.recetas, recetasEstado.buscado))
+  const mensaje = $derived(mensajeDeLista(recetasEstado.recetas, recetasEstado.buscado))
+</script>
+
+<section>
+  {#if recetasEstado.avisoDeLista}
+    <p class="aviso" role="alert">{recetasEstado.avisoDeLista}</p>
+  {/if}
+  {#if recetasEstado.aviso}
+    <p class="aviso" role="alert">{recetasEstado.aviso}</p>
+  {/if}
+  <div class="buscador">
+    <input type="search" name="buscador" aria-label="Buscar" placeholder="Buscar" autocomplete="off" bind:value={recetasEstado.buscado} />
+    <button type="button" class="primario mas" onclick={nuevaReceta}>+</button>
+  </div>
+  {#if !recetasEstado.leidas}
+    {#if !recetasEstado.aviso}
+      <p class="suave" role="status">Cargando…</p>
+    {/if}
+  {:else if mensaje}
+    <p class="suave" data-testid="mensaje-de-lista">{mensaje}</p>
+  {:else}
+    <ul class="recetas">
+      {#each visibles as receta (receta.id)}
+        <li><button type="button" class="receta" onclick={() => abrirReceta(receta.id)}>{receta.nombre}</button></li>
+      {/each}
+    </ul>
+  {/if}
+</section>

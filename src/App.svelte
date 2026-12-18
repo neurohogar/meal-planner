@@ -1,24 +1,45 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { PESTANAS, type Pestana } from './core/pantalla'
   import Entrada from './ui/Entrada.svelte'
   import PantallaDelGrupo from './ui/PantallaDelGrupo.svelte'
+  import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
-  import { estado, iniciar, pantalla } from './ui/estado.svelte'
+  import { estado, iniciar, pantalla, verElGrupo, verLasRecetas } from './ui/estado.svelte'
+
+  const NOMBRE_DE_PESTANA: Record<Pestana, string> = { recetas: 'Recetas' }
 
   onMount(() => {
     void iniciar()
   })
+
+  const conGrupo = $derived(!estado.cargando && estado.sesion !== null && estado.grupo !== null)
 </script>
 
-<main>
-  <h1>Menú</h1>
+<main class:con-barra={conGrupo}>
+  <header>
+    <h1>Menú</h1>
+    {#if conGrupo && estado.grupo}
+      <button type="button" class="del-grupo" onclick={verElGrupo}>{estado.grupo.nombre}</button>
+    {/if}
+  </header>
   {#if estado.cargando}
     <p class="suave" role="status">Cargando…</p>
   {:else if pantalla() === 'entrada'}
     <Entrada />
   {:else if pantalla() === 'sin-grupo'}
     <SinGrupo />
+  {:else if pantalla() === 'recetas'}
+    <PestanaRecetas />
   {:else}
     <PantallaDelGrupo />
   {/if}
 </main>
+
+{#if conGrupo}
+  <nav class="barra" aria-label="Pestañas">
+    {#each PESTANAS as pestana (pestana)}
+      <button type="button" aria-current={pantalla() === pestana ? 'page' : undefined} onclick={verLasRecetas}>{NOMBRE_DE_PESTANA[pestana]}</button>
+    {/each}
+  </nav>
+{/if}
