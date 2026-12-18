@@ -187,18 +187,18 @@ Feature: receta-nueva
       | 50        | Rinde 50 porciones |
       |           | ninguna            |
 
-  # receta-nueva 12: una porción, el mínimo, se acepta
+  # receta-nueva 12: una porción, el mínimo, se acepta y se muestra en singular
   Scenario Outline: receta-nueva 12
     When Ana toca "+"
     And Ana escribe "Pan casero" en el campo nombre
     And Ana escribe "<porciones>" en el campo porciones
     And Ana toca "Guardar"
     Then Ana ve la receta "Pan casero"
-    And las recetas de "Casa" son: Pan casero
+    And Ana ve las porciones: <vistas>
 
     Examples:
-      | porciones |
-      | 1         |
+      | porciones | vistas          |
+      | 1         | Rinde 1 porción |
 
   # receta-nueva 13: los carbohidratos por porción son solo un dato, sin límites ni avisos
   Scenario Outline: receta-nueva 13

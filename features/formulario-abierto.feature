@@ -111,7 +111,7 @@ Feature: formulario-abierto
       | Cebolla               | 3                       | Cebolla morada  | 2                 |                 | Zapallo (1 kg); Cebolla (3); Sal (a gusto)           | ningún aviso |
       | Cebolla de verdeo     | 2                       | Cebolla         | 4                 | unidades        | Zapallo (1 kg); Cebolla de verdeo (2); Sal (a gusto) | ningún aviso |
 
-  # formulario-abierto 7: una fila que agregó el otro aparece en el lugar donde la puso
+  # formulario-abierto 7: una fila que agregó el otro aparece después de las filas que ya tenía la receta
   Scenario Outline: formulario-abierto 7
     When Ana cambia el ingrediente "Zapallo" a "Zapallo" con cantidad "1,5" y unidad "kg"
     And Beto toca "Editar" en "Tarta de zapallo"
@@ -184,3 +184,45 @@ Feature: formulario-abierto
     Examples:
       | nombre | cantidad | unidad | nota_del_otro | ingredientes                                                   | aviso                            |
       | Queso  | 200      | gramos | Horno suave   | Zapallo (1 kg); Cebolla (2); Sal (a gusto); Queso (200 gramos) | Otro miembro cambió esta receta. |
+
+  # formulario-abierto 12: si los dos agregan filas, las del otro quedan después de las que ya tenía la receta y las de quien edita al final
+  Scenario Outline: formulario-abierto 12
+    When Ana carga el ingrediente "<de_quien_edita>" con cantidad "" y unidad ""
+    And Beto toca "Editar" en "Tarta de zapallo"
+    And Beto carga el ingrediente "<del_otro>" con cantidad "" y unidad ""
+    And Beto toca "Guardar"
+    Then Ana ve en el formulario los ingredientes: <ingredientes>
+    And Ana ve arriba del formulario: <aviso>
+    When Ana toca "Guardar"
+    Then Ana ve los ingredientes: <ingredientes>
+
+    Examples:
+      | de_quien_edita | del_otro | ingredientes                                                | aviso                            |
+      | Sal            | Limón    | Zapallo (1 kg); Cebolla (2); Sal (a gusto); Limón; Sal      | Otro miembro cambió esta receta. |
+      | Limón          | Pimienta | Zapallo (1 kg); Cebolla (2); Sal (a gusto); Pimienta; Limón | Otro miembro cambió esta receta. |
+
+  # formulario-abierto 13: después de una actualización, «Cancelar» no pregunta si quien edita no cambió nada: lo que trajo la actualización no cuenta
+  Scenario Outline: formulario-abierto 13
+    When Beto edita "Tarta de zapallo" y escribe "<nota_del_otro>" en el campo nota
+    And Ana toca "Cancelar"
+    Then Ana no ve ninguna pregunta ni aviso
+    And Ana ve la receta "Tarta de zapallo"
+    And Ana ve la nota: <nota_del_otro>
+
+    Examples:
+      | nota_del_otro |
+      | Horno suave   |
+
+  # formulario-abierto 14: después de una actualización, «Cancelar» pregunta si quien edita cambió algo
+  Scenario Outline: formulario-abierto 14
+    When Ana escribe "<de_quien_edita>" en el campo <campo_de_quien_edita>
+    And Beto edita "Tarta de zapallo" y escribe "6" en el campo porciones
+    And Ana toca "Cancelar"
+    Then Ana ve la pregunta "¿Descartar los cambios?"
+    When Ana cancela
+    Then Ana ve "<de_quien_edita>" en el campo <campo_de_quien_edita>
+
+    Examples:
+      | campo_de_quien_edita      | de_quien_edita |
+      | carbohidratos por porción | 35             |
+      | nota                      | Horno a 200    |

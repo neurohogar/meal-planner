@@ -37,7 +37,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 8. Ana vuelve a la lista. Ve solo el nombre «Tarta de zapallo», sin ingredientes ni nota.
 9. Ana agrega la receta «Ensalada». Ve la receta con el nombre y nada más: sin ingredientes, sin «Rinde», sin carbohidratos por porción y sin nota.
 10. Beto, sin recargar, ve «Ensalada» y «Tarta de zapallo» en su lista, en ese orden.
-11. Ana agrega «Pan casero» con «1» en porciones y «3000» en carbohidratos por porción. Se guarda y no sale ningún aviso ni pregunta sobre los carbohidratos.
+11. Ana agrega «Pan casero» con «1» en porciones y «3000» en carbohidratos por porción. Se guarda, ve «Rinde 1 porción», en singular, y no sale ningún aviso ni pregunta sobre los carbohidratos.
 12. Ana toca «Editar» en «Pan casero», pone «50» en porciones y guarda. Ve «Rinde 50 porciones».
 
 ## Flujo 3: errores al guardar
@@ -153,3 +153,6 @@ Ana edita y Beto guarda la misma receta mientras tanto. Ana no toca «Guardar» 
 12. Sin cerrar el formulario de Ana: Beto toca «Editar», quita «Cebolla» y guarda. El formulario de Ana sigue con Cebolla morada 4 y no sale ningún aviso. Ana guarda: la receta tiene Cebolla morada 4, y Beto, sin recargar, también la ve.
 13. Ana toca «Editar» y quita «Queso». Beto toca «Editar», cambia «Queso» a 300 gramos y guarda. En el formulario de Ana «Queso» sigue sin estar y no sale ningún aviso. Ana guarda: la receta no tiene «Queso», y Beto, sin recargar, tampoco la ve.
 14. Ana toca «Editar» y carga «Pimienta» al final, sin guardar. Beto cambia la nota a «Horno suave» y guarda. El formulario de Ana sigue con «Pimienta» al final y muestra la nota «Horno suave», con el aviso.
+15. Sin cerrar el formulario de Ana: Beto toca «Editar», carga «Limón» al final y guarda. El formulario de Ana muestra, en este orden, Zapallo 1,5 kg; Cebolla morada 4; Limón; Pimienta, con el aviso: la fila de Beto queda después de las que ya tenía la receta y la de Ana, al final. Ana guarda: la receta queda en ese orden, y Beto, sin recargar, la ve igual.
+16. Ana toca «Editar» y no cambia nada. Beto toca «Editar», cambia la nota a «Horno a 220» y guarda. El formulario de Ana muestra «Horno a 220», con el aviso. Ana toca «Cancelar»: no sale ninguna pregunta y vuelve a la receta, con la nota «Horno a 220».
+17. Ana toca «Editar» y cambia los carbohidratos por porción a «40». Beto toca «Editar», pone 8 porciones y guarda. El formulario de Ana muestra 8 porciones y sigue con 40. Ana toca «Cancelar»: sale «¿Descartar los cambios?». Contesta que no: sigue en el formulario con 8 porciones y 40. Toca «Cancelar» otra vez y confirma: vuelve a la receta, con «Rinde 8 porciones» y 35 de carbohidratos por porción.
