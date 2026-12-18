@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { alVolverALaApp, copiarAlPortapapeles } from '../../src/adapters/navegador'
+import { alCambiarElAncho, alVolverALaApp, copiarAlPortapapeles, enPantallaAncha } from '../../src/adapters/navegador'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -47,5 +47,34 @@ describe('adapters/navegador', () => {
   it('devuelve false si el portapapeles falla', async () => {
     vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('no')) } })
     expect(await copiarAlPortapapeles('hola')).toBe(false)
+  })
+})
+
+describe('adapters/navegador ancho', () => {
+  function pantalla(matches: boolean) {
+    const consulta = Object.assign(new EventTarget(), { matches })
+    const matchMedia = vi.fn(() => consulta)
+    vi.stubGlobal('matchMedia', matchMedia)
+    return { consulta, matchMedia }
+  }
+
+  it('dice si la pantalla es ancha (desde 768 px)', () => {
+    const { matchMedia } = pantalla(true)
+    expect(enPantallaAncha()).toBe(true)
+    expect(matchMedia).toHaveBeenCalledWith('(min-width: 768px)')
+    pantalla(false)
+    expect(enPantallaAncha()).toBe(false)
+  })
+
+  it('avisa con el ancho actual al cambiar y deja de avisar al soltar', () => {
+    const { consulta } = pantalla(false)
+    const alCambiar = vi.fn()
+    const dejar = alCambiarElAncho(alCambiar)
+    consulta.matches = true
+    consulta.dispatchEvent(new Event('change'))
+    expect(alCambiar).toHaveBeenCalledWith(true)
+    dejar()
+    consulta.dispatchEvent(new Event('change'))
+    expect(alCambiar).toHaveBeenCalledTimes(1)
   })
 })

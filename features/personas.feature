@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=c97033a1c4a255af66ae9a5a5e9b84b029f8a04ed9c246f1ea14aebb76383cf4
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-18T20:33:12.198333321Z","feature_name":"personas","feature_path":"features/personas.feature","background_hash":"3097efffb5c9bc20e44be12e7fa293afd0a77d87eb97239e2fe7bfbac8cb6d37","implementation_hash":"sha256:ddf45efcd96cc0ee4f515a930542227f1ed7da50b071e73e6303b054639e4fa4","scenarios":[{"index":0,"name":"personas 1","scenario_hash":"94324c5fc39a8dccb136baab49551d6022e2410e51b1a27f160fe797faf8b392","mutation_count":7,"result":{"Total":7,"Killed":7,"Survived":0,"Errors":0},"tested_at":"2026-12-18T20:33:12.198333321Z"},{"index":1,"name":"personas 2","scenario_hash":"dd219a4f5e48c7228772a078ab63820cd63d53f709d6bad7d6c8d0fb146672c0","mutation_count":1,"result":{"Total":1,"Killed":1,"Survived":0,"Errors":0},"tested_at":"2026-12-18T20:33:12.198333321Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: personas
   Cada comida guarda para cuántas personas es, en el campo «Personas» del detalle del día.
   Todas las personas ya entraron con Google. «Hoy» es la fecha del dispositivo.

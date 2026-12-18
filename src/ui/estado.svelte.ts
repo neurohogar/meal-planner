@@ -1,7 +1,7 @@
 import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarSalida, type Confirmacion } from '../core/decisiones'
 import type { Grupo, Persona } from '../core/grupo'
 import { validarNombreDeGrupo } from '../core/nombre-grupo'
-import { pantallaAlAbrir, pantallaDe, type Pantalla, type Pestana } from '../core/pantalla'
+import { pantallaDe, type Pantalla, type Pestana } from '../core/pantalla'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, LINK_NO_SIRVE, avisoDeSacado } from '../core/textos'
 import {
   alCambiarLaSesion,
@@ -232,8 +232,7 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     if (generacion !== generacionDeSesion) return
     estado.grupo = grupo
     // S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario.
-    const alAbrir = pantallaAlAbrir({ conSesion: true, tieneGrupo: grupo !== null })
-    estado.vista = alAbrir === 'recetas' ? 'recetas' : 'calendario'
+    estado.vista = 'calendario'
     usarElGrupo(grupo?.id ?? null)
     usarElGrupoDelCalendario(grupo?.id ?? null)
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
