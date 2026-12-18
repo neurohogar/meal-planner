@@ -2,6 +2,41 @@
 
 ## Specs
 
+- S1 (§7 Recetas): Todos los miembros ven, agregan, editan y borran las recetas por igual. Quien no es del grupo no las ve. No se muestra quién cargó una receta ni cuándo se cambió.
+- S2 (§7 Recetas): Quien tiene grupo, al abrir la app, ve la pestaña Recetas. La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de abajo muestra solo las pestañas que ya existen.
+- S3 (§7 Recetas): Los textos (nombre de la receta, nombre del ingrediente, unidad, nota) se guardan sin los espacios del principio y del final.
+- S4 (§7 Recetas): Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, o unos carbohidratos que no son un número entero de cero o más, es un error al guardar y no cambia nada.
+- S5 (§7 Recetas): La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.
+- S6 (§7 Recetas): Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.
+- S7 (§7 Recetas): Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.
+- S8 (§7 Recetas): No puede haber dos recetas con el mismo nombre en un grupo. Se comparan sin distinguir mayúsculas, acentos ni espacios de los bordes. Si ya existe, al guardar sale «Ya hay una receta «X».», donde X es el nombre de la receta que ya existe, tal como está guardado.
+- S9 (§7 Recetas): El control se hace al guardar, contra las demás recetas del grupo. Una receta no choca consigo misma: al editar, cambiar solo mayúsculas, acentos o espacios de los bordes de su propio nombre se acepta.
+- S10 (§7 Recetas): Si dos personas guardan a la vez recetas con el mismo nombre, la primera se guarda y la segunda recibe ese error sin que cambie nada.
+- S11 (§7 Recetas): Esta regla vale para toda forma de cargar recetas, también el script de Claude y la importación de `seed/`, que son otras features.
+- S12 (§7 Recetas): La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
+- S13 (§7 Recetas): El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.
+- S14 (§7 Recetas): Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades ni carbohidratos. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
+- S15 (§7 Recetas): Sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.
+- S16 (§7 Recetas): Al escribir el nombre de un ingrediente o una unidad, la app sugiere los que ya se usan en las recetas del grupo, pero se puede escribir cualquier cosa.
+- S17 (§7 Recetas): Las sugerencias salen de los nombres de ingredientes y de las unidades que hay en ese momento en las recetas del grupo. Cada una aparece una vez, sin distinguir mayúsculas ni acentos, y se muestra tal como está guardada en alguna receta. Encuentran el texto en cualquier parte, como el buscador. Elegir una sugerencia completa el campo con ese texto. Lo que solo estaba en recetas borradas deja de sugerirse.
+- S18 (§7 Recetas): «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».
+- S19 (§7 Recetas): «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros. Mientras no exista el calendario no hay días que quitar.
+- S20 (§7 Recetas): Si falla agregar, editar o borrar, se avisa y no cambia nada.
+- S21 (§7 Recetas): Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó.
+- S22 (§7 Recetas): Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda.
+- S23 (Pantallas): | Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
+- S24 (Pantallas): | Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
+- S25 (Pantallas): | Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), carbohidratos y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |
+- S26 (Pantallas): | Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7 y «¿Descartar los cambios?» |
+- S27 (Sincronización): Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista y en la receta abierta (sección 7).
+- S28 (§7 Recetas (tabla de datos)): | Nombre de la receta | Sí | Hasta 80 caracteres, sin contar espacios al principio y al final |
+- S29 (§7 Recetas (tabla de datos)): | Ingredientes | No | Cero o más; una receta sin ingredientes se acepta |
+- S30 (§7 Recetas (tabla de datos)): | Carbohidratos | No | Número entero de gramos, cero o más |
+- S31 (§7 Recetas (tabla de datos)): | Nota | No | Hasta 1000 caracteres |
+- S32 (§7 Recetas (tabla de datos)): | Nombre | Sí | Hasta 60 caracteres, sin contar espacios al principio y al final |
+- S33 (§7 Recetas (tabla de datos)): | Cantidad | No | Número mayor que cero, con decimales si hace falta; se acepta coma o punto y se muestra con coma |
+- S34 (§7 Recetas (tabla de datos)): | Unidad | No | Hasta 20 caracteres |
+
 ## Decisions
 
 - D1 (2026-12-16, usuario): «lo q necesito poder hacer es cargar recetas con sus ingredientes o q lo hagas vos y organizarlo en una vista mensual» y «borra esas reglas, no es posible hacer una app simple complicandola de entrada». La app no tiene reglas ni avisos sobre las comidas: los carbohidratos son un dato informativo, sin límites ni controles.

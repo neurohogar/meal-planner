@@ -2,7 +2,7 @@
 
 ## Summary
 
-Menú es una app web instalable (PWA) para que un grupo de personas cargue recetas, arme el menú del mes y saque la lista de compras. Cada persona entra con su cuenta de Google y pertenece a un solo grupo; solo ve y modifica lo de su grupo. Esta versión cubre entrar, crear un grupo, invitar con un link, ver los miembros, sacar a alguien, salir y borrar. Recetas, calendario, compras y uso sin conexión se agregan en las próximas features, en sus propias secciones.
+Menú es una app web instalable (PWA) para que un grupo de personas cargue recetas, arme el menú del mes y saque la lista de compras. Cada persona entra con su cuenta de Google y pertenece a un solo grupo; solo ve y modifica lo de su grupo. Esta versión cubre entrar, crear un grupo, invitar con un link, ver los miembros, sacar a alguien, salir y borrar, y las recetas del grupo. Calendario, compras y uso sin conexión se agregan en las próximas features, en sus propias secciones. La app no tiene reglas ni avisos sobre las comidas: los carbohidratos son solo un dato.
 
 ## Domain Rules
 
@@ -66,6 +66,63 @@ Ejemplo: «Casa» tiene a Ana (creó el grupo), Beto y Caro, en ese orden de lle
 
 Ejemplo: Ana es la única persona de «Casa». Toca «Salir del grupo» y ve el aviso de borrado. Mientras lo lee, Beto abre el link y se suma. Ana confirma: sale, «Casa» no se borra y Beto queda como quien tiene el permiso de sacar.
 
+### 7. Recetas
+
+Las recetas son del grupo. La pestaña Recetas las muestra.
+
+- Todos los miembros ven, agregan, editan y borran las recetas por igual. Quien no es del grupo no las ve. No se muestra quién cargó una receta ni cuándo se cambió.
+- Quien tiene grupo, al abrir la app, ve la pestaña Recetas. La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de abajo muestra solo las pestañas que ya existen.
+
+**Datos de una receta**
+
+| Dato | Obligatorio | Regla |
+|---|---|---|
+| Nombre de la receta | Sí | Hasta 80 caracteres, sin contar espacios al principio y al final |
+| Ingredientes | No | Cero o más; una receta sin ingredientes se acepta |
+| Carbohidratos | No | Número entero de gramos, cero o más |
+| Nota | No | Hasta 1000 caracteres |
+
+| Dato de un ingrediente | Obligatorio | Regla |
+|---|---|---|
+| Nombre | Sí | Hasta 60 caracteres, sin contar espacios al principio y al final |
+| Cantidad | No | Número mayor que cero, con decimales si hace falta; se acepta coma o punto y se muestra con coma |
+| Unidad | No | Hasta 20 caracteres |
+
+- Los textos (nombre de la receta, nombre del ingrediente, unidad, nota) se guardan sin los espacios del principio y del final.
+- Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, o unos carbohidratos que no son un número entero de cero o más, es un error al guardar y no cambia nada.
+- La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.
+- Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.
+- Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.
+
+**Nombre único**
+
+- No puede haber dos recetas con el mismo nombre en un grupo. Se comparan sin distinguir mayúsculas, acentos ni espacios de los bordes. Si ya existe, al guardar sale «Ya hay una receta «X».», donde X es el nombre de la receta que ya existe, tal como está guardado.
+- El control se hace al guardar, contra las demás recetas del grupo. Una receta no choca consigo misma: al editar, cambiar solo mayúsculas, acentos o espacios de los bordes de su propio nombre se acepta.
+- Si dos personas guardan a la vez recetas con el mismo nombre, la primera se guarda y la segunda recibe ese error sin que cambie nada.
+- Esta regla vale para toda forma de cargar recetas, también el script de Claude y la importación de `seed/`, que son otras features.
+
+**Lista y buscador**
+
+- La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
+- El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.
+- Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades ni carbohidratos. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
+- Sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.
+
+**Sugerencias**
+
+- Al escribir el nombre de un ingrediente o una unidad, la app sugiere los que ya se usan en las recetas del grupo, pero se puede escribir cualquier cosa.
+- Las sugerencias salen de los nombres de ingredientes y de las unidades que hay en ese momento en las recetas del grupo. Cada una aparece una vez, sin distinguir mayúsculas ni acentos, y se muestra tal como está guardada en alguna receta. Encuentran el texto en cualquier parte, como el buscador. Elegir una sugerencia completa el campo con ese texto. Lo que solo estaba en recetas borradas deja de sugerirse.
+
+**Agregar, editar y borrar**
+
+- «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».
+- «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros. Mientras no exista el calendario no hay días que quitar.
+- Si falla agregar, editar o borrar, se avisa y no cambia nada.
+- Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó.
+- Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda.
+
+Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantidad «1,5» o «1.5» se guarda igual y se muestra «1,5»; «0» o «mucho» no se aceptan. «Lechuga» con cantidad 1 y sin unidad se acepta. Si existe «Tarta de zapallo», guardar otra receta «tarta de zapállo » da «Ya hay una receta «Tarta de zapallo».». Con «Limón» como ingrediente de «Limonada», buscar «limon» muestra «Limonada».
+
 ## Pantallas
 
 | Pantalla | Quién la ve | Contenido |
@@ -73,9 +130,13 @@ Ejemplo: Ana es la única persona de «Casa». Toca «Salir del grupo» y ve el 
 | Entrada | Quien no tiene sesión | Botón «Entrar con Google»; aviso si la entrada se canceló o falló |
 | Sin grupo | Quien entró y no tiene grupo | Opción «Crear un grupo» y la línea que explica que para sumarse a uno existente hay que abrir su link; aviso «Ya no estás en el grupo «X».» si lo sacaron con la app abierta |
 | Crear un grupo | Quien no tiene grupo | Campo del nombre y botón para crear; error si el nombre no cumple las reglas del nombre |
-| Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso |
+| Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
+| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
+| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), carbohidratos y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |
+| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7 y «¿Descartar los cambios?» |
 
 ## Sincronización
 
 - La lista de miembros, el link de invitación y el permiso de sacar se actualizan sin recargar cuando otro miembro los cambia, para que nadie comparta un link que ya no sirve.
+- Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista y en la receta abierta (sección 7).
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
