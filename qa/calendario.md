@@ -24,14 +24,14 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 
 1. Ana entra y crea «Casa». Ve la pantalla del grupo «Casa», no el calendario.
 2. Ana recarga. Ve la pestaña Calendario con el título «Diciembre 2026» y el 17 marcado como hoy.
-3. La barra de navegación, fija abajo, muestra dos pestañas: «Calendario» a la izquierda, marcada como la activa, y «Recetas» a la derecha. No hay «Compras».
+3. La barra de navegación, fija abajo, muestra tres pestañas, de izquierda a derecha: «Calendario», marcada como la activa, «Recetas» y «Compras».
 4. Ana toca «Recetas»: ve la pestaña Recetas con «Todavía no hay recetas.». Toca «Calendario»: ve «Diciembre 2026».
 5. Ana toca el botón «Casa» del encabezado: ve la pantalla del grupo, con ella como miembro y el link.
 6. Ana copia el link. Beto entra y lo abre: ve la pantalla de «Casa», no el calendario. Beto recarga: ve la pestaña Calendario en «Diciembre 2026».
 7. Beto abre otra vez el link de «Casa»: ve la pestaña Calendario en «Diciembre 2026», sin pregunta ni aviso.
 8. Ana cierra la pestaña del navegador y abre la app en otra: ve la pestaña Calendario en «Diciembre 2026» sin volver a entrar.
 9. Ana toca el botón «Casa» del encabezado, toca «Cerrar sesión» y entra de nuevo: ve la pestaña Calendario en «Diciembre 2026».
-10. Ana agranda la ventana a pantalla ancha: «Calendario» y «Recetas» están en el encabezado, arriba, en ese orden, y no hay barra abajo.
+10. Ana agranda la ventana a pantalla ancha: «Calendario», «Recetas» y «Compras» están en el encabezado, arriba, en ese orden, y no hay barra abajo.
 
 ## Flujo 2: el mes y sus flechas
 
