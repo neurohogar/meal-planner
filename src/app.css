@@ -143,6 +143,45 @@ button.receta { width: 100%; text-align: left; overflow-wrap: anywhere; }
 .sugerencias { position: absolute; z-index: 2; left: 0; right: 0; margin-top: 0.15rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 0.6rem; overflow: hidden; box-shadow: 0 8px 24px rgb(0 0 0 / 45%); }
 button.sugerencia { width: 100%; border: 0; border-radius: 0; text-align: left; min-height: 2.5rem; }
 
+/* Calendario */
+.mes-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.mes-encabezado h2 { margin: 0; flex: 1; text-align: center; }
+.mes-encabezado button { min-width: 2.75rem; }
+.mes .mes-encabezado { position: sticky; top: 0; z-index: 5; background: var(--fondo); padding: 0.5rem 0; }
+.lista-de-dias { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.lista-de-dias li { scroll-margin-top: 4rem; }
+button.dia { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.25rem; overflow-wrap: anywhere; }
+button.dia[aria-current='date'] { border-color: var(--marca); background: var(--superficie-activa); }
+.nombre-del-dia { font-weight: 600; }
+button.dia[aria-current='date'] .nombre-del-dia, button.dia[aria-current='date'] .numero { color: var(--marca); }
+.comida-del-mes { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.85rem; }
+.comida-del-mes .etiqueta { color: var(--suave); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.receta-del-mes { overflow-wrap: anywhere; }
+
+.grilla { display: flex; flex-direction: column; gap: 0.35rem; }
+.grilla .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+.titulo-de-columna { text-align: center; color: var(--suave); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.celda { min-width: 0; display: flex; }
+.celda.vacia { min-height: 5rem; }
+.celda button.dia { min-height: 6rem; padding: 0.4rem; border-radius: 0.5rem; justify-content: flex-start; align-items: stretch; }
+.celda .numero { font-weight: 600; }
+
+.detalle { gap: 1rem; }
+.comida { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem; border: 1px solid var(--borde); border-radius: 0.8rem; background: var(--superficie); }
+.comida h3 { margin: 0; }
+.recetas-de-la-comida { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.recetas-de-la-comida li { display: flex; gap: 0.4rem; }
+.recetas-de-la-comida button.receta { flex: 1; background: var(--fondo); }
+button.cruz { min-width: 2.75rem; padding: 0.25rem 0.6rem; color: var(--suave); }
+.buscador-de-comida { display: flex; flex-direction: column; gap: 0.4rem; }
+.buscador-de-comida input { width: 100%; }
+.resultados { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--borde); border-radius: 0.6rem; background: var(--fondo); padding: 0.4rem; }
+.resultados p { margin: 0.25rem 0.4rem; }
+.sugerencias.en-linea { position: static; box-shadow: none; border: 0; background: transparent; }
+button.crear { text-align: left; color: var(--marca); }
+label.personas { max-width: 12rem; }
+label.personas input { width: 100%; }
+
 @media (min-width: 768px) {
   .encabezado {
     position: sticky;
@@ -196,6 +235,10 @@ button.sugerencia { width: 100%; border: 0; border-radius: 0; text-align: left; 
     max-width: 40rem;
     padding: 2rem 1.5rem 3.5rem;
   }
+
+  main.ancho { max-width: 52rem; }
+  .detalle { max-width: 40rem; width: 100%; margin: 0 auto; }
+  .mes .mes-encabezado { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,20 +1,24 @@
+import { crearYAgregarALaComida as crearYAgregarEnLaBase } from '../adapters/calendario'
 import {
   alCambiarLasRecetas,
   borrarReceta as borrarEnLaBase,
   guardarReceta as guardarEnLaBase,
   leerRecetas as leerDeLaBase,
 } from '../adapters/recetas'
+import type { NombreDeComida } from '../core/dia'
 import {
   actualizarConLoGuardado,
   agregarFila,
   escribirCampo,
   escribirEnFila,
+  formularioDesdeElBuscador,
   formularioNuevo,
   formularioParaEditar,
   preguntaAlCancelar,
   quitarFila,
   type Formulario,
 } from '../core/formulario'
+import type { Fecha } from '../core/mes'
 import { errorDeNombreRepetido, validarReceta, type CampoDeFila, type CampoDeReceta, type ErroresDeReceta, type Receta } from '../core/receta'
 import { ACCION_FALLIDA, RECETA_BORRADA, preguntaDeBorrarReceta, yaHayUnaReceta } from '../core/textos'
 
@@ -24,6 +28,13 @@ export type VistaDeRecetas = 'lista' | 'receta' | 'formulario'
 export interface PreguntaDeRecetas {
   tipo: 'descartar' | 'borrar'
   texto: string
+}
+
+/** S21, S29: la receta o el formulario se abrieron desde el detalle de un día; ahí se vuelve. */
+export interface OrigenDelDia {
+  fecha: Fecha
+  /** Con valor, el formulario crea la receta y la agrega a esa comida. */
+  crearEn: NombreDeComida | null
 }
 
 export const recetasEstado = $state({
@@ -47,6 +58,8 @@ export const recetasEstado = $state({
   aviso: null as string | null,
   pregunta: null as PreguntaDeRecetas | null,
   ocupado: false,
+  /** Desde dónde se abrió lo que se ve: un día del calendario, o null si fue desde la lista de Recetas. */
+  origen: null as OrigenDelDia | null,
 })
 
 let grupoActual: string | null = null
@@ -70,6 +83,7 @@ function volverALaLista() {
   e.errorDeNombre = null
   e.avisoDelFormulario = null
   e.pregunta = null
+  e.origen = null
 }
 
 function reiniciar() {
@@ -167,12 +181,32 @@ export function olvidarLasRecetas(): void {
   reiniciar()
 }
 
-export function abrirReceta(id: string): void {
+/** Con `origen`, la receta se abrió desde el detalle de un día (S21). */
+export function abrirReceta(id: string, origen: OrigenDelDia | null = null): void {
   const e = recetasEstado
   e.avisoDeLista = null
   e.aviso = null
   e.abierta = id
   e.vista = 'receta'
+  e.origen = origen
+}
+
+let alAgregarEnElDia: (() => void) | null = null
+
+/** El calendario pide que se le avise cuando una receta se creó y se agregó a una comida. */
+export function alAgregarDesdeElDia(alAgregar: () => void): void {
+  alAgregarEnElDia = alAgregar
+}
+
+/** S27, S28: el formulario de receta nueva, con el nombre que se escribió en el buscador de una comida. */
+export function nuevaRecetaDesdeElDia(fecha: Fecha, comida: NombreDeComida, buscado: string): void {
+  const e = recetasEstado
+  volverALaLista()
+  e.avisoDeLista = null
+  e.aviso = null
+  e.formulario = formularioDesdeElBuscador(buscado)
+  e.vista = 'formulario'
+  e.origen = { fecha, crearEn: comida }
 }
 
 export function volverALaListaDeRecetas(): void {
@@ -232,10 +266,12 @@ export function quitarUnaFila(clave: string): void {
 function salirDelFormulario() {
   const e = recetasEstado
   const abierta = e.abierta
+  const origen = e.origen
   volverALaLista()
   if (abierta !== null && recetasEstado.recetas.some((receta) => receta.id === abierta)) {
     e.abierta = abierta
     e.vista = 'receta'
+    e.origen = origen
   }
 }
 
@@ -317,8 +353,12 @@ export async function guardar(): Promise<void> {
   e.ocupado = true
   const de = generacion
   const id = e.abierta
+  const origen = e.origen
+  const creandoEnElDia = id === null && origen?.crearEn ? { fecha: origen.fecha, comida: origen.crearEn } : null
   try {
-    const resultado = await guardarEnLaBase(id, validada.receta)
+    const resultado = creandoEnElDia
+      ? await crearYAgregarEnLaBase(creandoEnElDia.fecha, creandoEnElDia.comida, validada.receta)
+      : await guardarEnLaBase(id, validada.receta)
     if (de !== generacion) return
     if (resultado.tipo === 'repetido') {
       e.errorDeNombre = yaHayUnaReceta(resultado.nombre)
@@ -331,9 +371,15 @@ export async function guardar(): Promise<void> {
       e.avisoDeLista = RECETA_BORRADA
       return
     }
+    // S29: lo que se creó desde un día se agrega a su comida y se vuelve al detalle del día, no a la receta.
+    if (creandoEnElDia) {
+      alAgregarEnElDia?.()
+      return
+    }
     if (e.recetas.some((receta) => receta.id === resultado.id)) {
       e.abierta = resultado.id
       e.vista = 'receta'
+      e.origen = origen
     }
   } catch {
     if (de === generacion) e.aviso = ACCION_FALLIDA

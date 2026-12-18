@@ -7,7 +7,9 @@
 </script>
 
 <Avisos />
-{#if recetasEstado.vista === 'formulario'}
+{#if recetasEstado.origen !== null}
+  <ListaDeRecetas />
+{:else if recetasEstado.vista === 'formulario'}
   <FormularioDeReceta />
 {:else if recetasEstado.vista === 'receta' && recetaAbierta()}
   <RecetaAbierta />

@@ -19,3 +19,18 @@ export async function copiarAlPortapapeles(texto: string): Promise<boolean> {
     return false
   }
 }
+
+const PANTALLA_ANCHA = '(min-width: 768px)'
+
+/** S17, S18: la grilla se ve desde 768 px de ancho; por debajo, la lista. */
+export function enPantallaAncha(): boolean {
+  return matchMedia(PANTALLA_ANCHA).matches
+}
+
+/** Llama cuando la ventana pasa de angosta a ancha o al revés. */
+export function alCambiarElAncho(alCambiar: (ancha: boolean) => void): () => void {
+  const consulta = matchMedia(PANTALLA_ANCHA)
+  const escuchar = () => alCambiar(consulta.matches)
+  consulta.addEventListener('change', escuchar)
+  return () => consulta.removeEventListener('change', escuchar)
+}

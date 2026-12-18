@@ -50,6 +50,14 @@ vi.mock('../../src/adapters/recetas', () => ({
   guardarReceta: vi.fn(),
   leerRecetas: m.leerRecetas,
 }))
+vi.mock('../../src/adapters/calendario', () => ({
+  alCambiarElCalendario: vi.fn(() => () => {}),
+  leerElMes: vi.fn(async () => ({})),
+  agregarALaComida: vi.fn(),
+  quitarDeLaComida: vi.fn(),
+  cambiarPersonas: vi.fn(),
+  crearYAgregarALaComida: vi.fn(),
+}))
 vi.mock('../../src/adapters/invitacion', () => ({
   descartarInvitacion: m.descartarInvitacion,
   guardarInvitacionDeLaUrl: vi.fn(),
@@ -506,8 +514,8 @@ describe('ui/estado: valores iniciales y derivados', () => {
     expect(estadoApp.pantalla()).toBe('entrada')
     expect(estadoApp.link()).toBeNull()
     await iniciarCon(grupo('0', [ana]))
-    // S2: quien tiene grupo, al abrir la app, ve la pestaña Recetas.
-    expect(estadoApp.pantalla()).toBe('recetas')
+    // S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario.
+    expect(estadoApp.pantalla()).toBe('calendario')
     expect(estadoApp.link()).toBe('https://app/#/codigo-0')
     await refrescarCon(null)
     expect(estadoApp.pantalla()).toBe('sin-grupo')
@@ -515,12 +523,17 @@ describe('ui/estado: valores iniciales y derivados', () => {
   })
 })
 
-describe('ui/estado: pestaña Recetas y pantalla del grupo (S2)', () => {
-  it('la pantalla del grupo se abre desde el encabezado y se vuelve a Recetas desde la barra', async () => {
+describe('ui/estado: pestañas Calendario y Recetas y pantalla del grupo (S1)', () => {
+  it('la pantalla del grupo se abre desde el encabezado y se vuelve a una pestaña desde la barra', async () => {
     await iniciarCon(grupo('0', [ana]))
-    expect(estadoApp.pantalla()).toBe('recetas')
+    expect(estadoApp.pantalla()).toBe('calendario')
     estadoApp.verElGrupo()
     expect(estadoApp.pantalla()).toBe('grupo')
+    estadoApp.verLaPestana('recetas')
+    expect(estadoApp.pantalla()).toBe('recetas')
+    estadoApp.verLaPestana('calendario')
+    expect(estadoApp.pantalla()).toBe('calendario')
+    estadoApp.verElGrupo()
     estadoApp.verLasRecetas()
     expect(estadoApp.pantalla()).toBe('recetas')
   })
@@ -547,11 +560,11 @@ describe('ui/estado: pestaña Recetas y pantalla del grupo (S2)', () => {
     expect(estadoApp.pantalla()).toBe('grupo')
   })
 
-  it('al abrir con el link del propio grupo se ve la pestaña Recetas', async () => {
+  it('al abrir con el link del propio grupo se ve la pestaña Calendario', async () => {
     m.invitacionPendiente.mockReturnValue('abc')
     m.leerGrupoDelLink.mockResolvedValue({ id: '0', nombre: 'Grupo 0' })
     await iniciarCon(grupo('0', [ana]))
-    expect(estadoApp.pantalla()).toBe('recetas')
+    expect(estadoApp.pantalla()).toBe('calendario')
   })
 
   it('una pregunta pendiente se contesta en la pantalla del grupo', async () => {
@@ -560,12 +573,12 @@ describe('ui/estado: pestaña Recetas y pantalla del grupo (S2)', () => {
     expect(estadoApp.pantalla()).toBe('grupo')
   })
 
-  it('al cerrar la sesión vuelve a abrir en Recetas', async () => {
+  it('al cerrar la sesión vuelve a abrir en Calendario', async () => {
     await iniciarCon(grupo('0', [ana]))
     estadoApp.verElGrupo()
     await estadoApp.cerrarSesion()
     expect(estadoApp.pantalla()).toBe('entrada')
-    expect(estadoApp.estado.vista).toBe('recetas')
+    expect(estadoApp.estado.vista).toBe('calendario')
   })
 
   it('lee las recetas del grupo y las vuelve a leer al cambiar o al volver a la app', async () => {

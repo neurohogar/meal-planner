@@ -3,9 +3,10 @@
   import { PESTANAS, type Pestana } from './core/pantalla'
   import Entrada from './ui/Entrada.svelte'
   import PantallaDelGrupo from './ui/PantallaDelGrupo.svelte'
+  import PestanaCalendario from './ui/PestanaCalendario.svelte'
   import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
-  import { estado, iniciar, pantalla, verElGrupo, verLasRecetas } from './ui/estado.svelte'
+  import { estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
 
   const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas' }
 
@@ -29,7 +30,7 @@
           <button
             type="button"
             aria-current={pantalla() === pestana ? 'page' : undefined}
-            onclick={verLasRecetas}
+            onclick={() => verLaPestana(pestana)}
           >
             {NOMBRE_DE_PESTANA[pestana]}
           </button>
@@ -50,13 +51,15 @@
   </div>
 </header>
 
-<main class:con-barra={conGrupo}>
+<main class:con-barra={conGrupo} class:ancho={pantalla() === 'calendario'}>
   {#if estado.cargando}
     <p class="suave" role="status">Cargando…</p>
   {:else if pantalla() === 'entrada'}
     <Entrada />
   {:else if pantalla() === 'sin-grupo'}
     <SinGrupo />
+  {:else if pantalla() === 'calendario'}
+    <PestanaCalendario />
   {:else if pantalla() === 'recetas'}
     <PestanaRecetas />
   {:else}

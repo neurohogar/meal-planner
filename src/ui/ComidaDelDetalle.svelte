@@ -1,0 +1,125 @@
+<script lang="ts">
+  import {
+    TITULO_DE_COMIDA,
+    mensajeDelBuscador,
+    opcionDeCrear,
+    recetasDeLaComida,
+    resultadosDelBuscador,
+    type NombreDeComida,
+  } from '../core/dia'
+  import type { Fecha } from '../core/mes'
+  import {
+    abrirElBuscador,
+    agregarReceta,
+    calendarioEstado,
+    cerrarElBuscadorDeLaComida,
+    crearDesdeElBuscador,
+    diaDelCalendario,
+    escribirEnElBuscador,
+    escribirEnPersonas,
+    guardarPersonas,
+    quitarReceta,
+  } from './calendario.svelte'
+  import { abrirReceta, recetasEstado } from './recetas.svelte'
+
+  const { comida, fecha }: { comida: NombreDeComida; fecha: Fecha } = $props()
+
+  /** Cómo se nombra la comida en las etiquetas del campo y del buscador. */
+  const DE: Record<NombreDeComida, string> = { almuerzo: 'del almuerzo', cena: 'de la cena' }
+
+  const titulo = $derived(TITULO_DE_COMIDA[comida])
+  const datos = $derived(diaDelCalendario(fecha)[comida])
+  const recetas = $derived(recetasDeLaComida(datos, recetasEstado.recetas))
+  const abierto = $derived(calendarioEstado.buscando === comida)
+  const buscado = $derived(abierto ? calendarioEstado.buscado : '')
+  const resultados = $derived(abierto ? resultadosDelBuscador(recetasEstado.recetas, datos, buscado) : [])
+  const mensaje = $derived(abierto ? mensajeDelBuscador(recetasEstado.recetas, datos, buscado) : null)
+  const crear = $derived(abierto ? opcionDeCrear(recetasEstado.recetas, datos, buscado) : null)
+  const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? (datos.personas === null ? '' : String(datos.personas)))
+  const errorDePersonas = $derived(calendarioEstado.errorDePersonas[comida])
+
+  /** Tocar un resultado no le saca el foco al campo: así el buscador no se cierra antes de tocarlo. */
+  const conservarElFoco = (evento: MouseEvent) => evento.preventDefault()
+
+  /** Al elegir, el buscador se cierra y el campo suelta el foco. */
+  function elegir(recetaId: string) {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    void agregarReceta(comida, recetaId)
+  }
+</script>
+
+<div class="comida">
+  <h3>{titulo}</h3>
+
+  {#if recetas.length > 0}
+    <ul class="recetas-de-la-comida">
+      {#each recetas as receta (receta.id)}
+        <li>
+          <button type="button" class="receta" onclick={() => abrirReceta(receta.id, { fecha, crearEn: null })}>{receta.nombre}</button>
+          <button type="button" class="cruz" aria-label="Quitar {receta.nombre}" title="Quitar" onclick={() => quitarReceta(comida, receta.id)}>✕</button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div
+    class="buscador-de-comida"
+    onfocusout={(evento) => {
+      if (calendarioEstado.buscando === comida && !evento.currentTarget.contains(evento.relatedTarget as Node | null)) {
+        cerrarElBuscadorDeLaComida()
+      }
+    }}
+  >
+    <input
+      type="search"
+      name="buscador-{comida}"
+      aria-label="Buscador {DE[comida]}"
+      placeholder="Agregar receta"
+      autocomplete="off"
+      value={buscado}
+      onfocus={() => abrirElBuscador(comida)}
+      onclick={() => abrirElBuscador(comida)}
+      oninput={(evento) => {
+        abrirElBuscador(comida)
+        escribirEnElBuscador(evento.currentTarget.value)
+      }}
+    />
+    {#if abierto}
+      <div class="resultados">
+        {#if mensaje}
+          <p class="suave">{mensaje}</p>
+        {/if}
+        {#if crear}
+          <button type="button" class="crear" onmousedown={conservarElFoco} onclick={() => crearDesdeElBuscador(comida, buscado)}>{crear}</button>
+        {/if}
+        {#if resultados.length > 0}
+          <ul class="sugerencias en-linea">
+            {#each resultados as receta (receta.id)}
+              <li>
+                <button type="button" class="sugerencia" onmousedown={conservarElFoco} onclick={() => elegir(receta.id)}>{receta.nombre}</button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  <label class="personas">
+    Personas
+    <input
+      inputmode="numeric"
+      name="personas-{comida}"
+      aria-label="Personas {DE[comida]}"
+      autocomplete="off"
+      value={personas}
+      aria-invalid={errorDePersonas ? 'true' : undefined}
+      oninput={(evento) => escribirEnPersonas(comida, evento.currentTarget.value)}
+      onchange={(evento) => guardarPersonas(comida, evento.currentTarget.value)}
+    />
+  </label>
+  {#if errorDePersonas}
+    <p class="error" role="alert">{errorDePersonas}</p>
+  {/if}
+</div>

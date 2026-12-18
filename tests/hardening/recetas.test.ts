@@ -3,10 +3,15 @@ import type { Receta } from '../../src/core/receta'
 import { ACCION_FALLIDA, OTRO_MIEMBRO_CAMBIO, PREGUNTA_DESCARTAR, RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
 
 const m = vi.hoisted(() => ({
+  crearYAgregarALaComida: vi.fn(),
   leerRecetas: vi.fn(),
   guardarReceta: vi.fn(),
   borrarReceta: vi.fn(),
   alCambiarLasRecetas: vi.fn(),
+}))
+
+vi.mock('../../src/adapters/calendario', () => ({
+  crearYAgregarALaComida: m.crearYAgregarALaComida,
 }))
 
 vi.mock('../../src/adapters/recetas', () => ({
@@ -787,5 +792,77 @@ describe('ui/recetas formulario abierto y lecturas', () => {
     await r.leerLasRecetas()
     expect(r.recetasEstado.pregunta).not.toBeNull()
     expect(r.recetasEstado.vista).toBe('formulario')
+  })
+})
+
+describe('ui/recetas: abierta desde el detalle de un día (S21, S29, S36)', () => {
+  const fecha = { anio: 2026, mes: 12, dia: 17 }
+
+  it('la receta abierta desde un día recuerda el día; volver, borrar y el borrado de otro miembro lo sueltan', async () => {
+    await conRecetas(receta('a', 'Tarta'))
+    r.abrirReceta('a', { fecha, crearEn: null })
+    expect(r.recetasEstado.origen).toEqual({ fecha, crearEn: null })
+    r.editarReceta()
+    expect(r.recetasEstado.origen).not.toBeNull()
+    r.pedirCancelar()
+    expect(r.recetasEstado.vista).toBe('receta')
+    expect(r.recetasEstado.origen).not.toBeNull()
+    r.volverALaListaDeRecetas()
+    expect(r.recetasEstado.origen).toBeNull()
+    r.abrirReceta('a', { fecha, crearEn: null })
+    m.leerRecetas.mockResolvedValue([])
+    await r.leerLasRecetas()
+    expect(r.recetasEstado.origen).toBeNull()
+    expect(r.recetasEstado.avisoDeLista).toBe(RECETA_BORRADA)
+  })
+
+  it('abrir una receta desde la lista no tiene día de origen', async () => {
+    await conRecetas(receta('a', 'Tarta'))
+    r.abrirReceta('a')
+    expect(r.recetasEstado.origen).toBeNull()
+  })
+
+  it('«Crear» abre el formulario con el nombre del buscador; guardar crea y agrega en una sola operación y vuelve al día', async () => {
+    await conRecetas()
+    const avisos = vi.fn()
+    r.alAgregarDesdeElDia(avisos)
+    r.nuevaRecetaDesdeElDia(fecha, 'cena', '  Milanesas ')
+    expect(r.recetasEstado.vista).toBe('formulario')
+    expect(r.recetasEstado.formulario?.campos.nombre).toBe('  Milanesas ')
+    expect(r.recetasEstado.origen).toEqual({ fecha, crearEn: 'cena' })
+    m.crearYAgregarALaComida.mockResolvedValue({ tipo: 'guardada', id: 'n' })
+    m.leerRecetas.mockResolvedValue([receta('n', 'Milanesas')])
+    await r.guardar()
+    expect(m.crearYAgregarALaComida).toHaveBeenCalledWith(fecha, 'cena', expect.objectContaining({ nombre: 'Milanesas' }))
+    expect(m.guardarReceta).not.toHaveBeenCalled()
+    expect(r.recetasEstado.vista).toBe('lista')
+    expect(r.recetasEstado.origen).toBeNull()
+    expect(avisos).toHaveBeenCalledTimes(1)
+  })
+
+  it('si el nombre se repite o falla, no agrega nada y el formulario sigue', async () => {
+    await conRecetas()
+    const avisos = vi.fn()
+    r.alAgregarDesdeElDia(avisos)
+    r.nuevaRecetaDesdeElDia(fecha, 'almuerzo', 'Milanesas')
+    m.crearYAgregarALaComida.mockResolvedValueOnce({ tipo: 'repetido', nombre: 'Milanesas' })
+    await r.guardar()
+    expect(r.recetasEstado.errorDeNombre).toContain('Milanesas')
+    m.crearYAgregarALaComida.mockRejectedValueOnce(new Error('sin conexión'))
+    await r.guardar()
+    expect(r.recetasEstado.aviso).toBe(ACCION_FALLIDA)
+    expect(r.recetasEstado.vista).toBe('formulario')
+    expect(r.recetasEstado.origen).not.toBeNull()
+    expect(avisos).not.toHaveBeenCalled()
+  })
+
+  it('«Cancelar» sin cambios vuelve al día sin crear nada', async () => {
+    await conRecetas()
+    r.nuevaRecetaDesdeElDia(fecha, 'almuerzo', 'Milanesas')
+    r.pedirCancelar()
+    expect(r.recetasEstado.pregunta).toBeNull()
+    expect(r.recetasEstado.vista).toBe('lista')
+    expect(r.recetasEstado.origen).toBeNull()
+    expect(m.crearYAgregarALaComida).not.toHaveBeenCalled()
   })
 })

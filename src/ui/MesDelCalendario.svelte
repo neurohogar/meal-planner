@@ -1,0 +1,88 @@
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
+  import { hoy as hoyDelDispositivo } from '../adapters/reloj'
+  import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, type Fecha } from '../core/mes'
+  import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente } from './calendario.svelte'
+  import ComidasDelDia from './ComidasDelDia.svelte'
+
+  /** Hoy es la fecha del dispositivo en el momento de abrir la pestaña (S13). */
+  const hoy = hoyDelDispositivo()
+
+  let ancha = $state(enPantallaAncha())
+  onMount(() => alCambiarElAncho((esAncha) => (ancha = esAncha)))
+
+  const mes = $derived(calendarioEstado.mes)
+  const marcado = $derived(diaMarcado(mes, hoy))
+  const semanas = $derived(semanasDelMes(mes))
+  const dias = $derived(diasDelMes(mes))
+  const arranque = $derived(diaDondeArrancaLaLista(mes, hoy))
+  /** Los nombres de las columnas salen de los días de una semana completa del mes, de domingo a sábado. */
+  const columnas = $derived(
+    (semanas[1] ?? []).map((numero) => (numero === null ? '' : nombreDelDiaEnLaLista({ ...mes, dia: numero }).split(' ')[0].slice(0, 3))),
+  )
+
+  function abrir(fecha: Fecha) {
+    abrirElDia(fecha, window.scrollY)
+  }
+
+  // S18: la lista arranca mostrando hoy en el mes actual; al volver de un día, donde estaba.
+  $effect(() => {
+    void mes
+    if (ancha) return
+    const guardado = calendarioEstado.desplazamiento
+    calendarioEstado.desplazamiento = null
+    queueMicrotask(() => {
+      const hoyEnLaLista = document.querySelector('[data-arranque]')
+      if (guardado !== null) window.scrollTo(0, guardado)
+      else if (hoyEnLaLista) hoyEnLaLista.scrollIntoView({ block: 'start' })
+      else window.scrollTo(0, 0)
+    })
+  })
+</script>
+
+<section class="mes">
+  <div class="mes-encabezado">
+    <button type="button" class="chico" onclick={irAlMesAnterior}>◀</button>
+    <h2>{tituloDelMes(mes)}</h2>
+    <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
+  </div>
+
+  {#if ancha}
+    <div class="grilla" role="grid" aria-label={tituloDelMes(mes)}>
+      <div class="semana" role="row">
+        {#each columnas as nombre, i (i)}
+          <div class="titulo-de-columna" role="columnheader">{nombre}</div>
+        {/each}
+      </div>
+      {#each semanas as semana, s (s)}
+        <div class="semana" role="row">
+          {#each semana as numero, i (i)}
+            {#if numero === null}
+              <div class="celda vacia" role="gridcell"></div>
+            {:else}
+              {@const fecha = { ...mes, dia: numero }}
+              <div class="celda" role="gridcell">
+                <button type="button" class="dia" aria-current={numero === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
+                  <span class="numero">{numero}</span>
+                  <ComidasDelDia dia={diaDelCalendario(fecha)} />
+                </button>
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {/each}
+    </div>
+  {:else}
+    <ol class="lista-de-dias">
+      {#each dias as fecha (fecha.dia)}
+        <li data-arranque={fecha.dia === arranque ? '' : undefined}>
+          <button type="button" class="dia" aria-current={fecha.dia === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
+            <span class="nombre-del-dia">{nombreDelDiaEnLaLista(fecha)}</span>
+            <ComidasDelDia dia={diaDelCalendario(fecha)} />
+          </button>
+        </li>
+      {/each}
+    </ol>
+  {/if}
+</section>

@@ -1,7 +1,7 @@
 import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarSalida, type Confirmacion } from '../core/decisiones'
 import type { Grupo, Persona } from '../core/grupo'
 import { validarNombreDeGrupo } from '../core/nombre-grupo'
-import { pantallaAlAbrir, pantallaDe, type Pantalla } from '../core/pantalla'
+import { pantallaAlAbrir, pantallaDe, type Pantalla, type Pestana } from '../core/pantalla'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, LINK_NO_SIRVE, avisoDeSacado } from '../core/textos'
 import {
   alCambiarLaSesion,
@@ -27,6 +27,7 @@ import {
 } from '../adapters/grupos'
 import { descartarInvitacion, guardarInvitacionDeLaUrl, invitacionPendiente, linkDeInvitacion } from '../adapters/invitacion'
 import { alVolverALaApp, copiarAlPortapapeles } from '../adapters/navegador'
+import { escucharElCalendario, olvidarElCalendario, releerElCalendario, usarElGrupoDelCalendario } from './calendario.svelte'
 import { escucharLasRecetas, olvidarLasRecetas, releerLasRecetas, usarElGrupo } from './recetas.svelte'
 
 /** Pregunta en pantalla: qué se va a hacer si la persona confirma. */
@@ -39,8 +40,8 @@ export const estado = $state({
   cargando: true,
   sesion: null as Sesion | null,
   grupo: null as Grupo | null,
-  /** Con grupo, qué se ve: la pestaña Recetas o la pantalla del grupo (S2). */
-  vista: 'recetas' as 'recetas' | 'grupo',
+  /** Con grupo, qué se ve: una pestaña o la pantalla del grupo (S1). */
+  vista: 'calendario' as Pestana | 'grupo',
   pendiente: null as Pendiente | null,
   /** Aviso de entrada fallida (S4). */
   avisoDeEntrada: null as string | null,
@@ -59,7 +60,7 @@ export function pantalla(): Pantalla {
   const base = pantallaDe({ conSesion: estado.sesion !== null, tieneGrupo: estado.grupo !== null })
   if (base !== 'grupo') return base
   // Una pregunta en pantalla (como la de cambiar de grupo por un link) se contesta en la pantalla del grupo.
-  return estado.vista === 'grupo' || estado.pendiente !== null ? 'grupo' : 'recetas'
+  return estado.vista === 'grupo' || estado.pendiente !== null ? 'grupo' : estado.vista
 }
 
 export function verElGrupo() {
@@ -68,6 +69,16 @@ export function verElGrupo() {
 
 export function verLasRecetas() {
   estado.vista = 'recetas'
+}
+
+export function verElCalendario() {
+  estado.vista = 'calendario'
+}
+
+/** La barra de navegación: abre la pestaña que se toca. */
+export function verLaPestana(pestana: Pestana) {
+  if (pestana === 'calendario') verElCalendario()
+  else verLasRecetas()
 }
 
 export function link(): string | null {
@@ -106,6 +117,7 @@ async function esperarLaLecturaMasNueva(numero: number): Promise<void> {
 function aplicarGrupoLeido(grupo: Grupo | null) {
   estado.grupo = grupo
   usarElGrupo(grupo?.id ?? null)
+  usarElGrupoDelCalendario(grupo?.id ?? null)
   if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
 }
 
@@ -129,6 +141,7 @@ async function refrescar(conAvisoDeSacado: boolean): Promise<void> {
     // Sin conexión: se queda lo que había; al volver se lee de nuevo.
   }
   void releerLasRecetas()
+  void releerElCalendario()
 }
 
 let dejarDeEscuchar: (() => void) | null = null
@@ -190,8 +203,9 @@ function olvidarLoDeLaSesion() {
   dejarDeEscuchar?.()
   dejarDeEscuchar = null
   olvidarLasRecetas()
+  olvidarElCalendario()
   estado.grupo = null
-  estado.vista = 'recetas'
+  estado.vista = 'calendario'
   estado.pendiente = null
 }
 
@@ -217,14 +231,17 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     const [grupo] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
     if (generacion !== generacionDeSesion) return
     estado.grupo = grupo
-    // S2: quien tiene grupo, al abrir la app, ve la pestaña Recetas.
-    estado.vista = pantallaAlAbrir({ conSesion: true, tieneGrupo: grupo !== null }) === 'grupo' ? 'grupo' : 'recetas'
+    // S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario.
+    const alAbrir = pantallaAlAbrir({ conSesion: true, tieneGrupo: grupo !== null })
+    estado.vista = alAbrir === 'recetas' ? 'recetas' : 'calendario'
     usarElGrupo(grupo?.id ?? null)
+    usarElGrupoDelCalendario(grupo?.id ?? null)
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
     if (generacion !== generacionDeSesion) return
     escuchar()
     escucharLasRecetas()
+    escucharElCalendario()
     await resolverInvitacion()
   } catch {
     if (generacion === generacionDeSesion) estado.aviso = ACCION_FALLIDA
