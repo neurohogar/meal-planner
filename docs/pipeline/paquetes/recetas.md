@@ -86,6 +86,9 @@
 - D32 (2026-12-18, usuario), a «Q6 ¿te avisa?»: «A»; a «Q13 ¿el aviso aparece solo si algo cambió en tu formulario?»: «sí». El aviso es «Otro miembro cambió esta receta.», arriba del formulario, solo cuando algo de lo que se ve cambió.
 - D33 (2026-12-18, usuario), a «Q4 Borrar una receta, ¿la quita también de los días que ya pasaron?»: «A» (sí, de todos los días). Confirma D16.
 - D34 (2026-12-18, usuario), a «Q5 Palabras de la app»: «si». Glosario en `GLOSSARY.md`: Grupo, Receta, Ingrediente, Porciones, Carbohidratos por porción, Comida; «plato» y «menú» no se usan para cosas de la app.
+- D35 (2026-12-18, usuario), a «Q16 Con 1 porción, ¿dice «Rinde 1 porción», en singular?»: «si a todo». Con 1 se muestra «Rinde 1 porción».
+- D36 (2026-12-18, usuario), a «Q17 Si vos y Agus agregan una fila de ingrediente a la vez, ¿cómo quedan ordenadas?» (propuesta: la del otro miembro después de las filas que ya tenía la receta, y las nuevas de quien edita al final): «si a todo». Ejemplo: la receta tenía «Cebolla» y «Ajo»; quien edita agrega «Sal» y el otro guarda «Limón»: el formulario queda Cebolla, Ajo, Limón, Sal.
+- D37 (2026-12-18, usuario), a «Q18 «Cancelar» después de que se actualizó tu formulario, ¿pide «¿Descartar los cambios?» solo si cambiaste algo vos?»: «si a todo». Lo que trajo la actualización no cuenta como cambio de quien edita.
 
 ## Artifacts
 
