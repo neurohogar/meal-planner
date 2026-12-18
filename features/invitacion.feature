@@ -25,7 +25,7 @@ Feature: invitacion
   # invitacion 2: abrir el link del propio grupo
   Scenario: invitacion 2
     When Beto abre el link de "Casa"
-    Then Beto ve la pantalla del grupo "Casa"
+    Then Beto ve la pestaña Recetas
     And Beto no ve ninguna pregunta ni aviso
     And Beto ve estos miembros: Ana, Beto
 
@@ -73,13 +73,13 @@ Feature: invitacion
   Scenario Outline: invitacion 6
     When <persona> abre el link de "<otro>"
     And <persona> cancela
-    Then <persona> ve la pantalla del grupo "<actual>"
+    Then <persona> queda en <actual>
     And <persona> ve estos miembros: <miembros>
 
     Examples:
-      | persona | otro    | actual  | miembros  |
-      | Beto    | Oficina | Casa    | Ana, Beto |
-      | Caro    | Casa    | Oficina | Caro      |
+      | persona | otro    | actual    | miembros  |
+      | Beto    | Oficina | "Casa"    | Ana, Beto |
+      | Caro    | Casa    | "Oficina" | Caro      |
 
   # invitacion 7: la última persona se cambia y su grupo se borra
   Scenario: invitacion 7
@@ -96,7 +96,7 @@ Feature: invitacion
     And <problema> antes de que Caro confirme
     And Caro confirma
     Then Caro ve un aviso de que <aviso>
-    And Caro ve la pantalla del grupo "Oficina"
+    And Caro queda en "Oficina"
     And Caro ve estos miembros: Caro
 
     Examples:

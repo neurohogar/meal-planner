@@ -38,7 +38,8 @@ Feature: entrar
   Scenario: entrar 3
     Given el grupo "Casa" con Ana, Beto
     When Ana cierra la app y la vuelve a abrir
-    Then Ana ve la pantalla del grupo "Casa"
+    Then Ana ve la pestaña Recetas
+    And Ana queda en "Casa"
 
   # entrar 4: cerrar sesión no saca del grupo ni lo borra
   Scenario Outline: entrar 4
@@ -46,7 +47,7 @@ Feature: entrar
     When Ana toca "Cerrar sesión"
     Then Ana ve la pantalla de entrada
     When Ana toca "Entrar con Google" y elige su cuenta
-    Then Ana ve la pantalla del grupo "Casa"
+    Then Ana ve la pestaña Recetas
     And Ana ve estos miembros: <miembros>
 
     Examples:

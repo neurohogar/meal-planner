@@ -1,0 +1,9 @@
+receta-nueva
+nombre-unico
+lista-de-recetas
+sugerencias
+editar-receta
+borrar-receta
+recetas-del-grupo
+entrar
+invitacion

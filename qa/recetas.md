@@ -1,0 +1,132 @@
+# QA: recetas
+
+Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la app en modo qa.
+
+## Preparación
+
+- Cada flujo empieza con la base limpia: ninguna persona tiene grupo ni sesión abierta.
+- Personas de prueba: **Ana**, **Beto**, **Caro** y **Dani**. Cada una usa su propio celular: un navegador con su propia sesión.
+- «Entra» quiere decir: en la pantalla de entrada, completar el mail y la contraseña de prueba y confirmar. Ese formulario existe solo en modo qa.
+- «Ana y Beto en «Casa»» quiere decir: Ana entra y crea «Casa», copia el link y Beto, después de entrar, lo abre. Los dos recargan y quedan en la pestaña Recetas.
+- «Agrega la receta X» quiere decir: en la pestaña Recetas toca «+», escribe X en el nombre y toca «Guardar».
+- «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
+- «Sin conexión» es el modo sin conexión del navegador. Acá solo sirve para que una acción falle.
+- «·» es un espacio. Los textos largos se escriben con una sola letra repetida: «81 letras» es «a» 81 veces.
+- Ningún paso necesita cambiar la hora.
+
+## Flujo 1: la pestaña Recetas y el encabezado
+
+1. Ana entra y crea «Casa». Ve la pantalla del grupo, como antes.
+2. Ana recarga. Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas.» y el botón «+».
+3. La barra de abajo muestra solo la pestaña Recetas: no hay Calendario ni Compras.
+4. Ana toca el grupo en el encabezado. Ve la pantalla de «Casa», con ella como miembro y el link. Vuelve a la pestaña Recetas desde la barra.
+5. Ana copia el link. Beto entra y lo abre. Ve la pantalla de «Casa», no la pestaña Recetas.
+6. Beto recarga. Ve la pestaña Recetas, vacía.
+7. Ana cierra la app y la abre en otra pestaña del navegador. Ve la pestaña Recetas sin volver a entrar.
+
+## Flujo 2: agregar una receta completa
+
+1. Ana y Beto en «Casa». Ana toca «+». Ve el formulario vacío, con «Guardar» y «Cancelar».
+2. Escribe «··Tarta de zapallo··» en el nombre.
+3. Carga cinco ingredientes, en este orden: «··Zapallo··» con cantidad «1.5» y unidad «kg»; «Cebolla» con cantidad «2» y sin unidad; «Sal» sin cantidad y con unidad «a gusto»; «Pimienta» sin cantidad ni unidad; «Cebolla» otra vez, con cantidad «0,5» y unidad «taza».
+4. Deja una fila de ingrediente vacía entre «Pimienta» y la segunda «Cebolla».
+5. Escribe «45» en carbohidratos y «··Al horno 40 minutos··» en la nota. Toca «Guardar».
+6. Ve la receta «Tarta de zapallo», sin espacios, con los ingredientes en el orden en que los cargó: Zapallo 1,5 kg; Cebolla 2; Sal a gusto; Pimienta; Cebolla 0,5 taza. No aparece la fila vacía. Ve 45 de carbohidratos, la nota «Al horno 40 minutos» y los botones «Editar» y «Borrar».
+7. En ninguna parte de la receta dice quién la cargó ni cuándo.
+8. Ana vuelve a la lista. Ve solo el nombre «Tarta de zapallo», sin ingredientes ni nota.
+9. Ana agrega la receta «Ensalada». Ve la receta con el nombre y nada más: sin ingredientes, sin carbohidratos y sin nota.
+10. Beto, sin recargar, ve «Ensalada» y «Tarta de zapallo» en su lista, en ese orden.
+
+## Flujo 3: errores al guardar
+
+1. Ana y Beto en «Casa». Ana toca «+», escribe «Pan casero» en el nombre y carga «Harina» con cantidad «500» y unidad «gramos».
+2. Ana prueba, uno por uno, cada valor de esta tabla en su campo, toca «Guardar» y vuelve a poner el valor bueno antes del siguiente. Cada vez ve un error en ese campo, sigue en el formulario y la receta no aparece en la lista de Beto. En las filas de largo, si el campo no deja escribir más del máximo, también está bien.
+
+| Campo | Valor |
+|---|---|
+| Nombre | vacío |
+| Nombre | «···» |
+| Nombre | 81 letras (con 80 se guarda: ver el paso 4) |
+| Nombre del ingrediente | 61 letras |
+| Cantidad | «0», «-2» y «mucho» |
+| Unidad | 21 letras |
+| Carbohidratos | «-1», «12,5» y «muchos» |
+| Nota | 1001 letras |
+
+3. Ana borra «Harina» del nombre del ingrediente y deja «500 gramos». Toca «Guardar»: ve un error en el nombre del ingrediente. Repite dejando solo la unidad «gramos»: el mismo error.
+4. Ana pone «··» + 80 letras + «··» en el nombre, «··» + 60 letras + «··» en el nombre del ingrediente, 20 letras en la unidad y 1000 letras en la nota, y toca «Guardar». Se guarda y ve la receta con el nombre de 80 letras, sin los espacios.
+5. Ana toca «+», escribe «Limonada», toca «Cancelar». Ve la pregunta «¿Descartar los cambios?». Cancela: sigue en el formulario con «Limonada» escrito.
+6. Toca «Cancelar» otra vez y confirma. Vuelve a la lista y no hay ninguna «Limonada».
+7. Toca «+» y enseguida «Cancelar». Vuelve a la lista sin ninguna pregunta.
+
+## Flujo 4: nombre único
+
+1. Ana y Beto en «Casa». Ana agrega «Tarta de zapallo» y «Limonada».
+2. Ana agrega «tarta de zapállo·». Ve «Ya hay una receta «Tarta de zapallo».» y la lista sigue con dos recetas.
+3. Repite con «··TARTA DE ZAPALLO»: el mismo mensaje.
+4. Ana abre «Tarta de zapallo», toca «Editar», cambia el nombre a «Tarta de Zapállo··» y guarda. Ve la receta «Tarta de Zapállo». La lista sigue con dos recetas.
+5. Ana abre «Limonada», toca «Editar», cambia el nombre a «tarta de zapallo» y guarda. Ve «Ya hay una receta «Tarta de Zapállo».». Cancela y descarta: «Limonada» sigue igual.
+6. Ana y Beto tocan «+» y escriben, Ana «Guiso de lentejas» y Beto «guiso de lentejas». Ana toca «Guardar» y, después, Beto. Ana ve su receta; Beto ve «Ya hay una receta «Guiso de lentejas».». En la lista hay un solo guiso.
+7. Caro entra, crea «Oficina» y agrega «Tarta de zapallo». Se guarda sin error.
+
+## Flujo 5: lista y buscador
+
+1. Ana y Beto en «Casa». Ana agrega, en este orden: «Tarta de zapallo», «ensalada César», «Arroz con leche», «Éclair de chocolate» y «limonada».
+2. La lista muestra: Arroz con leche, Éclair de chocolate, ensalada César, limonada, Tarta de zapallo.
+3. Ana edita «limonada»: le carga «Limón» con cantidad «4» y «Azúcar» con unidad «taza». Edita «Tarta de zapallo»: le carga «Queso» con cantidad «200» y unidad «gramos», 30 de carbohidratos y la nota «Con masa casera». Agrega «Pollo al limón».
+4. En el buscador escribe «l», «li», «lim», «limo», «limon», letra por letra. La lista se achica mientras escribe, sin tocar ningún botón. Con «limon» quedan limonada y Pollo al limón, en ese orden y solo con el nombre.
+5. Borra el buscador y escribe «LIMÓN»: el mismo resultado.
+6. Prueba «queso» y «casera»: aparece solo Tarta de zapallo. Prueba «ada»: aparecen ensalada César y limonada, en ese orden.
+7. Prueba «taza», «gramos», «200» y «30». Cada vez ve «No hay recetas con «taza».», con el texto que escribió.
+8. Borra el buscador. Vuelven a verse las seis recetas.
+9. Toca «Tarta de zapallo». Ve todos sus datos y los botones «Editar» y «Borrar».
+
+## Flujo 6: sugerencias
+
+1. Ana y Beto en «Casa». Ana agrega «Limonada» con «Limón» 4, «Azúcar» 1 taza y «Agua» 1 litro, y «Tarta de zapallo» con «Zapallo» 1 kg, «Queso crema» 200 gramos, «Cebolla de verdeo» 2 tallos y «Sal» a gusto.
+2. Ana toca «+» y escribe «LIMON» en el nombre del primer ingrediente. Ve la sugerencia «Limón». Escribe «al»: ve «Zapallo» y «Sal». Escribe «taza»: no ve sugerencias.
+3. En la unidad escribe «ta»: ve «taza» y «tallos». Escribe «lim»: no ve sugerencias.
+4. En el nombre del ingrediente escribe «queso» y elige «Queso crema»: el campo dice «Queso crema». En la unidad escribe «TA» y elige «taza»: el campo dice «taza».
+5. En otra fila escribe «Queso rallado», ve la sugerencia «Queso crema» y no la elige. Guarda con el nombre «Ensalada»: el ingrediente queda «Queso rallado».
+6. Beto agrega «Pollo al limón» con «limon» 2. Ana toca «+» y escribe «limo»: ve una sola sugerencia, «Limón» o «limon».
+7. Beto borra «Tarta de zapallo». Ana toca «+»: «al» no sugiere nada y «ta» en la unidad sugiere solo «taza».
+
+## Flujo 7: editar
+
+1. Ana y Beto en «Casa». Ana agrega «Tarta de zapallo» con «Zapallo» 1 kg, «Cebolla» 2 y «Sal» a gusto, 45 de carbohidratos y la nota «Al horno 40 minutos».
+2. Ana toca «Editar». Ve los datos cargados. No hay forma de mover un ingrediente de lugar.
+3. Quita «Cebolla», agrega «Queso» 200 gramos y cambia «Zapallo» a 1.5 kg. Guarda. Ve la receta con Zapallo 1,5 kg; Sal a gusto; Queso 200 gramos.
+4. Toca «Editar», borra los carbohidratos y deja la nota con «···». Guarda. No ve carbohidratos ni nota.
+5. Toca «Editar» y «Cancelar» sin cambiar nada. Vuelve a la receta sin ninguna pregunta.
+6. Toca «Editar», escribe «-1» en carbohidratos y guarda. Ve un error y la receta no cambia.
+
+## Flujo 8: borrar
+
+1. Ana y Beto en «Casa». Ana agrega «Limonada» y «Tarta de zapallo».
+2. Ana abre «Tarta de zapallo» y toca «Borrar». Ve «¿Borrar «Tarta de zapallo»? También se quita de los días del calendario donde está. No se puede deshacer.»
+3. Cancela. Sigue en la receta, que no cambió.
+4. Toca «Borrar» otra vez y confirma. Vuelve a la lista, que tiene solo «Limonada». Beto, sin recargar, también.
+
+## Flujo 9: cambios de otro miembro
+
+1. Ana y Beto en «Casa». Ana agrega «Limonada» y «Tarta de zapallo» con la nota «Al horno 40 minutos». Ana se queda en la lista.
+2. Beto agrega «Ensalada». Sin recargar, aparece en la lista de Ana, en orden.
+3. Beto cambia el nombre de «Limonada» a «Limonada de menta». Sin recargar, la lista de Ana cambia.
+4. Ana abre «Tarta de zapallo». Beto cambia la nota a «Al horno 30 minutos». Sin recargar, Ana ve la nota nueva.
+5. Ana y Beto tocan «Editar» en «Tarta de zapallo». Ana escribe «Al horno 35 minutos» y Beto «Al horno 50 minutos» en la nota. Beto guarda y después Ana. Los dos ven «Al horno 35 minutos».
+6. Ana toca «Editar» en «Tarta de zapallo» y escribe algo en la nota sin guardar. Beto borra «Tarta de zapallo». Sin recargar, Ana vuelve a la lista con el aviso «Esta receta se borró.» y la receta no está.
+7. Ana abre «Ensalada». Beto la borra. Sin recargar, Ana vuelve a la lista con «Esta receta se borró.».
+
+## Flujo 10: quien no es del grupo
+
+1. Ana y Beto en «Casa». Ana agrega «Limonada».
+2. Caro entra y crea «Oficina». Recarga: ve la pestaña Recetas con «Todavía no hay recetas.». Busca «limo»: no ve «Limonada».
+3. Dani entra y no crea ningún grupo. Ve la pantalla sin grupo, sin pestaña Recetas.
+4. Beto, que no creó «Casa», agrega «Tarta de zapallo», edita «Limonada» y borra «Tarta de zapallo»: todo se guarda igual que para Ana.
+
+## Flujo 11: si falla, no cambia nada
+
+1. Ana y Beto en «Casa». Ana agrega «Limonada».
+2. Ana toca «+», escribe «Tarta de zapallo», se queda sin conexión y toca «Guardar». Ve un aviso de que no se pudo hacer.
+3. Sin conexión, abre «Limonada», toca «Editar», cambia el nombre a «Jugo» y guarda: el mismo aviso. Toca «Borrar» y confirma: el mismo aviso.
+4. Vuelve la conexión y Ana recarga. La lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.

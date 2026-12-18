@@ -11,6 +11,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos.
 - «Sin conexión» es el modo sin conexión del navegador.
 - Ningún paso necesita cambiar la hora.
+- Con grupo, al abrir la app o recargar se ve la pestaña Recetas (`qa/recetas.md`). «Sigue en «Casa»» después de abrir o recargar quiere decir que ve la pestaña Recetas y que la pantalla de «Casa», abierta desde el encabezado, es la que dice el paso. Después de crear un grupo o unirse se ve directamente la pantalla del grupo.
 
 ## Flujo 1: entrar, crear un grupo y seguir adentro
 
@@ -50,7 +51,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 1. Ana crea «Casa» y Beto se suma con el link. Caro crea «Oficina». Las tres personas dejan la app abierta.
 2. Beto abre el link de «Oficina». Ve «Vas a dejar «Casa» y pasar a «Oficina». ¿Seguro?», sin aviso de borrado.
-3. Beto cancela. Ve la pantalla de «Casa», con Ana y Beto. Recarga: sigue en «Casa» y la pregunta no vuelve a aparecer.
+3. Beto cancela. Sigue en «Casa», con Ana y Beto. Recarga: sigue en «Casa» y la pregunta no vuelve a aparecer.
 4. Beto abre otra vez el link de «Oficina» y confirma. Ve la pantalla de «Oficina», con Caro y Beto.
 5. Sin recargar, Ana queda sola en la lista de «Casa» y Caro ve aparecer a Beto.
 6. Ana abre el link de «Oficina». Además de la pregunta, ve «Sos la última persona de «Casa». Si pasás a «Oficina», «Casa» y todo lo cargado se borran y no se pueden recuperar.»
