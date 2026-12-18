@@ -71,7 +71,7 @@ Ejemplo: Ana es la única persona de «Casa». Toca «Salir del grupo» y ve el 
 Las recetas son del grupo. La pestaña Recetas las muestra.
 
 - Todos los miembros ven, agregan, editan y borran las recetas por igual. Quien no es del grupo no las ve. No se muestra quién cargó una receta ni cuándo se cambió.
-- Quien tiene grupo, al abrir la app, al volver a entrar o al abrir el link de su propio grupo, ve la pestaña Calendario en el mes actual (sección 8). La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de navegación muestra solo las pestañas que ya existen, con Calendario a la izquierda de Recetas: en pantalla angosta queda fija abajo y en pantalla ancha va en el encabezado fijo arriba.
+- Quien tiene grupo, al abrir la app, al volver a entrar o al abrir el link de su propio grupo, ve la pestaña Calendario en el mes actual (sección 8). La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de navegación muestra solo las pestañas que ya existen, con Calendario, Recetas y Compras en ese orden, de izquierda a derecha: en pantalla angosta queda fija abajo y en pantalla ancha va en el encabezado fijo arriba.
 
 **Datos de una receta**
 
@@ -93,7 +93,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 - Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, unas porciones que no son un número entero de 1 a 50, o unos carbohidratos por porción que no son un número entero de cero o más, es un error al guardar y no cambia nada.
 - La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.
 - Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.
-- Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado (con 1 porción, «Rinde 1 porción», en singular); si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.
+- Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado (con 1 porción, «Rinde 1 porción», en singular); si está vacío no se muestra nada. La app guarda y muestra Porciones, y Compras lo usa para ajustar las cantidades (sección 9). La importación de `seed/` (otra feature) deja Porciones vacío.
 - Los carbohidratos por porción son solo un dato: la app no pone límites ni avisos sobre ellos.
 - Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.
 
@@ -193,7 +193,7 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 
 - Cada comida guarda para cuántas personas es. Es un número entero de 1 a 50 y puede quedar vacío, igual que Porciones. «0», «1,5» o «60» son un error y no cambian nada. Una comida nueva lo tiene vacío.
 - Se ve y se cambia en el detalle del día, uno para el almuerzo y otro para la cena. Se guarda al cambiarlo, sin botón «Guardar»; borrarlo lo deja vacío.
-- Es independiente de las recetas: una comida puede tenerlo sin recetas y quitar todas las recetas no lo borra. La app solo lo guarda y lo muestra: no lo compara con las Porciones ni calcula nada con él. Cómo lo usa Compras se decide en esa feature.
+- Es independiente de las recetas: una comida puede tenerlo sin recetas y quitar todas las recetas no lo borra. La app no lo compara con las Porciones ni avisa nada; Compras lo usa para ajustar las cantidades (sección 9).
 - Si dos miembros cambian a la vez el de la misma comida, queda el último que se guardó. La importación de `seed/` (otra feature) lo deja vacío.
 
 **Cambios de otro miembro**
@@ -202,6 +202,63 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 - Si otro miembro borra la receta mientras está abierta desde el detalle del día, se vuelve al detalle del día con el aviso «Esta receta se borró.».
 
 Ejemplos: Ana toca el jueves 17 de diciembre y en el almuerzo busca «tarta»; elige «Tarta de zapallo» y queda al final del almuerzo. Si busca de nuevo en el almuerzo, «Tarta de zapallo» ya no se ofrece, pero en la cena sí. Busca «Milanesas», que no existe: ve «No hay recetas con «Milanesas».» y «Crear «Milanesas»»; lo toca, guarda el formulario y vuelve al detalle del jueves 17 con «Milanesas» al final del almuerzo. En «Personas» del almuerzo escribe «4» y queda guardado; «0» o «60» no cambian nada. En un teléfono, el mes de diciembre de 2026 se ve como lista desde «Martes 1» hasta «Jueves 31», y arranca mostrando hoy, con los días anteriores arriba; en una pantalla ancha, el 1 de diciembre (martes) queda en la tercera columna de la primera semana, con domingo y lunes vacíos.
+
+### 9. Compras
+
+Las compras son del grupo. La pestaña Compras muestra la lista de lo que hay que comprar para las comidas de un rango de fechas.
+
+- La lista y los tildes son del grupo: todos los miembros ven la misma lista y tildan y destildan por igual. Quien no es del grupo no los ve. No se muestra quién tildó un ítem ni cuándo.
+- La pestaña Compras queda a la derecha de Recetas.
+- No se agregan a mano ítems que no vienen de recetas, no se quitan ítems de la lista (para lo que ya hay en casa está el tilde), no hay «Destildar todo» y no se comparte ni se copia la lista. Cada ítem muestra su nombre y su cantidad, no de qué recetas viene.
+- La lista usa los datos actuales: si se edita una receta, sus ingredientes nuevos cuentan en todas sus comidas; si se borra, deja de contar porque se quita de sus días (sección 7).
+- Si el grupo se borra (sección 6), sus tildes se borran con él. Si una persona sale, los tildes quedan para los demás.
+
+**El rango**
+
+| Rango | Días que incluye |
+|---|---|
+| Esta semana | De domingo a sábado de la semana de hoy |
+| Semana que viene | De domingo a sábado de la semana siguiente |
+| Este mes | Del 1 al último día del mes de hoy |
+| Elegir fechas | Desde la fecha de inicio hasta la de fin, las dos incluidas |
+
+- «Hoy» es la fecha del dispositivo, como en el calendario (sección 8).
+- «Esta semana» y «Este mes» incluyen los días que ya pasaron, completos. Mientras el rango sea el mismo, la lista no cambia de un día al otro. Los rangos se definen por sus fechas: «Semana que viene» y «Elegir fechas» no cambian con el día.
+- Al abrir la app, Compras muestra «Esta semana»; mientras la app sigue abierta, al volver a la pestaña se ve el rango que se había elegido.
+- «Elegir fechas» pide las dos fechas. Un rango de un solo día se acepta y no hay largo máximo ni límite hacia atrás o adelante. Si la fecha de fin es anterior a la de inicio, se avisa «La fecha de fin no puede ser anterior a la de inicio.» y no se muestra lista.
+- La lista muestra las fechas del rango elegido: «Del 13 al 19 de diciembre»; si cruza de mes, «Del 27 de diciembre al 2 de enero»; si cruza de año, también el año de cada fecha: «Del 27 de diciembre de 2026 al 2 de enero de 2027». Un rango de un solo día se escribe igual: «Del 13 al 13 de diciembre».
+
+**Qué entra en la lista**
+
+- Entran todas las recetas de todas las comidas (almuerzo y cena) de los días del rango. Una receta cuenta una vez por cada comida en la que está: si está en tres comidas, sus ingredientes se suman tres veces. Un ingrediente repetido dentro de una misma receta (sección 7) cuenta cada vez que aparece. Una receta sin ingredientes no agrega nada.
+- Los ingredientes con el mismo nombre y la misma unidad forman un solo ítem y sus cantidades se suman. Nombre y unidad se comparan sin distinguir mayúsculas, acentos ni espacios de los bordes, igual que el nombre único de las recetas (sección 7). No se juntan singulares con plurales ni sinónimos («Huevo» y «Huevos», «Morrón» y «Pimiento» son ítems distintos) y no se convierten unidades («g» y «kg», «ml» y «l» son unidades distintas). Un ingrediente sin unidad es una unidad más: «Lechuga 1» y «Lechuga 1» suman 2.
+- El mismo ingrediente con unidades distintas son ítems distintos, cada uno con su tilde: «Cebolla 300 g» y «Cebolla 1» se ven como dos ítems.
+- Cantidades según las personas: cada cantidad de la receta se multiplica por las Personas de esa comida ÷ las Porciones de la receta, y después se suma con las demás. Los ingredientes sin cantidad no se ajustan. Si la comida no tiene Personas o la receta no tiene Porciones, esa receta en esa comida cuenta tal como está cargada, aunque en otras comidas sí se ajuste. La lista no indica qué se ajustó.
+- Si el rango no tiene ningún ítem (no hay comidas, o sus recetas no tienen ingredientes), se ve «No hay nada para comprar en estas fechas.».
+
+Ejemplo: «Pechuga de pollo 400 g» en una receta que rinde 4, en una comida de 3 personas y en otra sin Personas, da «Pechuga de pollo 700 g» (300 g + 400 g).
+
+**Cómo se ve cada ítem**
+
+- Cada ítem se muestra con su nombre y, si tiene, su cantidad sumada y su unidad, como en la receta (sección 7): «Pechuga de pollo 1100 g», «Lechuga 1,5», «Perejil atado». Un ítem sin cantidad se muestra una sola vez, solo con su nombre (y su unidad, si tiene), aunque esté en varias recetas («Ajo»).
+- El nombre y la unidad se muestran tal como están guardados en la primera aparición del rango (por fecha, almuerzo antes que cena y orden en la comida).
+- La suma se hace con las cantidades exactas y se redondea solo al mostrarla: a 2 decimales como mucho, la mitad para arriba, con coma, sin separador de miles y sin ceros de más («225 g», «0,75», «1,5», «0,33» para un tercio). Si lo exacto es mayor que cero pero redondeado da 0, se muestra «0,01». No se redondea a enteros, aunque sea algo que se compra por unidad («Lechuga 0,75»).
+- «y más» va cuando el ítem tiene en el rango al menos una aparición con cantidad y al menos una sin cantidad, después de la cantidad y la unidad: «Huevos 2 y más», «Perejil 1 atado y más». Si ninguna aparición tiene cantidad, se ve solo el nombre (y la unidad), sin «y más» («Ajo»). El ajuste según las personas no cambia esto.
+- Orden: alfabético por el nombre que se ve, sin distinguir mayúsculas ni acentos, como la lista de recetas (sección 7). Si dos ítems tienen el mismo nombre con unidades distintas, va primero el que no tiene unidad y después los demás por orden alfabético de la unidad. Primero van todos los ítems sin tildar y después todos los tildados, cada parte en ese orden. Los tildados se ven tachados.
+
+**Los tildes**
+
+- Los tildes se guardan por grupo, rango (fecha de inicio y de fin) e ítem (nombre y unidad, comparados como en «Qué entra en la lista»). Un tilde vale solo para ese rango exacto: lo tildado en «Esta semana» no aparece tildado en «Este mes» ni en «Semana que viene»; «Elegir fechas» con las mismas fechas que «Esta semana» muestra los mismos tildes; y cuando empieza otra semana, «Esta semana» es otro rango y arranca sin tildes.
+- Tildar y destildar se guarda al tocar, sin botón «Guardar». Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo, vuelve a su lugar entre los pendientes. Si falla, se avisa y no cambia nada. Si dos miembros tildan o destildan a la vez el mismo ítem, queda el último que se guardó.
+- Un tilde confirma lo que se veía: guarda la cantidad que se veía después del nombre, el número ya redondeado junto con el «y más». Si esa cantidad cambia por cualquier causa (agregar o quitar recetas de una comida, cambiar Personas o Porciones, editar los ingredientes de una receta), el ítem se destilda y aparece sin tildar con la cantidad nueva, aunque el cambio lo haya hecho quien lo tildó y aunque la cantidad baje; aparecer o desaparecer «y más» también cuenta. Al destildarse no sale ningún aviso. Volver después a la cantidad anterior no lo vuelve a tildar.
+- Si lo que se ve no cambia (por ejemplo, se cambió solo una mayúscula del nombre, o un ajuste que redondeado da lo mismo), el tilde queda. Un ítem sin cantidad («Ajo») no tiene cantidad que cambie: queda tildado mientras siga en la lista.
+- Un ítem que desaparece de la lista y vuelve en el mismo rango vuelve tildado solo si se ve con la misma cantidad que cuando se tildó.
+
+**Cambios de otro miembro**
+
+- Los tildes de otro miembro y los cambios del calendario (agregar o quitar recetas de un día, cambiar las personas) y de las recetas (editar o borrar) que cambian la lista aparecen sin recargar.
+
+Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «Del 13 al 19 de diciembre» y «Este mes», «Del 1 al 31 de diciembre». «Huevos 2» en una receta y «Huevos» sin cantidad en otra dan «Huevos 2 y más». Ana tilda «Huevos 2 y más»; después Beto agrega al almuerzo del sábado otra receta con «Huevos 3»: «Huevos 5 y más» aparece sin tildar. Ana tilda «Cebolla 300 g» en «Esta semana»; en «Este mes» ese ítem sigue sin tildar.
 
 ## Pantallas
 
@@ -213,6 +270,7 @@ Ejemplos: Ana toca el jueves 17 de diciembre y en el almuerzo busca «tarta»; e
 | Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
 | Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta; cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; se ve al abrir la app |
 | Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas.» o «No hay recetas con «texto».», y «Personas»; vuelve al mes |
+| Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay nada para comprar en estas fechas.» si no hay ítems; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app |
 | Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
 | Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista, o al detalle del día si se abrió desde ahí, si la borró otro miembro |
 | Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |
@@ -223,6 +281,7 @@ Ejemplos: Ana toca el jueves 17 de diciembre y en el almuerzo busca «tarta»; e
 - Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista, en la receta abierta y en el formulario de edición abierto (sección 7).
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
 - El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).
+- La lista de compras y sus tildes se actualizan sin recargar cuando otro miembro tilda o destilda, cambia el calendario (recetas de un día o personas) o edita o borra una receta que cambia la lista (sección 9).
 
 ## Aspecto y navegación
 
