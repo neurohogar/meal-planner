@@ -1,5 +1,6 @@
 import type { Grupo, Persona } from '../core/grupo'
 import { supabase } from './supabase'
+import { escucharTablas } from './escuchar'
 
 export interface GrupoDelLink {
   id: string
@@ -61,20 +62,5 @@ export const generarLinkNuevo = () => rpc<string>('nuevo_link')
 export const sacarMiembro = (personaId: string) => rpc<string>('sacar_miembro', { p_persona: personaId })
 
 /** S33, S34: avisa cuando cambia algo que esta persona puede leer. Devuelve la función para dejar de escuchar. */
-export function alCambiarElGrupo(alCambiar: () => void, alReconectar: () => void): () => void {
-  const canal = supabase.channel('cambios-del-grupo')
-  for (const table of ['grupos', 'miembros', 'avisos_de_sacado']) {
-    canal.on('postgres_changes', { event: '*', schema: 'public', table }, alCambiar)
-  }
-  // El canal se une antes de que la base empiece a escuchar: lo que pasa en el hueco no llega como evento.
-  canal.on('system', {}, (mensaje) => {
-    if (mensaje.extension === 'postgres_changes' && mensaje.status === 'ok') alReconectar()
-  })
-  canal.subscribe((estado) => {
-    // Al suscribirse (y al reconectar) se lee todo: lo que cambió antes no llegó como evento.
-    if (estado === 'SUBSCRIBED') alReconectar()
-  })
-  return () => {
-    void supabase.removeChannel(canal)
-  }
-}
+export const alCambiarElGrupo = (alCambiar: () => void, alReconectar: () => void) =>
+  escucharTablas('cambios-del-grupo', ['grupos', 'miembros', 'avisos_de_sacado'], alCambiar, alReconectar)

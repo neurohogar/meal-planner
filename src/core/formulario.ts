@@ -27,12 +27,14 @@ export const ACCIONES_DE_FILA: readonly AccionDeFila[] = ['agregar', 'cambiar', 
 
 const CAMPOS: readonly CampoDeReceta[] = ['nombre', 'porciones', 'carbohidratosPorPorcion', 'nota']
 
+const comoTexto = (valor: string | number | null | undefined): string => valor?.toString() ?? ''
+
 function camposDe(receta: Receta | null): Record<CampoDeReceta, string> {
   return {
-    nombre: receta?.nombre ?? '',
-    porciones: receta?.porciones?.toString() ?? '',
-    carbohidratosPorPorcion: receta?.carbohidratosPorPorcion?.toString() ?? '',
-    nota: receta?.nota ?? '',
+    nombre: comoTexto(receta?.nombre),
+    porciones: comoTexto(receta?.porciones),
+    carbohidratosPorPorcion: comoTexto(receta?.carbohidratosPorPorcion),
+    nota: comoTexto(receta?.nota),
   }
 }
 

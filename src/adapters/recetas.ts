@@ -1,5 +1,6 @@
 import type { Receta, RecetaValidada } from '../core/receta'
 import { supabase } from './supabase'
+import { escucharTablas } from './escuchar'
 
 export type ResultadoDeGuardado =
   | { tipo: 'guardada'; id: string }
@@ -70,17 +71,5 @@ export async function borrarReceta(id: string): Promise<boolean> {
  * S27: avisa cuando cambia algo que esta persona puede leer de las recetas (cada guardado toca la fila de la
  * receta, también si solo cambiaron sus ingredientes). Devuelve la función para dejar de escuchar.
  */
-export function alCambiarLasRecetas(alCambiar: () => void, alReconectar: () => void): () => void {
-  const canal = supabase.channel('cambios-de-recetas')
-  canal.on('postgres_changes', { event: '*', schema: 'public', table: 'recetas' }, alCambiar)
-  // El canal se une antes de que la base empiece a escuchar: lo que pasa en el hueco no llega como evento.
-  canal.on('system', {}, (mensaje) => {
-    if (mensaje.extension === 'postgres_changes' && mensaje.status === 'ok') alReconectar()
-  })
-  canal.subscribe((estado) => {
-    if (estado === 'SUBSCRIBED') alReconectar()
-  })
-  return () => {
-    void supabase.removeChannel(canal)
-  }
-}
+export const alCambiarLasRecetas = (alCambiar: () => void, alReconectar: () => void) =>
+  escucharTablas('cambios-de-recetas', ['recetas'], alCambiar, alReconectar)
