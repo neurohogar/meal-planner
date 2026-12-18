@@ -15,6 +15,7 @@ Feature: lista-de-recetas
   # lista-de-recetas 1: sin recetas, la lista lo dice junto al botón «+»
   Scenario: lista-de-recetas 1
     When Ana abre la app
+    And Ana toca la pestaña Recetas
     Then Ana ve el mensaje "Todavía no hay recetas."
     And Ana ve el botón "+"
 
@@ -22,6 +23,7 @@ Feature: lista-de-recetas
   Scenario Outline: lista-de-recetas 2
     Given "Casa" tiene las recetas: <cargadas>
     When Ana abre la app
+    And Ana toca la pestaña Recetas
     Then Ana ve las recetas: <ordenadas>
 
     Examples:
@@ -36,6 +38,7 @@ Feature: lista-de-recetas
     And la receta "Tarta de zapallo" tiene 45 g de carbohidratos por porción
     And la receta "Tarta de zapallo" tiene la nota "Al horno 40 minutos"
     When Ana abre la app
+    And Ana toca la pestaña Recetas
     And Ana toca la receta "Tarta de zapallo"
     Then Ana ve la receta "Tarta de zapallo"
     And Ana ve los ingredientes: Zapallo (1,5 kg); Cebolla (2); Sal (a gusto); Pimienta
@@ -53,6 +56,7 @@ Feature: lista-de-recetas
     And la receta "Ensalada de frutas" tiene los ingredientes: Banana (2); Naranja (3)
     And la receta "Ensalada de frutas" tiene 30 g de carbohidratos por porción
     When Ana abre la app
+    And Ana toca la pestaña Recetas
     And Ana busca "<texto>"
     Then Ana ve las recetas: <encontradas>
 
@@ -75,6 +79,7 @@ Feature: lista-de-recetas
     And la receta "Tarta de zapallo" tiene 6 porciones
     And la receta "Tarta de zapallo" tiene 30 g de carbohidratos por porción
     When Ana abre la app
+    And Ana toca la pestaña Recetas
     And Ana busca "<texto>"
     Then Ana ve el mensaje "<mensaje>"
 

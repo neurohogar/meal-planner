@@ -25,7 +25,7 @@ Feature: invitacion
   # invitacion 2: abrir el link del propio grupo
   Scenario: invitacion 2
     When Beto abre el link de "Casa"
-    Then Beto ve la pestaña Recetas
+    Then Beto ve la pestaña Calendario en el mes actual
     And Beto no ve ninguna pregunta ni aviso
     And Beto ve estos miembros: Ana, Beto
 

@@ -4,6 +4,8 @@
 
 ## Sources scanned
 
+- .gemini/skills
+- .agents/skills
 - /home/reimon/.agents/skills
 - /home/reimon/.config/opencode/skills
 - /home/reimon/.claude/skills

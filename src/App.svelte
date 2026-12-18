@@ -18,7 +18,10 @@
 
 <main class:con-barra={conGrupo}>
   <header>
-    <h1>Menú</h1>
+    <div class="marca">
+      <img src="/logo.png" alt="" class="logo" width="36" height="36" />
+      <h1>Menú</h1>
+    </div>
     {#if conGrupo && estado.grupo}
       <button type="button" class="del-grupo" onclick={verElGrupo}>{estado.grupo.nombre}</button>
     {/if}
