@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { formatearCantidad, textoDePorciones } from '../core/receta'
+  import { textoDeCarbohidratos, textoDeIngrediente, textoDePorciones } from '../core/receta'
   import PreguntaDeRecetas from './PreguntaDeRecetas.svelte'
   import { editarReceta, pedirBorrar, recetaAbierta, recetasEstado, volverALaListaDeRecetas } from './recetas.svelte'
 
   const receta = $derived(recetaAbierta())
   const porciones = $derived(receta ? textoDePorciones(receta.porciones) : null)
+  const carbohidratos = $derived(receta ? textoDeCarbohidratos(receta.carbohidratosPorPorcion) : null)
   const ocupada = $derived(recetasEstado.ocupado || recetasEstado.pregunta !== null)
 </script>
 
@@ -19,14 +20,14 @@
     {#if porciones}
       <p class="dato">{porciones}</p>
     {/if}
-    {#if receta.carbohidratosPorPorcion !== null}
-      <p class="dato">Carbohidratos por porción: {receta.carbohidratosPorPorcion} g</p>
+    {#if carbohidratos}
+      <p class="dato">{carbohidratos}</p>
     {/if}
     {#if receta.ingredientes.length > 0}
       <h3>Ingredientes</h3>
       <ul class="ingredientes">
         {#each receta.ingredientes as ingrediente (ingrediente.id)}
-          <li>{[ingrediente.nombre, ingrediente.cantidad === null ? '' : formatearCantidad(ingrediente.cantidad), ingrediente.unidad ?? ''].filter((parte) => parte !== '').join(' ')}</li>
+          <li>{textoDeIngrediente(ingrediente)}</li>
         {/each}
       </ul>
     {/if}

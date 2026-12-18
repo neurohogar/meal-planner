@@ -174,6 +174,16 @@ export function formatearCantidad(cantidad: number): string {
   return String(cantidad).replace('.', ',')
 }
 
+/** S25, S33: la línea de un ingrediente en la receta: nombre, cantidad con coma y unidad, sin lo que no tiene. */
+export function textoDeIngrediente({ nombre, cantidad, unidad }: Pick<Ingrediente, 'nombre' | 'cantidad' | 'unidad'>): string {
+  return [nombre, cantidad === null ? '' : formatearCantidad(cantidad), unidad ?? ''].filter((parte) => parte !== '').join(' ')
+}
+
+/** S25: la línea de los carbohidratos por porción, o null si la receta no los tiene. */
+export function textoDeCarbohidratos(carbohidratosPorPorcion: number | null): string | null {
+  return carbohidratosPorPorcion === null ? null : `Carbohidratos por porción: ${carbohidratosPorPorcion} g`
+}
+
 /** S25, S36: «Rinde N porciones», «Rinde 1 porción» con una, y nada sin porciones. */
 export function textoDePorciones(porciones: number | null): string | null {
   if (porciones === null) return null

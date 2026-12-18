@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
+import * as formularioDelCore from '../../src/core/formulario'
 import {
-  ACCIONES_DE_FILA,
   actualizarConLoGuardado,
   agregarFila,
   escribirCampo,
@@ -554,5 +554,6 @@ export function veUnaSolaSugerencia(w: World, persona: string, lista: string): v
 
 export function noPuedeReordenar(w: World, persona: string): void {
   formularioDe(w, persona)
-  assert.deepEqual([...ACCIONES_DE_FILA].sort(), ['agregar', 'cambiar', 'quitar'])
+  const acciones = Object.keys(formularioDelCore).filter((nombre) => /orden|mover|subir|bajar/i.test(nombre))
+  assert.deepEqual(acciones, [], 'el formulario no ofrece reordenar filas')
 }

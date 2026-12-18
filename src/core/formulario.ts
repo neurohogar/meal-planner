@@ -20,11 +20,6 @@ export interface Formulario extends RecetaEscrita {
   filasNuevas: number
 }
 
-export type AccionDeFila = 'agregar' | 'cambiar' | 'quitar'
-
-/** S7: las filas de ingredientes se agregan, se cambian y se quitan, pero no se reordenan. */
-export const ACCIONES_DE_FILA: readonly AccionDeFila[] = ['agregar', 'cambiar', 'quitar']
-
 const CAMPOS: readonly CampoDeReceta[] = ['nombre', 'porciones', 'carbohidratosPorPorcion', 'nota']
 
 const comoTexto = (valor: string | number | null | undefined): string => valor?.toString() ?? ''

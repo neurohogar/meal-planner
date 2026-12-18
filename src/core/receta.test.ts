@@ -5,6 +5,8 @@ import {
   mensajeDeLista,
   recetasDeLaLista,
   sugerencias,
+  textoDeCarbohidratos,
+  textoDeIngrediente,
   textoDePorciones,
   validarReceta,
   type CampoDeReceta,
@@ -295,5 +297,20 @@ describe('sugerencias', () => {
 
   test('sin nada escrito no sugiere nada', () => {
     expect(sugerencias(recetas, 'nombre', '  ')).toEqual([])
+  })
+})
+
+describe('texto de la receta abierta', () => {
+  test('el ingrediente muestra nombre, cantidad con coma y unidad, sin lo que no tiene', () => {
+    expect(textoDeIngrediente({ nombre: 'Harina', cantidad: 2.5, unidad: 'kg' })).toBe('Harina 2,5 kg')
+    expect(textoDeIngrediente({ nombre: 'Lechuga', cantidad: 1, unidad: null })).toBe('Lechuga 1')
+    expect(textoDeIngrediente({ nombre: 'Sal', cantidad: null, unidad: 'pizca' })).toBe('Sal pizca')
+    expect(textoDeIngrediente({ nombre: 'Ajo', cantidad: null, unidad: null })).toBe('Ajo')
+  })
+
+  test('los carbohidratos por porción se muestran, también el cero, y sin dato no hay línea', () => {
+    expect(textoDeCarbohidratos(30)).toBe('Carbohidratos por porción: 30 g')
+    expect(textoDeCarbohidratos(0)).toBe('Carbohidratos por porción: 0 g')
+    expect(textoDeCarbohidratos(null)).toBeNull()
   })
 })

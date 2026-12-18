@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest'
 import {
-  ACCIONES_DE_FILA,
   actualizarConLoGuardado,
   agregarFila,
   escribirCampo,
@@ -83,10 +82,6 @@ describe('abrir el formulario', () => {
 })
 
 describe('acciones del formulario', () => {
-  test('se pueden agregar, cambiar y quitar filas, pero no reordenar', () => {
-    expect(ACCIONES_DE_FILA).toEqual(['agregar', 'cambiar', 'quitar'])
-  })
-
   test('una fila agregada va al final y una cambiada queda en su lugar', () => {
     let f = formularioParaEditar(tarta)
     f = quitarFila(f, claveDe(f, 'Cebolla'))

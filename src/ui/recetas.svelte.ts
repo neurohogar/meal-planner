@@ -100,9 +100,8 @@ function aplicarLectura(nuevas: Receta[]) {
     if (avisar) e.avisoDeLista = RECETA_BORRADA
     return
   }
-  const base = e.formulario?.base
   // Mientras esta persona guarda, lo que cambia es lo suyo.
-  if (e.vista === 'formulario' && e.formulario && base && !e.ocupado && JSON.stringify(base) !== JSON.stringify(actual)) {
+  if (e.vista === 'formulario' && e.formulario?.base && !e.ocupado) {
     const { formulario, aviso } = actualizarConLoGuardado(e.formulario, actual)
     e.formulario = formulario
     if (aviso) e.avisoDelFormulario = aviso
