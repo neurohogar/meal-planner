@@ -305,3 +305,4 @@ Resultados.
 ## Log
 
 - L1 (2026-12-18): «dale, arrancá con recetas»
+- L2 (2026-12-18, usuario): «sí, apruebo los escenarios, arrancá con core» (aprueba los 60 escenarios y el procedimiento de QA).
