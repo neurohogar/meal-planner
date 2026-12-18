@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
   import { hoy as hoyDelDispositivo } from '../adapters/reloj'
-  import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, type Fecha } from '../core/mes'
+  import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, titulosDeColumnas, type Fecha } from '../core/mes'
   import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente } from './calendario.svelte'
   import ComidasDelDia from './ComidasDelDia.svelte'
 
@@ -17,10 +17,7 @@
   const semanas = $derived(semanasDelMes(mes))
   const dias = $derived(diasDelMes(mes))
   const arranque = $derived(diaDondeArrancaLaLista(mes, hoy))
-  /** Los nombres de las columnas salen de los días de una semana completa del mes, de domingo a sábado. */
-  const columnas = $derived(
-    (semanas[1] ?? []).map((numero) => (numero === null ? '' : nombreDelDiaEnLaLista({ ...mes, dia: numero }).split(' ')[0].slice(0, 3))),
-  )
+  const columnas = titulosDeColumnas()
 
   function abrir(fecha: Fecha) {
     abrirElDia(fecha, window.scrollY)

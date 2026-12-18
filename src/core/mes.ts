@@ -96,6 +96,11 @@ export function semanasDelMes(mes: Mes): Semana[] {
   return semanas
 }
 
+/** S16: los nombres de las columnas de la grilla, de domingo a sábado: «Dom», «Lun», … */
+export function titulosDeColumnas(): string[] {
+  return DIAS_DE_LA_SEMANA.map((nombre) => nombre.slice(0, 3))
+}
+
 /** S18: todos los días del mes, del 1 al último, también los que no tienen nada. */
 export function diasDelMes(mes: Mes): Fecha[] {
   return Array.from({ length: cantidadDeDias(mes) }, (_, i) => ({ ...mes, dia: i + 1 }))
@@ -120,7 +125,7 @@ const dosCifras = (numero: number): string => String(numero).padStart(2, '0')
 
 /** La fecha como «AAAA-MM-DD», para guardarla y compararla. */
 export function fechaISO({ anio, mes, dia }: Fecha): string {
-  return `${anio}-${dosCifras(mes)}-${dosCifras(dia)}`
+  return `${String(anio).padStart(4, '0')}-${dosCifras(mes)}-${dosCifras(dia)}`
 }
 
 /** La fecha de un texto «AAAA-MM-DD». */

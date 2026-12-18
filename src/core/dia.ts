@@ -58,6 +58,11 @@ export function recetasDeLaComida<R extends Pick<Receta, 'id'>>(comida: Comida, 
   return comida.recetas.flatMap((id) => porId.get(id) ?? [])
 }
 
+/** S31: lo que muestra el campo Personas de una comida: vacío si no hay número. */
+export function textoDePersonas(comida: Comida): string {
+  return comida.personas === null ? '' : String(comida.personas)
+}
+
 export type PersonasValidadas = { ok: true; personas: number | null } | { ok: false; error: string }
 
 /** S31: Personas es vacío (null) o un número entero de 1 a 50, como Porciones; si no, un error. */

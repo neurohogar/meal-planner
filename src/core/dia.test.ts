@@ -8,6 +8,7 @@ import {
   opcionDeCrear,
   quitarDeLaComida,
   quitarRecetaDelDia,
+  textoDePersonas,
   recetasDeLaComida,
   resultadosDelBuscador,
   TITULO_DE_COMIDA,
@@ -173,5 +174,12 @@ describe('«Crear «texto»»', () => {
     expect(opcionDeCrear(recetas, comida(), 'ensa')).toBeNull()
     expect(opcionDeCrear(recetas, comida('t', 'e', 'l', 'p'), '')).toBeNull()
     expect(opcionDeCrear([], comida(), '   ')).toBeNull()
+  })
+})
+
+describe('el texto de Personas', () => {
+  test('vacío sin número, el número si lo hay', () => {
+    expect(textoDePersonas({ recetas: [], personas: null })).toBe('')
+    expect(textoDePersonas({ recetas: [], personas: 4 })).toBe('4')
   })
 })

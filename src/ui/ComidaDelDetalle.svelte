@@ -5,6 +5,7 @@
     opcionDeCrear,
     recetasDeLaComida,
     resultadosDelBuscador,
+    textoDePersonas,
     type NombreDeComida,
   } from '../core/dia'
   import type { Fecha } from '../core/mes'
@@ -35,7 +36,7 @@
   const resultados = $derived(abierto ? resultadosDelBuscador(recetasEstado.recetas, datos, buscado) : [])
   const mensaje = $derived(abierto ? mensajeDelBuscador(recetasEstado.recetas, datos, buscado) : null)
   const crear = $derived(abierto ? opcionDeCrear(recetasEstado.recetas, datos, buscado) : null)
-  const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? (datos.personas === null ? '' : String(datos.personas)))
+  const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? textoDePersonas(datos))
   const errorDePersonas = $derived(calendarioEstado.errorDePersonas[comida])
 
   /** Tocar un resultado no le saca el foco al campo: así el buscador no se cierra antes de tocarlo. */
