@@ -43,8 +43,8 @@ export async function entra(page: Page, quien: Persona, clave = CLAVE): Promise<
 export async function abreYEntra(page: Page, quien: Persona): Promise<void> {
   await page.goto('/')
   await entra(page, quien)
-  // Sin grupo se ve «Cerrar sesión»; con grupo, la pestaña Recetas.
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' }).or(page.getByRole('searchbox', { name: 'Buscar' }))).toBeVisible()
+  // Sin grupo se ve «Cerrar sesión»; con grupo, la barra de pestañas.
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' }).or(barraDePestanas(page))).toBeVisible()
 }
 
 export async function creaGrupo(page: Page, nombre: string): Promise<void> {
@@ -99,10 +99,12 @@ export async function verGrupo(page: Page, nombre: string): Promise<void> {
   await expect(page.getByRole('heading', { name: nombre, level: 2 })).toBeVisible()
 }
 
-/** Con grupo, al abrir o recargar se ve la pestaña Recetas; el grupo se abre desde el botón con su nombre en el encabezado. */
+export const barraDePestanas = (page: Page) => page.getByRole('navigation', { name: 'Pestañas' })
+
+/** Con grupo, al abrir o recargar se ve la pestaña Calendario; el grupo se abre desde el botón con su nombre en el encabezado. */
 export async function abreElGrupo(page: Page, nombre: string): Promise<void> {
-  await expect(page.getByRole('searchbox', { name: 'Buscar' })).toBeVisible()
-  await page.locator('header').getByRole('button', { name: nombre, exact: true }).click()
+  await expect(page.getByRole('button', { name: '◀' })).toBeVisible()
+  await page.locator('header.encabezado').getByRole('button', { name: nombre, exact: true }).click()
   await verGrupo(page, nombre)
 }
 

@@ -156,7 +156,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 
 1. Ana y Beto en «Casa». Ana agrega las recetas «Tarta de zapallo» y «Ensalada». Agrega «Tarta de zapallo» y después «Ensalada» en el almuerzo del 3 de noviembre de 2026; «Ensalada» en el almuerzo y «Tarta de zapallo» en la cena del 17 de diciembre de 2026; y «Tarta de zapallo» en la cena del 5 de enero de 2027.
 2. Ana toca «Recetas», abre «Tarta de zapallo» y toca «Borrar»: ve «¿Borrar «Tarta de zapallo»? También se quita de los días del calendario donde está. No se puede deshacer.». Confirma.
-3. Ana toca «Calendario». El 17 muestra solo «Ensalada» en el almuerzo y nada en la cena.
+3. Ana toca «Calendario»: sigue en el detalle del 5 de enero, donde lo dejó. Vuelve atrás y toca ◀: ve «Diciembre 2026». El 17 muestra solo «Ensalada» en el almuerzo y nada en la cena.
 4. Ana toca ◀: el 3 de noviembre muestra solo «Ensalada» en el almuerzo. Toca ▶ dos veces: el 5 de enero no muestra nada.
 5. Beto recarga y mira los mismos días: ve lo mismo.
 

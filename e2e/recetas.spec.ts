@@ -3,7 +3,7 @@ import { ACCION_FALLIDA, abreElLink, abreYEntra, cancela, celular, confirma, cop
 import {
   DESCARTAR, ERROR_CANTIDAD, ERROR_CARBOHIDRATOS, ERROR_INGREDIENTE_LARGO, ERROR_INGREDIENTE_SIN_NOMBRE, ERROR_NOMBRE_LARGO,
   ERROR_NOMBRE_VACIO, ERROR_NOTA_LARGA, ERROR_PORCIONES, ERROR_UNIDAD_LARGA, FRIO, OTRO_MIEMBRO, RECETA_BORRADA,
-  abre, agregaReceta, agregaYVuelve, anaYBetoEnCasa, aseguraFilas, avisoOtroMiembro, borra, buscador, campoCarbos, campoNombre,
+  abre, agregaReceta, agregaYVuelve, anaYBetoEnCasa, aseguraFilas, avisoOtroMiembro, borra, buscador, tocaPestana, campoCarbos, campoNombre,
   campoNota, campoPorciones, cancelarForm, cargaAlFinal, cierra, completa, dejaPasar, descarta, editaDesdeLaLista, encabezado,
   filas, guardaYVe, indiceDeFila, guardar, ingCantidad, ingNombre, ingUnidad, ingredientes, letras, listaDeRecetas, llenaFila, mas, noHayCon,
   notaVista, preguntaBorrar, quitaFila, sugerenciasDe, tocaEditar, verFilasEscritas, verLaLista, verReceta, verSugerencias, volver, yaHay,
@@ -22,42 +22,49 @@ test('Flujo 1: la pestaña Recetas y el encabezado', async ({ browser }) => {
 
   // 2
   await ana.page.reload()
+  await expect(ana.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
+  await expect(buscador(ana.page)).toHaveCount(0)
+
+  // 3
+  const barra = ana.page.getByRole('navigation', { name: 'Pestañas' })
+  await expect(barra.getByRole('button')).toHaveText(['Calendario', 'Recetas'])
+  await expect(ana.page.getByRole('button', { name: 'Compras' })).toHaveCount(0)
+
+  // 4
+  await tocaPestana(ana.page, 'Recetas')
   await expect(buscador(ana.page)).toBeVisible()
   await expect(ana.page.getByText('Todavía no hay recetas.')).toBeVisible()
   await expect(mas(ana.page)).toBeVisible()
 
-  // 3
-  const barra = ana.page.getByRole('navigation', { name: 'Pestañas' })
-  await expect(barra.getByRole('button')).toHaveText(['Recetas'])
-  await expect(ana.page.getByRole('button', { name: 'Calendario' })).toHaveCount(0)
-  await expect(ana.page.getByRole('button', { name: 'Compras' })).toHaveCount(0)
-
-  // 4
-  await ana.page.locator('header').getByRole('button', { name: 'Casa', exact: true }).click()
+  // 5
+  await ana.page.locator('header.encabezado').getByRole('button', { name: 'Casa', exact: true }).click()
   await verGrupo(ana.page, 'Casa')
   await verMiembros(ana.page, ['Ana'])
   await expect(ana.page.getByTestId('link')).toBeVisible()
-  await barra.getByRole('button', { name: 'Recetas' }).click()
+  await tocaPestana(ana.page, 'Recetas')
   await expect(buscador(ana.page)).toBeVisible()
-  await ana.page.locator('header').getByRole('button', { name: 'Casa', exact: true }).click()
+  await ana.page.locator('header.encabezado').getByRole('button', { name: 'Casa', exact: true }).click()
 
-  // 5
+  // 6
   const link = await copiaElLink(ana.page)
   await abreYEntra(beto.page, 'Beto')
   await abreElLink(beto.page, link)
   await verGrupo(beto.page, 'Casa')
   await expect(buscador(beto.page)).toHaveCount(0)
 
-  // 6
+  // 7
   await beto.page.reload()
+  await expect(beto.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
+  await tocaPestana(beto.page, 'Recetas')
   await expect(buscador(beto.page)).toBeVisible()
   await expect(beto.page.getByText('Todavía no hay recetas.')).toBeVisible()
 
-  // 7
+  // 8
   const otra = await ana.contexto.newPage()
   await ana.page.close()
   await otra.goto('/')
-  await expect(buscador(otra)).toBeVisible()
+  await expect(otra.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
+  await expect(buscador(otra)).toHaveCount(0)
 
   await cierra(ana, beto)
 })
@@ -604,6 +611,8 @@ test('Flujo 10: quien no es del grupo', async ({ browser }) => {
   await abreYEntra(caro.page, 'Caro')
   await creaGrupo(caro.page, 'Oficina')
   await caro.page.reload()
+  await expect(caro.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
+  await tocaPestana(caro.page, 'Recetas')
   await expect(buscador(caro.page)).toBeVisible()
   await expect(caro.page.getByText('Todavía no hay recetas.')).toBeVisible()
   await buscador(caro.page).fill('limo')
@@ -614,6 +623,7 @@ test('Flujo 10: quien no es del grupo', async ({ browser }) => {
   await verSinGrupo(dani.page)
   await expect(dani.page.getByRole('navigation', { name: 'Pestañas' })).toHaveCount(0)
   await expect(dani.page.getByRole('button', { name: 'Recetas' })).toHaveCount(0)
+  await expect(dani.page.getByRole('button', { name: 'Calendario' })).toHaveCount(0)
   await expect(buscador(dani.page)).toHaveCount(0)
 
   // 4
@@ -665,6 +675,7 @@ test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
   // 4
   await ana.contexto.setOffline(false)
   await p.reload()
+  await tocaPestana(p, 'Recetas')
   await verLaLista(p, ['Limonada'])
   await abre(p, 'Limonada')
   await verReceta(p, { nombre: 'Limonada', ingredientes: [], rinde: null, carbos: null, nota: null })

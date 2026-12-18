@@ -178,7 +178,12 @@ export async function verSugerencias(p: Page, esperadas: string[]): Promise<void
 // ---------- personas ----------
 export interface Equipo { ana: Celular; beto: Celular; link: string }
 
-/** «Ana y Beto en «Casa»»: los dos recargan y quedan en la pestaña Recetas. */
+/** Toca una pestaña en la barra de navegación. */
+export async function tocaPestana(p: Page, nombre: 'Calendario' | 'Recetas'): Promise<void> {
+  await p.getByRole('navigation', { name: 'Pestañas' }).getByRole('button', { name: nombre, exact: true }).click()
+}
+
+/** «Ana y Beto en «Casa»»: los dos recargan, ven el Calendario y tocan «Recetas». */
 export async function anaYBetoEnCasa(browser: Browser): Promise<Equipo> {
   const ana = await celular(browser)
   const beto = await celular(browser)
@@ -190,6 +195,8 @@ export async function anaYBetoEnCasa(browser: Browser): Promise<Equipo> {
   await verGrupo(beto.page, 'Casa')
   for (const c of [ana, beto]) {
     await c.page.reload()
+    await expect(c.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
+    await tocaPestana(c.page, 'Recetas')
     await expect(buscador(c.page)).toBeVisible()
   }
   return { ana, beto, link }
