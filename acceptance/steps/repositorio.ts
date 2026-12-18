@@ -1,14 +1,21 @@
 import { aQuienesPuedeSacar, quitarMiembro, sacarMiembro, sumarMiembro, type Grupo, type Persona } from '../../src/core/grupo'
 import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarSalida, type Confirmacion } from '../../src/core/decisiones'
 import { validarNombreDeGrupo } from '../../src/core/nombre-grupo'
-import { pantallaDe, type Pantalla } from '../../src/core/pantalla'
+import { pantallaAlAbrir, pantallaDe, type Pantalla } from '../../src/core/pantalla'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 import type { Vista, World } from './world'
 
 const LINK_INEXISTENTE = 'link-que-nunca-existio'
 
 function vistaVacia(): Vista {
-  return { appAbierta: true, pregunta: null, avisoDeBorrado: null, mensaje: null, aviso: null, errorNombre: null, pendiente: null }
+  return { appAbierta: true, pregunta: null, avisoDeBorrado: null, mensaje: null, aviso: null, errorNombre: null,
+    pendiente: null,
+    destino: null,
+    buscador: '',
+    recetaId: null,
+    formulario: null,
+    sugiriendo: null,
+  }
 }
 
 /** La persona existe desde que se la nombra: ya entró y tiene la app abierta. */
@@ -33,7 +40,7 @@ export function vista(w: World, nombre: string): Vista {
   return w.vistas.get(nombre)!
 }
 
-function limpiar(w: World, nombre: string): Vista {
+export function limpiar(w: World, nombre: string): Vista {
   const v = vista(w, nombre)
   v.pregunta = null
   v.avisoDeBorrado = null
@@ -69,7 +76,7 @@ function registrar(w: World, g: Grupo): void {
 
 /** Lo que la pantalla le muestra a la persona. */
 export interface Recibido {
-  pantalla: Pantalla
+  pantalla: Pantalla | 'receta' | 'formulario'
   grupo: { id: string; nombre: string; codigo: string; miembros: string[] } | null
 }
 
@@ -77,7 +84,7 @@ export function recibido(w: World, nombre: string): Recibido {
   const g = grupoDe(w, nombre)
   const pantalla = pantallaDe({ conSesion: w.sesiones.has(nombre), tieneGrupo: g !== undefined })
   if (pantalla !== 'grupo' || !g) return { pantalla, grupo: null }
-  return { pantalla, grupo: { id: g.id, nombre: g.nombre, codigo: g.codigo, miembros: g.miembros.map((m) => m.nombre) } }
+  return { pantalla: vista(w, nombre).destino ?? 'grupo', grupo: { id: g.id, nombre: g.nombre, codigo: g.codigo, miembros: g.miembros.map((m) => m.nombre) } }
 }
 
 // Estado inicial
@@ -106,6 +113,17 @@ export function noEntro(w: World, nombre: string): void {
   w.sesiones.delete(nombre)
 }
 
+/** S2: quien tiene grupo, al abrir la app, ve la pestaña Recetas. */
+function alAbrir(w: World, nombre: string): void {
+  const v = vista(w, nombre)
+  const pantalla = pantallaAlAbrir({ conSesion: w.sesiones.has(nombre), tieneGrupo: grupoDe(w, nombre) !== undefined })
+  v.destino = pantalla === 'recetas' ? 'recetas' : null
+  v.recetaId = null
+  v.formulario = null
+  v.buscador = ''
+  v.sugiriendo = null
+}
+
 export function abrirLaApp(w: World, nombre: string): void {
   declarada(w, nombre)
   const v = vista(w, nombre)
@@ -113,11 +131,19 @@ export function abrirLaApp(w: World, nombre: string): void {
     v.appAbierta = true
     limpiar(w, nombre)
   }
+  alAbrir(w, nombre)
 }
 
 export function cerrarYReabrir(w: World, nombre: string): void {
   limpiar(w, nombre)
   vista(w, nombre).appAbierta = true
+  alAbrir(w, nombre)
+}
+
+/** La pantalla del grupo se abre desde el encabezado. */
+export function abrirElGrupo(w: World, nombre: string): void {
+  limpiar(w, nombre)
+  vista(w, nombre).destino = 'grupo'
 }
 
 export function cerrarLaApp(w: World, nombre: string): void {
@@ -127,7 +153,7 @@ export function cerrarLaApp(w: World, nombre: string): void {
 // Acciones
 
 /** Hace el cambio solo si el repositorio responde; si no, avisa y no cambia nada. */
-function aplicar(w: World, nombre: string, cambio: () => void): void {
+export function aplicar(w: World, nombre: string, cambio: () => void): void {
   if (!w.conexion) {
     vista(w, nombre).aviso = ACCION_FALLIDA
     return
@@ -142,6 +168,7 @@ function mostrar(v: Vista, c: Confirmacion): void {
 
 function borrar(w: World, g: Grupo): void {
   w.grupos.delete(g.id)
+  w.recetas.delete(g.id)
   w.borrados.push({ nombre: g.nombre, codigo: g.codigo })
 }
 
@@ -159,6 +186,7 @@ export function entrar(w: World, nombre: string, resultado: string): void {
   }
   if (resultado !== 'elige su cuenta') throw new Error(`Resultado de Google desconocido: "${resultado}"`)
   w.sesiones.add(nombre)
+  alAbrir(w, nombre)
   const invitacion = w.invitaciones.get(nombre)
   w.invitaciones.delete(nombre)
   if (invitacion !== undefined) abrirLinkConCodigo(w, nombre, invitacion)
@@ -182,6 +210,7 @@ export function crearGrupo(w: World, nombre: string, escrito: string): void {
     const g: Grupo = { id: `grupo-${w.contador}`, nombre: validado.nombre, codigo: nuevoCodigo(w), miembros: [p] }
     registrar(w, g)
     w.codigosIniciales.set(g.id, g.codigo)
+    vista(w, nombre).destino = 'grupo'
   })
 }
 
@@ -203,6 +232,7 @@ export function abrirLinkConCodigo(w: World, nombre: string, codigo: string): vo
       aplicar(w, nombre, () => unirse(w, p, codigo))
       return
     case 'ya-es-miembro':
+      alAbrir(w, nombre)
       return
     case 'link-no-sirve':
       v.mensaje = resultado.mensaje
@@ -216,7 +246,9 @@ export function abrirLinkConCodigo(w: World, nombre: string, codigo: string): vo
 
 function unirse(w: World, p: Persona, codigo: string): void {
   const destino = grupoDelLink(w, codigo)
-  if (destino) registrar(w, sumarMiembro(destino, p))
+  if (!destino) return
+  registrar(w, sumarMiembro(destino, p))
+  vista(w, p.id).destino = 'grupo'
 }
 
 export function codigoVigente(w: World, nombreDelGrupo: string): string {
@@ -339,6 +371,8 @@ function confirmarElCambio(w: World, nombre: string, v: Vista, g: Grupo | undefi
       aplicar(w, nombre, () => unirse(w, persona(w, nombre), codigo))
       return
     case 'ya-es-miembro':
+      alAbrir(w, nombre)
+      return
     case 'guardar-invitacion':
       return
     case 'link-no-sirve':

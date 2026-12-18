@@ -18,6 +18,7 @@ import {
   tocarSacar,
   tocarSalir,
 } from './repositorio'
+import { agregarLaReceta, borrarLaReceta, confirmarDeRecetas, editarLaReceta } from './recetas'
 import type { StepDefinition, World } from './world'
 
 const COLUMNA = '<[A-Za-z0-9_]+>'
@@ -50,6 +51,12 @@ function seVa(w: World, persona: string, accion: string): void {
 }
 
 function fallando(w: World, persona: string, accion: string): void {
+  let m = /^agregar la receta "(.*)"$/.exec(accion)
+  if (m) return conConexionCortada(w, () => agregarLaReceta(w, persona, m![1]))
+  m = /^cambiar el nombre de "([^"]+)" a "(.*)"$/.exec(accion)
+  if (m) return conConexionCortada(w, () => editarLaReceta(w, persona, m![1], m![2], 'nombre'))
+  m = /^borrar la receta "([^"]+)"$/.exec(accion)
+  if (m) return conConexionCortada(w, () => borrarLaReceta(w, persona, m![1]))
   if (accion === 'generar un link nuevo') return conConexionCortada(w, () => nuevoLink(w, persona))
   if (accion === 'salir del grupo') {
     tocarSalir(w, persona)
@@ -90,7 +97,7 @@ export const pasosDeAcciones: StepDefinition[] = [
   { pattern: /^(\S+) toca "Salir del grupo"$/, run: (w, p) => tocarSalir(w, p) },
   { pattern: /^(\S+) toca "Cerrar sesión"$/, run: (w, p) => cerrarSesion(w, p) },
   { pattern: /^(\S+) toca "Sacar" junto a (\S+)$/, run: (w, p, objetivo) => tocarSacar(w, p, objetivo) },
-  { pattern: /^(\S+) confirma$/, run: (w, p) => confirmar(w, p) },
+  { pattern: /^(\S+) confirma$/, run: (w, p) => void (confirmarDeRecetas(w, p) || confirmar(w, p)) },
   { pattern: /^(\S+) cancela$/, run: (w, p) => cancelar(w, p) },
   {
     pattern: /^(\S+) saca a (\S+)$/,
