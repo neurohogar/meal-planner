@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreElLink, abreYEntra, ACCION_FALLIDA, celular, confirma, copiaElLink, creaGrupo, limpiarLaBase, sacarJuntoA, verMiembros, verSinGrupo } from './ayuda'
+import { abreElGrupo, abreElLink, abreYEntra, ACCION_FALLIDA, celular, confirma, copiaElLink, creaGrupo, limpiarLaBase, sacarJuntoA, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -44,6 +44,7 @@ test('Flujo 9: sin conexión no cambia nada', async ({ browser }) => {
   // 5
   await ana.contexto.setOffline(false)
   await ana.page.goto('/')
+  await abreElGrupo(ana.page, 'Casa')
   await verMiembros(ana.page, ['Ana', 'Beto'])
   await expect(ana.page.getByTestId('link')).toHaveText(link)
   await expect(sacarJuntoA(ana.page, 'Beto')).toBeVisible()

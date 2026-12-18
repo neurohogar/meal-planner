@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { LINK_NO_SIRVE, abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, limpiarLaBase, linkAlterado, verGrupo, verSinGrupo } from './ayuda'
+import { abreElGrupo, LINK_NO_SIRVE, abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, limpiarLaBase, linkAlterado, verGrupo, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -44,12 +44,12 @@ test('Flujo 3: nuevo link', async ({ browser }) => {
   await creaGrupo(dani.page, 'Oficina')
   await abreElLink(dani.page, link1)
   await expect(dani.page.getByText(LINK_NO_SIRVE)).toBeVisible()
-  await verGrupo(dani.page, 'Oficina')
+  await abreElGrupo(dani.page, 'Oficina')
 
   // 7
   await abreElLink(dani.page, linkAlterado(link2))
   await expect(dani.page.getByText(LINK_NO_SIRVE)).toBeVisible()
-  await verGrupo(dani.page, 'Oficina')
+  await abreElGrupo(dani.page, 'Oficina')
 
   await Promise.all([ana, beto, caro, dani].map((c) => c.contexto.close()))
 })

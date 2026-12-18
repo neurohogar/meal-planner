@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, entra, limpiarLaBase, miembros, verGrupo, verMiembros, verSinGrupo } from './ayuda'
+import { abreElGrupo, abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, entra, limpiarLaBase, miembros, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -50,7 +50,7 @@ test('Flujo 2: invitar con el link', async ({ browser }) => {
 
   // 9
   await abreElLink(beto.page, link)
-  await verGrupo(beto.page, 'Casa')
+  await abreElGrupo(beto.page, 'Casa')
   await expect(beto.page.getByRole('alertdialog')).toHaveCount(0)
   await expect(beto.page.getByRole('alert')).toHaveCount(0)
   await verMiembros(beto.page, ['Ana', 'Beto', 'Caro'])

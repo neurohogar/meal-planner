@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { LINK_NO_SIRVE, abreElLink, abreYEntra, aviso_borrado, cancela, celular, confirma, confirmacion, copiaElLink, creaGrupo, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
+import { abreElGrupo, LINK_NO_SIRVE, abreElLink, abreYEntra, aviso_borrado, cancela, celular, confirma, confirmacion, copiaElLink, creaGrupo, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -27,10 +27,10 @@ test('Flujo 4: cambiar de grupo', async ({ browser }) => {
 
   // 3
   await cancela(beto.page)
-  await verGrupo(beto.page, 'Casa')
+  await abreElGrupo(beto.page, 'Casa')
   await verMiembros(beto.page, ['Ana', 'Beto'])
   await beto.page.reload()
-  await verGrupo(beto.page, 'Casa')
+  await abreElGrupo(beto.page, 'Casa')
   await expect(beto.page.getByRole('alertdialog')).toHaveCount(0)
 
   // 4
@@ -51,7 +51,7 @@ test('Flujo 4: cambiar de grupo', async ({ browser }) => {
 
   // 7
   await cancela(ana.page)
-  await verGrupo(ana.page, 'Casa')
+  await abreElGrupo(ana.page, 'Casa')
 
   // 8
   await abreElLink(ana.page, linkOficina)

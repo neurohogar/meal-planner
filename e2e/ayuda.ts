@@ -98,6 +98,13 @@ export async function verGrupo(page: Page, nombre: string): Promise<void> {
   await expect(page.getByRole('heading', { name: nombre, level: 2 })).toBeVisible()
 }
 
+/** Con grupo, al abrir o recargar se ve la pestaña Recetas; el grupo se abre desde el botón con su nombre en el encabezado. */
+export async function abreElGrupo(page: Page, nombre: string): Promise<void> {
+  await expect(page.getByRole('searchbox', { name: 'Buscar' })).toBeVisible()
+  await page.locator('header').getByRole('button', { name: nombre, exact: true }).click()
+  await verGrupo(page, nombre)
+}
+
 /** Cambia los últimos caracteres del código del link. */
 export function linkAlterado(link: string): string {
   const cambiar = (c: string) => (c === 'a' ? 'b' : 'a')

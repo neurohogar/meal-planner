@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreYEntra, celular, creaGrupo, limpiarLaBase, verGrupo, verMiembros } from './ayuda'
+import { abreElGrupo, abreYEntra, celular, creaGrupo, limpiarLaBase, verGrupo, verMiembros } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -64,12 +64,12 @@ test('Flujo 1: entrar, crear un grupo y seguir adentro', async ({ browser }) => 
 
   // 8
   await page.reload()
-  await verGrupo(page, 'Casa')
+  await abreElGrupo(page, 'Casa')
 
   // 9
   await page.close()
   const otra = await contexto.newPage()
   await otra.goto('/')
-  await verGrupo(otra, 'Casa')
+  await abreElGrupo(otra, 'Casa')
   await contexto.close()
 })

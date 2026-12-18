@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abreYEntra, celular, creaGrupo, entra, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
+import { abreElGrupo, abreYEntra, celular, creaGrupo, entra, limpiarLaBase, verMiembros, verSinGrupo } from './ayuda'
 
 test.beforeEach(limpiarLaBase)
 
@@ -12,7 +12,7 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
   await creaGrupo(celu.page, 'Casa')
   const link = (await celu.page.getByTestId('link').textContent())!
   await abreYEntra(segundo.page, 'Ana')
-  await verGrupo(segundo.page, 'Casa')
+  await abreElGrupo(segundo.page, 'Casa')
 
   // 2
   await celu.page.getByRole('button', { name: 'Cerrar sesión' }).click()
@@ -20,7 +20,7 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
 
   // 3
   await segundo.page.reload()
-  await verGrupo(segundo.page, 'Casa')
+  await abreElGrupo(segundo.page, 'Casa')
 
   // 4
   await entra(celu.page, 'Beto')
@@ -37,7 +37,7 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
 
   // 6
   await entra(celu.page, 'Ana')
-  await verGrupo(celu.page, 'Casa')
+  await abreElGrupo(celu.page, 'Casa')
   await verMiembros(celu.page, ['Ana'])
   await expect(celu.page.getByTestId('link')).toHaveText(link)
 
