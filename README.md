@@ -76,7 +76,7 @@ El proyecto se construye de forma incremental con especificaciones ejecutables (
 1. **Clonar e instalar dependencias** (también configura el hook `pre-commit` en `.githooks/`):
 
    ```bash
-   git clone https://github.com/reimonlp/meal-planner.git
+   git clone https://github.com/neurohogar/meal-planner.git
    cd meal-planner
    npm ci
    ```
