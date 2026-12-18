@@ -1,6 +1,9 @@
 Feature: recetas-del-grupo
   Las recetas son del grupo: dónde se ven, quién puede cambiarlas y cómo llegan los cambios de los demás.
   Todas las personas ya entraron con Google.
+  Un ingrediente se anota «nombre (cantidad unidad)»: «Zapallo (1 kg)», «Cebolla (2)», «Sal (a gusto)», «Pimienta».
+  Varios se separan con «; ». Es una forma de anotarlo, no cómo lo dibuja la pantalla.
+  «P toca "Editar" en "R"» es abrir R desde la lista y tocar «Editar».
   «P agrega la receta "N"» es tocar «+», escribir N en el nombre y tocar «Guardar».
   «P edita "R" y escribe "T" en el campo C» es abrir R, tocar «Editar», escribir T en C y tocar «Guardar».
   «P borra la receta "R"» es abrir R, tocar «Borrar» y confirmar.
@@ -53,31 +56,32 @@ Feature: recetas-del-grupo
     When Beto borra la receta "Tarta de zapallo"
     Then Ana ve las recetas: Ensalada, Limonada de menta
 
-  # recetas-del-grupo 5: lo que cambia otro miembro aparece sin recargar en la receta abierta
-  Scenario: recetas-del-grupo 5
+  # recetas-del-grupo 5: lo que cambia otro miembro aparece sin recargar en la receta abierta sin editar, que se actualiza entera
+  Scenario Outline: recetas-del-grupo 5
     Given "Casa" tiene las recetas: Tarta de zapallo
+    And la receta "Tarta de zapallo" tiene los ingredientes: Zapallo (1 kg); Cebolla (2); Sal (a gusto)
+    And la receta "Tarta de zapallo" tiene 4 porciones
+    And la receta "Tarta de zapallo" tiene 30 g de carbohidratos por porción
     And la receta "Tarta de zapallo" tiene la nota "Al horno 40 minutos"
     And Ana tiene abierta la receta "Tarta de zapallo"
-    When Beto edita "Tarta de zapallo" y escribe "Al horno 30 minutos" en el campo nota
-    Then Ana ve la nota: Al horno 30 minutos
-
-  # recetas-del-grupo 6: si dos personas editan la misma receta, queda lo último que se guardó
-  Scenario Outline: recetas-del-grupo 6
-    Given "Casa" tiene las recetas: Tarta de zapallo
-    And la receta "Tarta de zapallo" tiene la nota "Al horno 40 minutos"
-    When Ana toca "Editar" en "Tarta de zapallo"
-    And Beto toca "Editar" en "Tarta de zapallo"
-    And Ana escribe "Al horno 30 minutos" en el campo nota
-    And Beto escribe "Al horno 50 minutos" en el campo nota
-    And <primero> toca "Guardar"
-    And <segundo> toca "Guardar"
-    Then Ana ve la nota: <queda>
-    And Beto ve la nota: <queda>
+    When Beto toca "Editar" en "Tarta de zapallo"
+    And Beto escribe "<nombre>" en el campo nombre
+    And Beto cambia el ingrediente "Cebolla" a "<ingrediente>" con cantidad "<cantidad>" y unidad ""
+    And Beto quita el ingrediente "Sal"
+    And Beto escribe "<porciones>" en el campo porciones
+    And Beto escribe "<carbohidratos>" en el campo carbohidratos por porción
+    And Beto escribe "<nota>" en el campo nota
+    And Beto toca "Guardar"
+    Then Ana ve la receta "<nombre>"
+    And Ana ve los ingredientes: <ingredientes>
+    And Ana ve las porciones: <porciones_vistas>
+    And Ana ve los carbohidratos por porción: <carbohidratos_vistos>
+    And Ana ve la nota: <nota_vista>
 
     Examples:
-      | primero | segundo | queda               |
-      | Ana     | Beto    | Al horno 50 minutos |
-      | Beto    | Ana     | Al horno 30 minutos |
+      | nombre            | ingrediente    | cantidad | porciones | carbohidratos | nota                | ingredientes                       | porciones_vistas  | carbohidratos_vistos | nota_vista          |
+      | Tarta de calabaza | Cebolla morada | 3        | 6         | 28            | Al horno 30 minutos | Zapallo (1 kg); Cebolla morada (3) | Rinde 6 porciones | 28                   | Al horno 30 minutos |
+      | Tarta de zapallo  | Cebolla        | 2        |           |               |                     | Zapallo (1 kg); Cebolla (2)        | ninguna           | ninguno              | ninguna             |
 
   # recetas-del-grupo 7: si otro miembro borra la receta que se ve o se edita, se vuelve a la lista con un aviso y no se guarda nada
   Scenario Outline: recetas-del-grupo 7
@@ -102,7 +106,7 @@ Feature: recetas-del-grupo
     And la receta "Limonada" sigue como estaba
 
     Examples:
-      | accion                                    |
-      | agregar la receta "Tarta de zapallo"      |
-      | cambiar el nombre de "Limonada" a "Jugo"  |
-      | borrar la receta "Limonada"               |
+      | accion                                   |
+      | agregar la receta "Tarta de zapallo"     |
+      | cambiar el nombre de "Limonada" a "Jugo" |
+      | borrar la receta "Limonada"              |

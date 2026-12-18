@@ -89,8 +89,8 @@
 
 ## Artifacts
 
-- Gherkin: `features/receta-nueva.feature` (S3, S4, S5, S6, S7, S18, S25, S26, S28, S29, S30, S31, S32, S33, S34), `features/nombre-unico.feature` (S8, S9, S10, S11), `features/lista-de-recetas.feature` (S12, S13, S14, S15, S24, S25), `features/sugerencias.feature` (S16, S17, S26), `features/editar-receta.feature` (S3, S4, S6, S7, S18, S30, S33), `features/borrar-receta.feature` (S19), `features/recetas-del-grupo.feature` (S1, S2, S20, S21, S22, S23, S25, S27), `features/entrar.feature` (S2), `features/invitacion.feature` (S2)
-- QA: `qa/recetas.md` (un procedimiento para los siete features nuevos). `qa/entrar-y-grupos.md` suma una línea en «Preparación» por S2 y el flujo 4, paso 3, dice «Sigue en «Casa»».
+- Gherkin: `features/receta-nueva.feature` (S3, S4, S5, S6, S7, S18, S25, S26, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37), `features/nombre-unico.feature` (S8, S9, S10, S11), `features/lista-de-recetas.feature` (S12, S13, S14, S15, S24, S25), `features/sugerencias.feature` (S16, S17, S26), `features/editar-receta.feature` (S3, S4, S6, S7, S18, S25, S30, S33, S35, S36), `features/borrar-receta.feature` (S19), `features/recetas-del-grupo.feature` (S1, S2, S20, S21, S22, S23, S25, S27), `features/formulario-abierto.feature` (S26, S27, S38, S39, S40, S41, S42, S43, S44, S45, S46, S47), `features/entrar.feature` (S2), `features/invitacion.feature` (S2)
+- QA: `qa/recetas.md` (un procedimiento para los ocho features nuevos; el flujo 12 es el formulario abierto). `qa/entrar-y-grupos.md` suma una línea en «Preparación» por S2 y el flujo 4, paso 3, dice «Sigue en «Casa»».
 
 Cambios en features de la feature anterior, por S2 (con grupo, al abrir la app se ve la pestaña Recetas):
 
@@ -103,13 +103,15 @@ Solo en QA, porque en Gherkin no aporta:
 
 - S1: que no se muestre quién cargó una receta ni cuándo se cambió (flujo 2, paso 7).
 - S13: que filtre mientras se escribe, letra por letra (flujo 5, paso 4). Qué encuentra sí está en Gherkin.
-- S21 y S27: que el cambio llegue solo, sin recargar (flujo 9). Qué ve cada persona después del cambio sí está en Gherkin.
+- S21 y S27: que el cambio llegue solo, sin recargar, a la lista, a la receta abierta (flujo 9) y al formulario abierto (flujo 12). Qué ve cada persona después del cambio sí está en Gherkin.
+- S26 y S47: que el aviso «Otro miembro cambió esta receta.» salga arriba del formulario (flujo 12). Que salga o no, y con qué texto, sí está en Gherkin.
 - S20: la falla real, sin conexión (flujo 11).
 
 Sin verificar en esta feature:
 
 - S19: quitar la receta de los días del calendario. Todavía no hay calendario; lo verifica la feature calendario.
 - S11: el nombre único en el script de Claude y en la importación de `seed/`. Acá lo garantiza la base (ver `ui`) y lo prueban sus pgTAP; cada una de esas features lo verifica en su forma de cargar.
+- S36: que la importación de `seed/` deje Porciones vacío. Lo verifica la feature de la importación.
 
 Cómo se leyó el spec donde no era literal:
 
@@ -117,11 +119,18 @@ Cómo se leyó el spec donde no era literal:
 - El spec no fija el orden de las sugerencias ni cuál de dos formas guardadas («Limón» y «limon») se muestra: los escenarios aceptan cualquier orden y cualquiera de las dos.
 - Las sugerencias del nombre del ingrediente salen de los nombres de ingredientes, y las de la unidad, de las unidades. Un texto que solo es unidad no se sugiere como nombre, ni al revés.
 - «Si se cambió algo» (S18) se decide comparando el formulario con lo que tenía al abrirse. No se prueba cambiar algo y dejarlo como estaba.
-- Una nota de solo espacios se guarda vacía, así que la receta queda sin nota (`editar-receta 3`). Los carbohidratos vacíos dejan la receta sin carbohidratos.
+- Una nota de solo espacios se guarda vacía, así que la receta queda sin nota (`editar-receta 3`). Las porciones y los carbohidratos por porción vacíos no se muestran.
+- S36 dice «Rinde N porciones» y no fija el singular. `receta-nueva 12` solo comprueba que 1 se acepta, sin mirar el texto; «Rinde N porciones» se prueba con 2 o más.
+- «No lo usa para calcular nada» (S36) se prueba con que cambiar las porciones no cambia las cantidades ni los carbohidratos por porción (`editar-receta 8`). «Sin límites ni avisos» (S37) se prueba con 450 y 3000, que se guardan sin aviso (`receta-nueva 13`).
+- El buscador tampoco encuentra el texto «Rinde N porciones» (`lista-de-recetas 5`, fila «porciones»).
 - Los largos de la unidad y de la nota no se prueban con espacios en los bordes: el spec dice «sin contar espacios» solo para los nombres.
 - S10 en memoria: las dos personas abren el formulario, la primera guarda y después la segunda. La carrera real la resuelve la base.
-- S21 «queda lo último que se guardó»: se prueba con las dos personas cambiando el mismo campo. Gana la receta entera que se guardó última.
-- El spec no fija los textos de los errores de cada campo: los escribe `core`, en castellano rioplatense. Los textos literales son los de S8, S15, S18, S19 y S22.
+- `recetas-del-grupo 6` ya no existe: probaba «queda lo último que se guardó», que S38 a S46 reemplazan. Su índice no se reusa. «Una receta abierta sin editar se actualiza entera» (S21) se prueba cambiando todos los datos a la vez (`recetas-del-grupo 5`).
+- Formulario abierto: Ana edita y Beto es el otro miembro. Una fila es la misma aunque el otro le cambie el nombre, la cantidad o la unidad: no se reconoce por el nombre (puede haber dos «Cebolla»). Una fila nueva que cargó quien edita se queda (`formulario-abierto 11`), como todo lo que tocó.
+- «La última vez que el formulario se actualizó» (S38): en `formulario-abierto 4` la primera actualización cambia algo que se ve (las porciones), para que no haya duda de que el formulario se actualizó.
+- «Ningún aviso» (S47) quiere decir que no sale «Otro miembro cambió esta receta.».
+- El spec no fija el orden entre una fila que agregó quien edita y una que agregó el otro, ni si «Cancelar» (S18) compara con lo que tenía el formulario al abrirse o con la última actualización. Ningún escenario lo prueba.
+- El spec no fija los textos de los errores de cada campo: los escribe `core`, en castellano rioplatense. Los textos literales son los de S8, S15, S18, S19, S22, S25 («Rinde N porciones») y S47.
 
 ### Traceability (@s ↔ test)
 
@@ -145,20 +154,33 @@ Cómo se leyó el spec donde no era literal:
 - S18: receta-nueva «receta-nueva 1, receta-nueva 10»; editar-receta «editar-receta 5, editar-receta 6, editar-receta 7»
 - S19: borrar-receta «borrar-receta 1, borrar-receta 2»
 - S20: recetas-del-grupo «recetas-del-grupo 8»; QA flujo 11
-- S21: recetas-del-grupo «recetas-del-grupo 4, recetas-del-grupo 5, recetas-del-grupo 6»; QA flujo 9
+- S21: recetas-del-grupo «recetas-del-grupo 4, recetas-del-grupo 5»; QA flujo 9
 - S22: recetas-del-grupo «recetas-del-grupo 7»
 - S23: recetas-del-grupo «recetas-del-grupo 1»
 - S24: lista-de-recetas «lista-de-recetas 1, lista-de-recetas 2, lista-de-recetas 5»
-- S25: lista-de-recetas «lista-de-recetas 3»; receta-nueva «receta-nueva 1, receta-nueva 2, receta-nueva 4»; recetas-del-grupo «recetas-del-grupo 7»
-- S26: receta-nueva «receta-nueva 6, receta-nueva 10»; sugerencias «sugerencias 1, sugerencias 3»
-- S27: recetas-del-grupo «recetas-del-grupo 4, recetas-del-grupo 5»; QA flujo 9
+- S25: lista-de-recetas «lista-de-recetas 3»; receta-nueva «receta-nueva 1, receta-nueva 2, receta-nueva 4, receta-nueva 11»; editar-receta «editar-receta 3»; recetas-del-grupo «recetas-del-grupo 5, recetas-del-grupo 7»
+- S26: receta-nueva «receta-nueva 6, receta-nueva 10»; sugerencias «sugerencias 1, sugerencias 3»; formulario-abierto «formulario-abierto 1, formulario-abierto 2, formulario-abierto 5»; QA flujo 12
+- S27: recetas-del-grupo «recetas-del-grupo 4, recetas-del-grupo 5»; formulario-abierto «formulario-abierto 1, formulario-abierto 2»; QA flujos 9 y 12
 - S28: receta-nueva «receta-nueva 5, receta-nueva 6»
 - S29: receta-nueva «receta-nueva 2»
-- S30: receta-nueva «receta-nueva 1, receta-nueva 6»; editar-receta «editar-receta 3, editar-receta 4»
+- S30: receta-nueva «receta-nueva 1, receta-nueva 6, receta-nueva 13»; editar-receta «editar-receta 3, editar-receta 4»
 - S31: receta-nueva «receta-nueva 5, receta-nueva 7»
 - S32: receta-nueva «receta-nueva 5, receta-nueva 6, receta-nueva 9»
 - S33: receta-nueva «receta-nueva 4, receta-nueva 6»; editar-receta «editar-receta 2»
 - S34: receta-nueva «receta-nueva 5, receta-nueva 6»
+- S35: receta-nueva «receta-nueva 6, receta-nueva 11, receta-nueva 12»; editar-receta «editar-receta 3, editar-receta 4»
+- S36: receta-nueva «receta-nueva 2, receta-nueva 6, receta-nueva 11, receta-nueva 12»; editar-receta «editar-receta 3, editar-receta 8»
+- S37: receta-nueva «receta-nueva 13»
+- S38: formulario-abierto «formulario-abierto 1, formulario-abierto 2, formulario-abierto 3, formulario-abierto 4, formulario-abierto 11»; QA flujo 12
+- S39: formulario-abierto «formulario-abierto 2, formulario-abierto 5, formulario-abierto 6»
+- S40: formulario-abierto «formulario-abierto 5»
+- S41: formulario-abierto «formulario-abierto 6»
+- S42: formulario-abierto «formulario-abierto 7»
+- S43: formulario-abierto «formulario-abierto 8»
+- S44: formulario-abierto «formulario-abierto 9»
+- S45: formulario-abierto «formulario-abierto 10»
+- S46: formulario-abierto «formulario-abierto 1, formulario-abierto 9, formulario-abierto 10»; QA flujo 12
+- S47: formulario-abierto «formulario-abierto 1, formulario-abierto 2, formulario-abierto 5, formulario-abierto 6, formulario-abierto 7, formulario-abierto 8, formulario-abierto 9, formulario-abierto 10, formulario-abierto 11»; QA flujo 12
 
 ## core
 **Allowed edits**: `src/core/`
@@ -168,7 +190,7 @@ Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las 
 **Rules**:
 - Pantalla (S2): sin sesión, entrada; con sesión y sin grupo, sin grupo; con grupo, al abrir la app (también por el link del propio grupo), la pestaña Recetas. Después de crear un grupo o unirse, la pantalla del grupo. La pantalla del grupo se abre desde el encabezado. Las pestañas que existen son solo Recetas.
 - Comparar textos (S8, S12, S13, S17): una sola clave para el nombre único, el orden de la lista, el buscador y las sugerencias: sin espacios de los bordes, sin mayúsculas y sin acentos.
-- Validar una receta al guardar (S3 a S6, S28 a S34). Recibe lo escrito en cada campo y en cada fila, en orden, y devuelve la receta recortada o los errores por campo:
+- Validar una receta al guardar (S3 a S6, S28 a S35). Recibe lo escrito en cada campo y en cada fila, en orden, y devuelve la receta recortada o los errores por campo:
 
 | Dato | Se acepta | Error |
 |---|---|---|
@@ -176,36 +198,53 @@ Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las 
 | Nombre del ingrediente | 1 a 60 caracteres después de recortar | vacío en una fila con cantidad o unidad, o más de 60 |
 | Cantidad | vacía, o un número mayor que cero con coma o punto decimal | cero, negativa o que no es un número |
 | Unidad | vacía o hasta 20 caracteres | más de 20 |
-| Carbohidratos | vacíos, o un entero de cero o más | negativo, con decimales o que no es un número |
+| Porciones | vacías, o un entero de 1 a 50 | cero, más de 50, negativo, con decimales o que no es un número |
+| Carbohidratos por porción | vacíos, o un entero de cero o más, sin tope | negativo, con decimales o que no es un número |
 | Nota | vacía o hasta 1000 caracteres | más de 1000 |
 
   Una fila completamente vacía se ignora. Las filas quedan en el orden en que se cargaron, con repetidos. La cantidad se muestra con coma (`1.5` → `1,5`).
 - Nombre único (S8, S9): se busca contra las demás recetas del grupo, sin contar la que se edita. Devuelve «Ya hay una receta «X».» con X tal como está guardado.
-- Lista (S12, S15): solo nombres, en orden alfabético con la clave de comparación. Buscador (S13, S14): con la clave, en cualquier parte del nombre, de los nombres de ingredientes o de la nota; nunca en cantidades, unidades ni carbohidratos; vacío devuelve todas.
+- Lista (S12, S15): solo nombres, en orden alfabético con la clave de comparación. Buscador (S13, S14): con la clave, en cualquier parte del nombre, de los nombres de ingredientes o de la nota; nunca en cantidades, unidades, porciones ni carbohidratos por porción; vacío devuelve todas.
 - Sugerencias (S17): para el nombre del ingrediente, los nombres de ingredientes de las recetas del grupo; para la unidad, las unidades. Una por clave, con una forma guardada, filtradas con la clave en cualquier parte.
+- Receta (S25, S36): con porciones, «Rinde N porciones»; sin porciones, nada. Las porciones no cambian ningún otro dato.
 - Formulario (S7, S18): sus acciones permiten agregar, cambiar y quitar filas, no reordenar. «Cancelar» pregunta solo si el formulario es distinto de como se abrió.
-- Textos literales del spec: «Todavía no hay recetas.», «No hay recetas con «texto».», «Ya hay una receta «X».», «¿Descartar los cambios?», «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» y «Esta receta se borró.». Los errores de cada campo los escribe `core`.
+- Formulario abierto cuando otro miembro guarda la misma receta (S38 a S47). Con la receta como estaba la última vez que el formulario se abrió o se actualizó, lo que muestra el formulario y la receta que guardó el otro, da el formulario actualizado y si sale el aviso:
+  - Nombre, porciones, carbohidratos por porción y nota, cada uno por separado: tocado es distinto de esa receta. Tocado se queda; sin tocar toma lo del otro.
+  - Cada fila de ingrediente es una unidad (nombre, cantidad y unidad juntos) y sabe de qué fila guardada viene, o que es nueva. Es la misma fila aunque cambie su nombre.
+
+| Qué pasó con la fila | Qué queda en el formulario |
+|---|---|
+| El otro la cambió y quien edita no la tocó | La fila del otro |
+| Los dos la cambiaron | La fila de quien edita |
+| El otro agregó una fila | La fila, en el lugar donde el otro la puso |
+| El otro la borró y quien edita no la tocó | Nada |
+| El otro la borró y quien edita la cambió | La fila de quien edita |
+| Quien edita la borró y el otro la cambió | Nada |
+| Quien edita la agregó | La fila de quien edita |
+
+  - Después, la receta del otro pasa a ser la de comparación. El aviso «Otro miembro cambió esta receta.» sale solo si cambió algo de lo que muestra el formulario. Guardar guarda lo que muestra el formulario.
+- Textos literales del spec: «Todavía no hay recetas.», «No hay recetas con «texto».», «Ya hay una receta «X».», «¿Descartar los cambios?», «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.», «Esta receta se borró.», «Rinde N porciones» y «Otro miembro cambió esta receta.». Los errores de cada campo los escribe `core`.
 
 ## acceptance
 **Allowed edits**: `acceptance/steps/`, `acceptance/equivalence.ts`
 
-**Features to connect**: `features/receta-nueva.feature`, `features/nombre-unico.feature`, `features/lista-de-recetas.feature`, `features/sugerencias.feature`, `features/editar-receta.feature`, `features/borrar-receta.feature`, `features/recetas-del-grupo.feature`, `features/entrar.feature`, `features/invitacion.feature`
+**Features to connect**: `features/receta-nueva.feature`, `features/nombre-unico.feature`, `features/lista-de-recetas.feature`, `features/sugerencias.feature`, `features/editar-receta.feature`, `features/borrar-receta.feature`, `features/recetas-del-grupo.feature`, `features/formulario-abierto.feature`, `features/entrar.feature`, `features/invitacion.feature`
 
-El repositorio en memoria suma las recetas de cada grupo y, por persona, la pantalla (pestaña Recetas, receta, formulario), el texto del buscador y el formulario abierto con sus filas. Toda decisión y todo texto salen de `core`; los pasos no repiten reglas. Lo que guarda o borra una persona llega en el momento a lo que ven las demás del grupo (S21, S27). Los pasos son sincrónicos.
+El repositorio en memoria suma las recetas de cada grupo y, por persona, la pantalla (pestaña Recetas, receta, formulario), el texto del buscador y el formulario abierto con sus filas. Toda decisión y todo texto salen de `core`; los pasos no repiten reglas. Lo que guarda o borra una persona llega en el momento a lo que ven las demás del grupo (S21, S27): la lista, la receta abierta entera y el formulario abierto con la regla de `core` (S38 a S47), aviso incluido. Los pasos son sincrónicos.
 
 **New steps** (`P` es una persona, `G` un grupo, `R` una receta; cualquier valor puede venir de `Examples`; «·» es un espacio):
 
 Estado inicial.
 - `"G" tiene las recetas: R, R…`: las agrega, solo con el nombre.
 - `la receta "R" tiene los ingredientes: I; I…`, con la notación de los features: `nombre (cantidad unidad)`, `nombre (cantidad)`, `nombre (unidad)` o `nombre`. Dentro del paréntesis, si lo primero es un número es la cantidad.
-- `la receta "R" tiene N g de carbohidratos`; `la receta "R" tiene la nota "T"`.
-- `P tiene abierta la pestaña Recetas | la receta "R" | la edición de "R" con cambios sin guardar`.
+- `la receta "R" tiene N porciones`; `la receta "R" tiene N g de carbohidratos por porción`; `la receta "R" tiene la nota "T"`.
+- `P tiene abierta la pestaña Recetas | la receta "R" | la edición de "R" | la edición de "R" con cambios sin guardar`. `la edición de "R"` es el formulario de R recién abierto, sin cambios.
 
 Acciones.
 - `P abre el grupo desde el encabezado`; `P toca la receta "R"`; `P busca "T"`.
 - `P toca "+"`, `P toca "Guardar"`, `P toca "Cancelar"`; `P toca "Editar" en "R"` y `P toca "Borrar" en "R"` (abre R y toca el botón). Los patrones de `toca` tienen que ser específicos: uno genérico choca con `toca "Nuevo link"` y los demás.
-- `P escribe "T" en el campo C`, con C en `nombre`, `carbohidratos`, `nota`, `nombre del ingrediente`, `cantidad` o `unidad`. Los tres últimos son de la última fila de ingrediente: el formulario abre con una fila vacía. `P escribe una nota de N caracteres`.
-- `P carga el ingrediente "N" con cantidad "C" y unidad "U"`: llena la fila vacía del final o agrega una. `P deja una fila de ingrediente vacía`. `P quita el ingrediente "N"`. `P cambia el ingrediente "N" a "N2" con cantidad "C" y unidad "U"`.
+- `P escribe "T" en el campo C`, con C en `nombre`, `porciones`, `carbohidratos por porción`, `nota`, `nombre del ingrediente`, `cantidad` o `unidad`. Escribir reemplaza lo que había en el campo. Los tres últimos son de la última fila de ingrediente: el formulario abre con una fila vacía. `P escribe una nota de N caracteres`.
+- `P carga el ingrediente "N" con cantidad "C" y unidad "U"`: llena la fila vacía del final o agrega una. `P deja una fila de ingrediente vacía`. `P quita el ingrediente "N"`. `P cambia el ingrediente "N" a "N2" con cantidad "C" y unidad "U"`: cambia la fila entera, que sigue siendo la misma fila. Con dos filas de nombre N, la primera.
 - `P elige la sugerencia "S"`.
 - `P agrega la receta "R"`; `P edita "R" y escribe "T" en el campo C`; `P borra la receta "R"`: la acción completa, con «Guardar» o con la confirmación.
 - `P quiere V y la acción falla` (paso existente) con V nuevo: `agregar la receta "R"`, `cambiar el nombre de "R" a "N"`, `borrar la receta "R"`.
@@ -215,13 +254,15 @@ Resultados.
 - `P ve la pestaña Recetas`; `P ve en la barra de abajo solo la pestaña Recetas`.
 - `P ve la receta "R"`: la pantalla de la receta, con ese nombre exacto.
 - `P ve los ingredientes: I; I… | ninguno`, en orden y con la notación de los features; `P ve el ingrediente "N" con cantidad "C" y unidad "U"`: está entre los ingredientes, con la cantidad como se muestra.
-- `P ve los carbohidratos: N | ninguno`; `P ve la nota: T | ninguna`; `P ve una nota de N caracteres`.
+- `P ve las porciones: T | ninguna`, con T el texto que se ve («Rinde 4 porciones»); `P ve los carbohidratos por porción: N | ninguno`; `P ve la nota: T | ninguna`; `P ve una nota de N caracteres`.
 - `P ve los botones "Editar" y "Borrar"`; `P ve el botón "+"`.
 - `P ve las recetas: R, R…`: la lista de P con el buscador como está, en orden.
 - `las recetas de "G" son: R, R… | ninguna`: lo guardado en el grupo, en el orden de la lista. `la receta "R" sigue como estaba`: igual que al empezar el escenario.
 - `P no ve ninguna receta de "G"`: nada de lo que recibe P trae recetas de G.
 - `P ve un error en el campo C`: sigue en el formulario con el error de `core` en C. No es `P ve un error en el nombre`, que es del nombre del grupo.
 - `P ve "T" en el campo C`: el formulario sigue abierto con ese texto.
+- `P ve en el formulario los ingredientes: I; I… | ninguno`: las filas del formulario abierto, en orden, sin las vacías, con la notación de los features y la cantidad como se muestra. No es `P ve los ingredientes:`, que es la pantalla de la receta.
+- `P ve arriba del formulario: T | ningún aviso`: el aviso del formulario abierto, o que no hay ninguno.
 - `P ve las sugerencias: S, S… | ninguna`: en cualquier orden. `P ve una sola sugerencia, que es una de: S, S…`.
 - `P no puede cambiar el orden de los ingredientes`: según las acciones del formulario de `core`.
 - Se reusan `P ve el mensaje "…"` (textos de la lista, «Ya hay una receta…» y «Esta receta se borró.»), `P ve la pregunta "…"`, `P no ve ninguna pregunta ni aviso`, `P ve un aviso de que la acción falló`, `P ve la pantalla del grupo "G"` y `P queda en …`.
@@ -230,7 +271,8 @@ Resultados.
 - El runtime solo reemplaza una captura que sea entera un `<columna>`. Ojo con `<persona> queda en <actual>` en `invitacion 6`: la celda trae las comillas (`"Casa"`).
 - No escribir patrones de la forma `P <algo>` sueltos: `^(\S+) (<columna>|sale del grupo|se pasa a "…")$` ya existe y los capturaría.
 - Al conectar `entrar` e `invitacion`, sacarlos de `docs/pipeline/pendientes.txt` junto con los siete nuevos.
-- Mutaciones equivalentes para `acceptance/equivalence.ts`: en `receta-nueva 3`, las que recortadas dan lo mismo; en `receta-nueva 5`, las que siguen dentro del largo; en `receta-nueva 6`, `receta-nueva 7`, `receta-nueva 9` y `editar-receta 4`, las que siguen siendo inválidas en el mismo campo; en `nombre-unico 1` y `nombre-unico 4`, las que siguen chocando con «Tarta de zapallo». Las celdas que entran en el paso y en el resultado a la vez se matan solo si cruzan una regla.
+- Mutaciones equivalentes para `acceptance/equivalence.ts`: en `receta-nueva 3`, las que recortadas dan lo mismo; en `receta-nueva 5`, las que siguen dentro del largo; en `receta-nueva 6`, `receta-nueva 7`, `receta-nueva 9` y `editar-receta 4`, las que siguen siendo inválidas en el mismo campo; en `receta-nueva 12`, las porciones que siguen entre 1 y 50; en `nombre-unico 1` y `nombre-unico 4`, las que siguen chocando con «Tarta de zapallo». Las celdas que entran en el paso y en el resultado a la vez se matan solo si cruzan una regla.
+- `recetas-del-grupo 6` se quitó: si ya tenía test, se borra. Los pasos `la receta "R" tiene N g de carbohidratos` y `P ve los carbohidratos:` ya no se usan; los reemplazan los de carbohidratos por porción.
 
 ## ui
 **Allowed edits**: `src/ui/`, `src/App.svelte`, `src/app.css`, `src/adapters/`, `supabase/migrations/`, `supabase/tests/`, `tests/hardening/estado.test.ts`
@@ -242,11 +284,13 @@ Resultados.
 - La base garantiza las reglas; la pantalla sola no alcanza:
   - Las recetas cuelgan del grupo con borrado en cascada; los ingredientes, de la receta, con su posición. Con Row Level Security, solo los miembros del grupo leen, agregan, editan y borran sus recetas (S1).
   - Nombre único por grupo con un índice sobre la clave de comparación (sin espacios de los bordes, sin mayúsculas, sin acentos), para que dos guardados a la vez no pasen los dos (S8, S10, S11). El error le devuelve a la app el nombre guardado de la receta que ya existe.
-  - Los límites de S28 a S34 también son restricciones de la base.
-  - Guardar una receta con sus ingredientes es una sola operación: si falla, no queda nada a medias (S20). Editar reemplaza la receta entera: gana lo último que se guardó (S21).
+  - Los límites de S28 a S35 también son restricciones de la base: porciones vacías o de 1 a 50, carbohidratos por porción vacíos o de cero o más.
+  - Cada fila de ingrediente conserva su identidad entre guardados, para que el formulario abierto de otro miembro sepa si es la misma fila cambiada, una borrada o una nueva (S40 a S45).
+  - Guardar una receta con sus ingredientes es una sola operación: si falla, no queda nada a medias (S20). Guardar desde el formulario guarda lo que muestra el formulario (S46).
   - Borrar una receta borra sus ingredientes. Cuando exista el calendario, borrará también sus días (S19).
-- Pruebas pgTAP en `supabase/tests/` para cada garantía: que alguien de otro grupo, alguien sin grupo y alguien sin sesión no lean ni cambien recetas; nombre repetido con mayúsculas, acentos y espacios, también editando; la propia receta no choca consigo misma; límites; guardar a medias no deja nada.
-- Sincronización (S21, S22, S27): la lista y la receta abierta se actualizan sin recargar. Si la receta que se ve o se edita desaparece, se vuelve a la lista con «Esta receta se borró.» y el formulario se descarta. Al recuperar la conexión o volver a la app se lee todo de nuevo.
+- Pruebas pgTAP en `supabase/tests/` para cada garantía: que alguien de otro grupo, alguien sin grupo y alguien sin sesión no lean ni cambien recetas; nombre repetido con mayúsculas, acentos y espacios, también editando; la propia receta no choca consigo misma; límites, también de porciones y carbohidratos por porción; guardar a medias no deja nada.
+- La receta muestra «Rinde N porciones» solo si tiene porciones, y los carbohidratos por porción si tiene (S25). Sin límites ni avisos sobre los carbohidratos por porción (S37).
+- Sincronización (S21, S22, S27, S38 a S47): la lista y la receta abierta se actualizan sin recargar; la receta abierta, entera. El formulario de edición abierto también se actualiza sin recargar, con la regla de `core`, y el aviso «Otro miembro cambió esta receta.» sale arriba del formulario. Si la receta que se ve o se edita desaparece, se vuelve a la lista con «Esta receta se borró.» y el formulario se descarta. Al recuperar la conexión o volver a la app se lee todo de nuevo.
 - Si una acción falla, la pantalla muestra el aviso de `core` y queda como estaba (S20). No se muestra un cambio antes de que la base lo confirme.
 - El buscador filtra con cada letra, sin botón (S13). Las sugerencias aparecen mientras se escribe en el nombre del ingrediente y en la unidad, y no completan nada solas (S16).
 

@@ -10,6 +10,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - «Ana y Beto en «Casa»» quiere decir: Ana entra y crea «Casa», copia el link y Beto, después de entrar, lo abre. Los dos recargan y quedan en la pestaña Recetas.
 - «Agrega la receta X» quiere decir: en la pestaña Recetas toca «+», escribe X en el nombre y toca «Guardar».
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
+- «Toca «Editar» en X» quiere decir: abre X desde la lista y toca «Editar».
 - «Sin conexión» es el modo sin conexión del navegador. Acá solo sirve para que una acción falle.
 - «·» es un espacio. Los textos largos se escriben con una sola letra repetida: «81 letras» es «a» 81 veces.
 - Ningún paso necesita cambiar la hora.
@@ -30,12 +31,14 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 2. Escribe «··Tarta de zapallo··» en el nombre.
 3. Carga cinco ingredientes, en este orden: «··Zapallo··» con cantidad «1.5» y unidad «kg»; «Cebolla» con cantidad «2» y sin unidad; «Sal» sin cantidad y con unidad «a gusto»; «Pimienta» sin cantidad ni unidad; «Cebolla» otra vez, con cantidad «0,5» y unidad «taza».
 4. Deja una fila de ingrediente vacía entre «Pimienta» y la segunda «Cebolla».
-5. Escribe «45» en carbohidratos y «··Al horno 40 minutos··» en la nota. Toca «Guardar».
-6. Ve la receta «Tarta de zapallo», sin espacios, con los ingredientes en el orden en que los cargó: Zapallo 1,5 kg; Cebolla 2; Sal a gusto; Pimienta; Cebolla 0,5 taza. No aparece la fila vacía. Ve 45 de carbohidratos, la nota «Al horno 40 minutos» y los botones «Editar» y «Borrar».
+5. Escribe «4» en porciones, «45» en carbohidratos por porción y «··Al horno 40 minutos··» en la nota. Toca «Guardar».
+6. Ve la receta «Tarta de zapallo», sin espacios, con los ingredientes en el orden en que los cargó: Zapallo 1,5 kg; Cebolla 2; Sal a gusto; Pimienta; Cebolla 0,5 taza. No aparece la fila vacía. Ve «Rinde 4 porciones», 45 de carbohidratos por porción, la nota «Al horno 40 minutos» y los botones «Editar» y «Borrar».
 7. En ninguna parte de la receta dice quién la cargó ni cuándo.
 8. Ana vuelve a la lista. Ve solo el nombre «Tarta de zapallo», sin ingredientes ni nota.
-9. Ana agrega la receta «Ensalada». Ve la receta con el nombre y nada más: sin ingredientes, sin carbohidratos y sin nota.
+9. Ana agrega la receta «Ensalada». Ve la receta con el nombre y nada más: sin ingredientes, sin «Rinde», sin carbohidratos por porción y sin nota.
 10. Beto, sin recargar, ve «Ensalada» y «Tarta de zapallo» en su lista, en ese orden.
+11. Ana agrega «Pan casero» con «1» en porciones y «3000» en carbohidratos por porción. Se guarda y no sale ningún aviso ni pregunta sobre los carbohidratos.
+12. Ana toca «Editar» en «Pan casero», pone «50» en porciones y guarda. Ve «Rinde 50 porciones».
 
 ## Flujo 3: errores al guardar
 
@@ -50,7 +53,8 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 | Nombre del ingrediente | 61 letras |
 | Cantidad | «0», «-2» y «mucho» |
 | Unidad | 21 letras |
-| Carbohidratos | «-1», «12,5» y «muchos» |
+| Porciones | «0», «51», «60», «1,5», «-4» y «muchas» |
+| Carbohidratos por porción | «-1», «12,5» y «muchos» |
 | Nota | 1001 letras |
 
 3. Ana borra «Harina» del nombre del ingrediente y deja «500 gramos». Toca «Guardar»: ve un error en el nombre del ingrediente. Repite dejando solo la unidad «gramos»: el mismo error.
@@ -73,11 +77,11 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 1. Ana y Beto en «Casa». Ana agrega, en este orden: «Tarta de zapallo», «ensalada César», «Arroz con leche», «Éclair de chocolate» y «limonada».
 2. La lista muestra: Arroz con leche, Éclair de chocolate, ensalada César, limonada, Tarta de zapallo.
-3. Ana edita «limonada»: le carga «Limón» con cantidad «4» y «Azúcar» con unidad «taza». Edita «Tarta de zapallo»: le carga «Queso» con cantidad «200» y unidad «gramos», 30 de carbohidratos y la nota «Con masa casera». Agrega «Pollo al limón».
+3. Ana edita «limonada»: le carga «Limón» con cantidad «4» y «Azúcar» con unidad «taza». Edita «Tarta de zapallo»: le carga «Queso» con cantidad «200» y unidad «gramos», 6 porciones, 30 de carbohidratos por porción y la nota «Con masa casera». Agrega «Pollo al limón».
 4. En el buscador escribe «l», «li», «lim», «limo», «limon», letra por letra. La lista se achica mientras escribe, sin tocar ningún botón. Con «limon» quedan limonada y Pollo al limón, en ese orden y solo con el nombre.
 5. Borra el buscador y escribe «LIMÓN»: el mismo resultado.
 6. Prueba «queso» y «casera»: aparece solo Tarta de zapallo. Prueba «ada»: aparecen ensalada César y limonada, en ese orden.
-7. Prueba «taza», «gramos», «200» y «30». Cada vez ve «No hay recetas con «taza».», con el texto que escribió.
+7. Prueba «taza», «gramos», «200», «6», «porciones» y «30». Cada vez ve «No hay recetas con «taza».», con el texto que escribió.
 8. Borra el buscador. Vuelven a verse las seis recetas.
 9. Toca «Tarta de zapallo». Ve todos sus datos y los botones «Editar» y «Borrar».
 
@@ -93,12 +97,13 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 ## Flujo 7: editar
 
-1. Ana y Beto en «Casa». Ana agrega «Tarta de zapallo» con «Zapallo» 1 kg, «Cebolla» 2 y «Sal» a gusto, 45 de carbohidratos y la nota «Al horno 40 minutos».
+1. Ana y Beto en «Casa». Ana agrega «Tarta de zapallo» con «Zapallo» 1 kg, «Cebolla» 2 y «Sal» a gusto, 4 porciones, 45 de carbohidratos por porción y la nota «Al horno 40 minutos».
 2. Ana toca «Editar». Ve los datos cargados. No hay forma de mover un ingrediente de lugar.
 3. Quita «Cebolla», agrega «Queso» 200 gramos y cambia «Zapallo» a 1.5 kg. Guarda. Ve la receta con Zapallo 1,5 kg; Sal a gusto; Queso 200 gramos.
-4. Toca «Editar», borra los carbohidratos y deja la nota con «···». Guarda. No ve carbohidratos ni nota.
-5. Toca «Editar» y «Cancelar» sin cambiar nada. Vuelve a la receta sin ninguna pregunta.
-6. Toca «Editar», escribe «-1» en carbohidratos y guarda. Ve un error y la receta no cambia.
+4. Toca «Editar» y cambia las porciones a «8». Guarda. Ve «Rinde 8 porciones»; las cantidades de los ingredientes y los 45 de carbohidratos por porción siguen iguales.
+5. Toca «Editar», borra las porciones y los carbohidratos por porción y deja la nota con «···». Guarda. No ve «Rinde», ni carbohidratos por porción, ni nota.
+6. Toca «Editar» y «Cancelar» sin cambiar nada. Vuelve a la receta sin ninguna pregunta.
+7. Toca «Editar», escribe «-1» en carbohidratos por porción y guarda. Ve un error y la receta no cambia. Repite con «1,5» en porciones: el mismo resultado, con el error en porciones.
 
 ## Flujo 8: borrar
 
@@ -109,13 +114,12 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 ## Flujo 9: cambios de otro miembro
 
-1. Ana y Beto en «Casa». Ana agrega «Limonada» y «Tarta de zapallo» con la nota «Al horno 40 minutos». Ana se queda en la lista.
+1. Ana y Beto en «Casa». Ana agrega «Limonada» y «Tarta de zapallo» con «Zapallo» 1 kg y «Cebolla» 2, 4 porciones, 30 de carbohidratos por porción y la nota «Al horno 40 minutos». Ana se queda en la lista.
 2. Beto agrega «Ensalada». Sin recargar, aparece en la lista de Ana, en orden.
 3. Beto cambia el nombre de «Limonada» a «Limonada de menta». Sin recargar, la lista de Ana cambia.
-4. Ana abre «Tarta de zapallo». Beto cambia la nota a «Al horno 30 minutos». Sin recargar, Ana ve la nota nueva.
-5. Ana y Beto tocan «Editar» en «Tarta de zapallo». Ana escribe «Al horno 35 minutos» y Beto «Al horno 50 minutos» en la nota. Beto guarda y después Ana. Los dos ven «Al horno 35 minutos».
-6. Ana toca «Editar» en «Tarta de zapallo» y escribe algo en la nota sin guardar. Beto borra «Tarta de zapallo». Sin recargar, Ana vuelve a la lista con el aviso «Esta receta se borró.» y la receta no está.
-7. Ana abre «Ensalada». Beto la borra. Sin recargar, Ana vuelve a la lista con «Esta receta se borró.».
+4. Ana abre «Tarta de zapallo» y no toca nada. Beto toca «Editar» en «Tarta de zapallo», cambia el nombre a «Tarta de calabaza», cambia «Cebolla» a «Cebolla morada» con cantidad 3, pone 6 porciones, 28 de carbohidratos por porción y la nota «Al horno 30 minutos», y guarda. Sin recargar, Ana ve todo eso junto: «Tarta de calabaza», Zapallo 1 kg; Cebolla morada 3, «Rinde 6 porciones», 28 y «Al horno 30 minutos».
+5. Ana toca «Editar» en «Tarta de calabaza» y escribe algo en la nota sin guardar. Beto borra «Tarta de calabaza». Sin recargar, Ana vuelve a la lista con el aviso «Esta receta se borró.» y la receta no está.
+6. Ana abre «Ensalada». Beto la borra. Sin recargar, Ana vuelve a la lista con «Esta receta se borró.».
 
 ## Flujo 10: quien no es del grupo
 
@@ -130,3 +134,22 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 2. Ana toca «+», escribe «Tarta de zapallo», se queda sin conexión y toca «Guardar». Ve un aviso de que no se pudo hacer.
 3. Sin conexión, abre «Limonada», toca «Editar», cambia el nombre a «Jugo» y guarda: el mismo aviso. Toca «Borrar» y confirma: el mismo aviso.
 4. Vuelve la conexión y Ana recarga. La lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.
+
+## Flujo 12: el formulario abierto cuando otro miembro guarda la misma receta
+
+Ana edita y Beto guarda la misma receta mientras tanto. Ana no toca «Guardar» hasta que el paso lo dice, y no recarga en ningún momento: lo que cambia en su formulario tiene que aparecer solo.
+
+1. Ana y Beto en «Casa». Ana agrega «Tarta de zapallo» con «Zapallo» 1 kg, «Cebolla» 2 y «Sal» a gusto, 4 porciones, 30 de carbohidratos por porción y la nota «Horno fuerte».
+2. Ana toca «Editar» en «Tarta de zapallo» y cambia los carbohidratos por porción a «35». No guarda.
+3. Beto toca «Editar» en «Tarta de zapallo», pone 6 porciones y 28 de carbohidratos por porción, y guarda.
+4. Sin recargar, el formulario de Ana muestra 6 porciones y sigue con 35 de carbohidratos por porción, la nota «Horno fuerte» y los mismos tres ingredientes. Arriba del formulario ve el aviso «Otro miembro cambió esta receta.».
+5. Ana guarda. Ve «Rinde 6 porciones» y 35 de carbohidratos por porción. Beto, sin recargar, ve lo mismo en su receta.
+6. Ana toca «Editar» y cambia la nota a «Horno a 200». Beto toca «Editar», cambia la nota a «Horno suave» y guarda. El formulario de Ana sigue con «Horno a 200» y no sale ningún aviso, porque no cambió nada de lo que ella ve. Ana guarda: la receta queda con la nota «Horno a 200», y Beto, sin recargar, la ve así.
+7. Ana toca «Editar», escribe «Horno a 150» en la nota y después vuelve a dejar «Horno a 200», como estaba. Beto toca «Editar», cambia la nota a «Horno a 180» y guarda. El formulario de Ana muestra «Horno a 180» y el aviso. Ana guarda: la nota queda «Horno a 180».
+8. Ana toca «Editar» y cambia «Zapallo» a 1,5 kg. Beto toca «Editar», cambia «Cebolla» a «Cebolla morada» con cantidad 3 y guarda. El formulario de Ana muestra Zapallo 1,5 kg; Cebolla morada 3; Sal a gusto, con el aviso.
+9. Sin cerrar el formulario de Ana: Beto toca «Editar», carga «Queso» 200 gramos al final y guarda. El formulario de Ana suma Queso 200 gramos al final, con el aviso.
+10. Sin cerrar el formulario de Ana: Beto toca «Editar», quita «Sal» y guarda. «Sal» desaparece del formulario de Ana, con el aviso. Ana sigue con Zapallo 1,5 kg. Ana guarda: la receta queda con Zapallo 1,5 kg; Cebolla morada 3; Queso 200 gramos.
+11. Ana toca «Editar» y cambia «Cebolla morada» a cantidad 4. Beto toca «Editar», cambia «Cebolla morada» a «Cebolla» con unidad «unidades» y guarda. El formulario de Ana sigue con Cebolla morada 4, entera, y no sale ningún aviso.
+12. Sin cerrar el formulario de Ana: Beto toca «Editar», quita «Cebolla» y guarda. El formulario de Ana sigue con Cebolla morada 4 y no sale ningún aviso. Ana guarda: la receta tiene Cebolla morada 4, y Beto, sin recargar, también la ve.
+13. Ana toca «Editar» y quita «Queso». Beto toca «Editar», cambia «Queso» a 300 gramos y guarda. En el formulario de Ana «Queso» sigue sin estar y no sale ningún aviso. Ana guarda: la receta no tiene «Queso», y Beto, sin recargar, tampoco la ve.
+14. Ana toca «Editar» y carga «Pimienta» al final, sin guardar. Beto cambia la nota a «Horno suave» y guarda. El formulario de Ana sigue con «Pimienta» al final y muestra la nota «Horno suave», con el aviso.

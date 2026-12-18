@@ -1,5 +1,6 @@
 Feature: receta-nueva
   Agregar una receta con «+»: sus datos y los errores al guardar.
+  Los datos de la receta son nombre, ingredientes, porciones, carbohidratos por porción y nota.
   Todas las personas ya entraron con Google. En los ejemplos, «·» es un espacio.
   Un ingrediente se anota «nombre (cantidad unidad)»: «Zapallo (1 kg)», «Cebolla (2)», «Sal (a gusto)», «Pimienta».
   Varios se separan con «; ». Es una forma de anotarlo, no cómo lo dibuja la pantalla.
@@ -16,19 +17,19 @@ Feature: receta-nueva
     And Ana carga el ingrediente "<segundo>" con cantidad "2" y unidad ""
     And Ana carga el ingrediente "Sal" con cantidad "" y unidad "a gusto"
     And Ana carga el ingrediente "Pimienta" con cantidad "" y unidad ""
-    And Ana escribe "<carbohidratos>" en el campo carbohidratos
+    And Ana escribe "<carbohidratos>" en el campo carbohidratos por porción
     And Ana escribe "Al horno 40 minutos" en el campo nota
     And Ana toca "Guardar"
     Then Ana ve la receta "Tarta de zapallo"
     And Ana ve los ingredientes: <ingredientes>
-    And Ana ve los carbohidratos: <carbohidratos>
+    And Ana ve los carbohidratos por porción: <carbohidratos>
     And Ana ve la nota: Al horno 40 minutos
     And las recetas de "Casa" son: Tarta de zapallo
 
     Examples:
-      | primero | segundo | carbohidratos | ingredientes                                          |
-      | Zapallo | Cebolla | 45            | Zapallo (1 kg); Cebolla (2); Sal (a gusto); Pimienta  |
-      | Cebolla | Cebolla | 0             | Cebolla (1 kg); Cebolla (2); Sal (a gusto); Pimienta  |
+      | primero | segundo | carbohidratos | ingredientes                                         |
+      | Zapallo | Cebolla | 45            | Zapallo (1 kg); Cebolla (2); Sal (a gusto); Pimienta |
+      | Cebolla | Cebolla | 0             | Cebolla (1 kg); Cebolla (2); Sal (a gusto); Pimienta |
 
   # receta-nueva 2: una receta con solo el nombre se acepta
   Scenario: receta-nueva 2
@@ -37,7 +38,8 @@ Feature: receta-nueva
     And Ana toca "Guardar"
     Then Ana ve la receta "Ensalada"
     And Ana ve los ingredientes: ninguno
-    And Ana ve los carbohidratos: ninguno
+    And Ana ve las porciones: ninguna
+    And Ana ve los carbohidratos por porción: ninguno
     And Ana ve la nota: ninguna
 
   # receta-nueva 3: los textos se guardan sin los espacios del principio y del final
@@ -99,18 +101,24 @@ Feature: receta-nueva
     And las recetas de "Casa" son: ninguna
 
     Examples:
-      | campo                  | escrito                                                                           |
-      | nombre                 |                                                                                   |
-      | nombre                 | ···                                                                               |
-      | nombre                 | Tarta de zapallo y queso con cebolla de verdeo sobre masa integral con semillitas |
-      | nombre del ingrediente | Queso cremoso descremado en cubos chicos para gratinar al fin                     |
-      | cantidad               | 0                                                                                 |
-      | cantidad               | -2                                                                                |
-      | cantidad               | mucho                                                                             |
-      | unidad                 | tazas de café rasitas                                                             |
-      | carbohidratos          | -1                                                                                |
-      | carbohidratos          | 12,5                                                                              |
-      | carbohidratos          | muchos                                                                            |
+      | campo                     | escrito                                                                           |
+      | nombre                    |                                                                                   |
+      | nombre                    | ···                                                                               |
+      | nombre                    | Tarta de zapallo y queso con cebolla de verdeo sobre masa integral con semillitas |
+      | nombre del ingrediente    | Queso cremoso descremado en cubos chicos para gratinar al fin                     |
+      | cantidad                  | 0                                                                                 |
+      | cantidad                  | -2                                                                                |
+      | cantidad                  | mucho                                                                             |
+      | unidad                    | tazas de café rasitas                                                             |
+      | porciones                 | 0                                                                                 |
+      | porciones                 | 51                                                                                |
+      | porciones                 | 60                                                                                |
+      | porciones                 | 1,5                                                                               |
+      | porciones                 | -4                                                                                |
+      | porciones                 | muchas                                                                            |
+      | carbohidratos por porción | -1                                                                                |
+      | carbohidratos por porción | 12,5                                                                              |
+      | carbohidratos por porción | muchos                                                                            |
 
   # receta-nueva 7: una nota de más de 1000 caracteres es un error al guardar
   Scenario Outline: receta-nueva 7
@@ -163,3 +171,45 @@ Feature: receta-nueva
     When Ana confirma
     Then Ana ve la pestaña Recetas
     And las recetas de "Casa" son: ninguna
+
+  # receta-nueva 11: las porciones se muestran «Rinde N porciones»; vacías no muestran nada
+  Scenario Outline: receta-nueva 11
+    When Ana toca "+"
+    And Ana escribe "Pan casero" en el campo nombre
+    And Ana escribe "<porciones>" en el campo porciones
+    And Ana toca "Guardar"
+    Then Ana ve la receta "Pan casero"
+    And Ana ve las porciones: <vistas>
+
+    Examples:
+      | porciones | vistas             |
+      | 4         | Rinde 4 porciones  |
+      | 50        | Rinde 50 porciones |
+      |           | ninguna            |
+
+  # receta-nueva 12: una porción, el mínimo, se acepta
+  Scenario Outline: receta-nueva 12
+    When Ana toca "+"
+    And Ana escribe "Pan casero" en el campo nombre
+    And Ana escribe "<porciones>" en el campo porciones
+    And Ana toca "Guardar"
+    Then Ana ve la receta "Pan casero"
+    And las recetas de "Casa" son: Pan casero
+
+    Examples:
+      | porciones |
+      | 1         |
+
+  # receta-nueva 13: los carbohidratos por porción son solo un dato, sin límites ni avisos
+  Scenario Outline: receta-nueva 13
+    When Ana toca "+"
+    And Ana escribe "Pan casero" en el campo nombre
+    And Ana escribe "<carbohidratos>" en el campo carbohidratos por porción
+    And Ana toca "Guardar"
+    Then Ana ve los carbohidratos por porción: <carbohidratos>
+    And Ana no ve ninguna pregunta ni aviso
+
+    Examples:
+      | carbohidratos |
+      | 450           |
+      | 3000          |

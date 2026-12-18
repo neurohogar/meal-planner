@@ -9,7 +9,8 @@ Feature: editar-receta
     Given el grupo "Casa" con Ana, Beto
     And "Casa" tiene las recetas: Tarta de zapallo
     And la receta "Tarta de zapallo" tiene los ingredientes: Zapallo (1 kg); Cebolla (2); Sal (a gusto)
-    And la receta "Tarta de zapallo" tiene 45 g de carbohidratos
+    And la receta "Tarta de zapallo" tiene 4 porciones
+    And la receta "Tarta de zapallo" tiene 45 g de carbohidratos por porción
     And la receta "Tarta de zapallo" tiene la nota "Al horno 40 minutos"
 
   # editar-receta 1: se quitan y se agregan ingredientes; los nuevos van al final y no se puede reordenar
@@ -23,9 +24,9 @@ Feature: editar-receta
     And Ana ve los ingredientes: <ingredientes>
 
     Examples:
-      | quitado | agregado | ingredientes                                       |
-      | Cebolla | Queso    | Zapallo (1 kg); Sal (a gusto); Queso (200 gramos)   |
-      | Zapallo | Cebolla  | Cebolla (2); Sal (a gusto); Cebolla (200 gramos)    |
+      | quitado | agregado | ingredientes                                      |
+      | Cebolla | Queso    | Zapallo (1 kg); Sal (a gusto); Queso (200 gramos) |
+      | Zapallo | Cebolla  | Cebolla (2); Sal (a gusto); Cebolla (200 gramos)  |
 
   # editar-receta 2: un ingrediente cambiado queda en su lugar
   Scenario Outline: editar-receta 2
@@ -35,24 +36,26 @@ Feature: editar-receta
     Then Ana ve los ingredientes: <ingredientes>
 
     Examples:
-      | nombre         | cantidad | unidad   | ingredientes                                           |
-      | Cebolla morada | 1,5      |          | Zapallo (1 kg); Cebolla morada (1,5); Sal (a gusto)    |
-      | Cebolla        | 2        | unidades | Zapallo (1 kg); Cebolla (2 unidades); Sal (a gusto)    |
+      | nombre         | cantidad | unidad   | ingredientes                                        |
+      | Cebolla morada | 1,5      |          | Zapallo (1 kg); Cebolla morada (1,5); Sal (a gusto) |
+      | Cebolla        | 2        | unidades | Zapallo (1 kg); Cebolla (2 unidades); Sal (a gusto) |
 
-  # editar-receta 3: los carbohidratos y la nota se cambian o se vacían
+  # editar-receta 3: las porciones, los carbohidratos por porción y la nota se cambian o se vacían
   Scenario Outline: editar-receta 3
     When Ana toca "Editar" en "Tarta de zapallo"
-    And Ana escribe "<carbohidratos>" en el campo carbohidratos
+    And Ana escribe "<porciones>" en el campo porciones
+    And Ana escribe "<carbohidratos>" en el campo carbohidratos por porción
     And Ana escribe "<nota>" en el campo nota
     And Ana toca "Guardar"
-    Then Ana ve los carbohidratos: <carbohidratos_vistos>
+    Then Ana ve las porciones: <porciones_vistas>
+    And Ana ve los carbohidratos por porción: <carbohidratos_vistos>
     And Ana ve la nota: <nota_vista>
 
     Examples:
-      | carbohidratos | nota                | carbohidratos_vistos | nota_vista          |
-      | 50            | Al horno 30 minutos | 50                   | Al horno 30 minutos |
-      |               |                     | ninguno              | ninguna             |
-      | 0             | ···                 | 0                    | ninguna             |
+      | porciones | carbohidratos | nota                | porciones_vistas   | carbohidratos_vistos | nota_vista          |
+      | 6         | 50            | Al horno 30 minutos | Rinde 6 porciones  | 50                   | Al horno 30 minutos |
+      |           |               |                     | ninguna            | ninguno              | ninguna             |
+      | 12        | 0             | ···                 | Rinde 12 porciones | 0                    | ninguna             |
 
   # editar-receta 4: un dato que no cumple su regla es un error al guardar y la receta no cambia
   Scenario Outline: editar-receta 4
@@ -63,9 +66,11 @@ Feature: editar-receta
     And la receta "Tarta de zapallo" sigue como estaba
 
     Examples:
-      | campo         | escrito |
-      | nombre        | ···     |
-      | carbohidratos | -1      |
+      | campo                     | escrito |
+      | nombre                    | ···     |
+      | porciones                 | 0       |
+      | porciones                 | 1,5     |
+      | carbohidratos por porción | -1      |
 
   # editar-receta 5: «Cancelar» sin cambios vuelve a la receta sin preguntar
   Scenario: editar-receta 5
@@ -93,3 +98,17 @@ Feature: editar-receta
     Then Ana ve "Al horno 30 minutos" en el campo nota
     When Ana toca "Guardar"
     Then Ana ve la nota: Al horno 30 minutos
+
+  # editar-receta 8: las porciones son solo un dato: cambiarlas no cambia las cantidades ni los carbohidratos por porción
+  Scenario Outline: editar-receta 8
+    When Ana toca "Editar" en "Tarta de zapallo"
+    And Ana escribe "<porciones>" en el campo porciones
+    And Ana toca "Guardar"
+    Then Ana ve las porciones: <vistas>
+    And Ana ve los ingredientes: <ingredientes>
+    And Ana ve los carbohidratos por porción: <carbohidratos>
+
+    Examples:
+      | porciones | vistas            | ingredientes                               | carbohidratos |
+      | 8         | Rinde 8 porciones | Zapallo (1 kg); Cebolla (2); Sal (a gusto) | 45            |
+      | 2         | Rinde 2 porciones | Zapallo (1 kg); Cebolla (2); Sal (a gusto) | 45            |
