@@ -19,7 +19,7 @@
 <main class:con-barra={conGrupo}>
   <header>
     <div class="marca">
-      <img src="/logo.png" alt="" class="logo" width="36" height="36" />
+      <img src="/logo.svg" alt="" class="logo" width="36" height="30" />
       <h1>Menú</h1>
     </div>
     {#if conGrupo && estado.grupo}

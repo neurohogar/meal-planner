@@ -1,17 +1,24 @@
 :root {
-  --fondo: #faf7f2;
-  --tinta: #2b2622;
-  --suave: #7a6f66;
-  --marca: #c4501b;
-  --borde: #e2d9cd;
-  --error: #b3261e;
+  color-scheme: dark;
+  --fondo: #161311;
+  --superficie: #221e1a;
+  --superficie-activa: #2d2722;
+  --tinta: #f3ece3;
+  --suave: #bfb3a6;
+  --marca: #f58e5b;
+  --marca-activa: #f8a175;
+  --borde: #3a332c;
+  --error: #ff9b93;
+  --error-fondo: #361a18;
+  --aviso: #f7d486;
+  --aviso-fondo: #332712;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--tinta);
   background: var(--fondo);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); }
 
 main {
   max-width: 28rem;
@@ -20,8 +27,8 @@ main {
 }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 1.25rem; }
-.marca { display: flex; align-items: center; gap: 0.55rem; }
-.logo { width: 2.25rem; height: 2.25rem; border-radius: 0.55rem; object-fit: cover; flex: none; box-shadow: 0 1px 3px rgb(43 38 34 / 16%); }
+.marca { display: flex; align-items: center; gap: 0.5rem; }
+.logo { width: 2.15rem; height: auto; display: block; flex: none; }
 h1 { font-size: 1.5rem; margin: 0; color: var(--marca); }
 button.del-grupo { min-height: 2.25rem; padding: 0.25rem 0.75rem; font-size: 0.9rem; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h2 { font-size: 1.35rem; margin: 0 0 0.75rem; }
@@ -36,13 +43,16 @@ button {
   padding: 0.5rem 1rem;
   border-radius: 0.6rem;
   border: 1px solid var(--borde);
-  background: #fff;
+  background: var(--superficie);
   color: var(--tinta);
   cursor: pointer;
 }
-button:disabled { opacity: 0.55; cursor: default; }
-button.primario { background: var(--marca); border-color: var(--marca); color: #fff; font-weight: 600; }
+button:hover:not(:disabled) { background: var(--superficie-activa); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primario { background: var(--marca); border-color: var(--marca); color: var(--fondo); font-weight: 600; }
+button.primario:hover:not(:disabled) { background: var(--marca-activa); border-color: var(--marca-activa); }
 button.secundario { background: transparent; color: var(--suave); }
+button.secundario:hover:not(:disabled) { background: var(--superficie); color: var(--tinta); }
 button.chico { min-height: 2.25rem; padding: 0.25rem 0.75rem; font-size: 0.9rem; }
 
 label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; color: var(--suave); }
@@ -52,20 +62,22 @@ input, textarea {
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--borde);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--superficie);
   color: var(--tinta);
 }
+input::placeholder, textarea::placeholder { color: var(--suave); opacity: 0.75; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 
 .botones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .botones > button { flex: 1 1 8rem; }
 .pie { margin-top: 1.5rem; }
 
 .suave { color: var(--suave); margin: 0; }
-.aviso, .error { margin: 0; padding: 0.65rem 0.85rem; border-radius: 0.6rem; background: #fdecea; color: var(--error); }
-.aviso { background: #fff4d6; color: #6b4e00; }
+.aviso, .error { margin: 0; padding: 0.65rem 0.85rem; border-radius: 0.6rem; background: var(--error-fondo); color: var(--error); }
+.aviso { background: var(--aviso-fondo); color: var(--aviso); }
 .peligro { margin: 0; color: var(--error); font-weight: 600; }
 
-.confirmacion { border: 1px solid var(--borde); background: #fff; border-radius: 0.8rem; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.confirmacion { border: 1px solid var(--borde); background: var(--superficie); border-radius: 0.8rem; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .confirmacion p { margin: 0; }
 
 .miembros { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -74,13 +86,14 @@ input, textarea {
 .avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; flex: none; }
 .inicial { display: inline-flex; align-items: center; justify-content: center; background: var(--borde); color: var(--tinta); font-weight: 600; }
 
-.link { margin: 0; padding: 0.6rem 0.75rem; background: #fff; border: 1px dashed var(--borde); border-radius: 0.6rem; font-size: 0.85rem; overflow-wrap: anywhere; }
+.link { margin: 0; padding: 0.6rem 0.75rem; background: var(--superficie); border: 1px dashed var(--borde); border-radius: 0.6rem; font-size: 0.85rem; overflow-wrap: anywhere; }
 
 .qa { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--borde); display: flex; flex-direction: column; gap: 0.6rem; }
 
 main.con-barra { padding-bottom: 5.5rem; }
-.barra { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fff; border-top: 1px solid var(--borde); }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--superficie); border-top: 1px solid var(--borde); }
 .barra button { flex: 1 1 0; max-width: 14rem; border: 0; background: transparent; color: var(--suave); }
+.barra button:hover:not(:disabled) { background: var(--superficie-activa); color: var(--tinta); }
 .barra button[aria-current='page'] { color: var(--marca); font-weight: 600; }
 
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.75rem; }
@@ -104,5 +117,5 @@ button.receta { width: 100%; text-align: left; overflow-wrap: anywhere; }
 .fila-de-ingrediente .en-la-fila { grid-column: 1 / -1; }
 .con-sugerencias { position: relative; min-width: 0; }
 .fila-de-ingrediente > .cantidad { grid-column: 1; }
-.sugerencias { position: absolute; z-index: 2; left: 0; right: 0; margin-top: 0.15rem; background: #fff; border: 1px solid var(--borde); border-radius: 0.6rem; overflow: hidden; box-shadow: 0 4px 12px rgb(0 0 0 / 12%); }
+.sugerencias { position: absolute; z-index: 2; left: 0; right: 0; margin-top: 0.15rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 0.6rem; overflow: hidden; box-shadow: 0 8px 24px rgb(0 0 0 / 45%); }
 button.sugerencia { width: 100%; border: 0; border-radius: 0; text-align: left; min-height: 2.5rem; }
