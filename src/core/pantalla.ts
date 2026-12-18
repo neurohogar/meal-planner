@@ -2,7 +2,7 @@ export type Pantalla = 'entrada' | 'sin-grupo' | 'grupo' | 'recetas'
 
 export type Pestana = 'recetas'
 
-/** S2: la barra de abajo muestra solo las pestañas que ya existen. */
+/** S2: la barra de navegación muestra solo las pestañas que ya existen. */
 export const PESTANAS: readonly Pestana[] = ['recetas']
 
 interface SituacionDeLaPersona {

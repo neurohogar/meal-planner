@@ -20,6 +20,6 @@ test('al abrir la app sin sesión o sin grupo se ve lo mismo que siempre', () =>
   expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: false })).toBe('sin-grupo')
 })
 
-test('la barra de abajo muestra solo la pestaña Recetas', () => {
+test('la barra de navegación muestra solo la pestaña Recetas', () => {
   expect(PESTANAS).toEqual(['recetas'])
 })

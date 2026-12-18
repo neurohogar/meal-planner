@@ -71,7 +71,7 @@ Ejemplo: Ana es la única persona de «Casa». Toca «Salir del grupo» y ve el 
 Las recetas son del grupo. La pestaña Recetas las muestra.
 
 - Todos los miembros ven, agregan, editan y borran las recetas por igual. Quien no es del grupo no las ve. No se muestra quién cargó una receta ni cuándo se cambió.
-- Quien tiene grupo, al abrir la app, al volver a entrar o al abrir el link de su propio grupo, ve la pestaña Calendario en el mes actual (sección 8). La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de abajo muestra solo las pestañas que ya existen, con Calendario a la izquierda de Recetas.
+- Quien tiene grupo, al abrir la app, al volver a entrar o al abrir el link de su propio grupo, ve la pestaña Calendario en el mes actual (sección 8). La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de navegación muestra solo las pestañas que ya existen, con Calendario a la izquierda de Recetas: en pantalla angosta queda fija abajo y en pantalla ancha va en el encabezado fijo arriba.
 
 **Datos de una receta**
 
@@ -223,3 +223,9 @@ Ejemplos: Ana toca el jueves 17 de diciembre y en el almuerzo busca «tarta»; e
 - Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista, en la receta abierta y en el formulario de edición abierto (sección 7).
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
 - El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).
+
+## Aspecto y navegación
+
+- **Tema oscuro cálido**: la app usa fondo oscuro (`#161311`), superficies oscuras cálidas y alto contraste legible (sin fondo blanco que encandile), con `color-scheme: dark` y `theme-color` acorde para la PWA.
+- **Marca e íconos**: la app se llama «Menú» y muestra su logo vectorial de campana de cocina en el encabezado (legible incluso en tamaños chicos), junto con su favicon e íconos instalables de PWA (`manifest.webmanifest`).
+- **Navegación adaptable**: cuando la persona tiene grupo, el encabezado reúne la marca, la barra de navegación con las pestañas existentes y el botón del grupo (marcado como activo cuando se ve la pantalla del grupo). En pantalla angosta (`< 768px`) la barra de pestañas queda fija abajo; en pantalla ancha (`>= 768px`) queda integrada en el encabezado fijo arriba, sin barra inferior.

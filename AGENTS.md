@@ -8,3 +8,5 @@ PWA con grupos para cargar recetas, armar el menú del mes y sacar la lista de c
 - `seed/` tiene las recetas y comidas del sistema anterior, para la importación inicial.
 - Textos de la app, nombres de recetas y notas en castellano rioplatense.
 - La app no tiene reglas ni avisos sobre las comidas.
+- Diseño visual: tema oscuro cálido con las variables CSS de `src/app.css` (`--fondo: #161311`, `--superficie`, `--tinta`, `--marca`, etc.; alto contraste y `color-scheme: dark`, sin fondos blancos ni colores hardcodeados), logo vectorial `/logo.svg` e íconos PWA en `public/` (`manifest.webmanifest`, `theme-color: #161311`).
+- Navegación adaptable: `<header class="encabezado">` agrupa la marca, `<nav class="barra" aria-label="Pestañas">` y el botón del grupo (`aria-current="page"` cuando está activo). En pantallas angostas (`< 768px`) `.barra` queda fija abajo; en pantalla ancha (`>= 768px`) el encabezado queda fijo arriba con las pestañas integradas, sin barra inferior. Mantener intactos los selectores accesibles (`role="navigation"` «Pestañas» y el botón del grupo dentro de `header`).

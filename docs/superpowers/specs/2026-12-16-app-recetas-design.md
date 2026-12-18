@@ -24,7 +24,9 @@ Reimon y Agus quieren planificar qué comen en el mes y saber qué comprar, desd
 
 ## Cómo se ve
 
-Tres pestañas abajo: **Calendario**, **Recetas**, **Compras**.
+Tres pestañas: **Calendario**, **Recetas**, **Compras** — en una barra fija abajo en pantallas angostas (`< 768px`) y en el encabezado fijo arriba en pantallas anchas (`>= 768px`), sin barra inferior en escritorio.
+
+- **Aspecto e identidad.** Tema oscuro cálido (fondo `#161311`, superficies oscuras y alto contraste legible, sin fondo blanco), nombre visible **Menú**, logo vectorial de campana de cocina en el encabezado e íconos de favicon y PWA (`public/` y `manifest.webmanifest`).
 
 - **Calendario.** El mes, navegable con ◀ ▶. Cada día muestra almuerzo y cena con los nombres de sus recetas. En pantallas angostas se ve como lista de días. Tocar un día abre su detalle: por cada comida, las recetas elegidas (agregar con buscador, quitar con una cruz, varias por comida).
 - **Recetas.** Lista con buscador y botón «+». Una receta tiene: nombre (obligatorio), ingredientes (nombre obligatorio, cantidad y unidad opcionales), carbohidratos en gramos (opcional) y nota (opcional). Se edita y se borra; borrar pide confirmación y la quita de los días donde estaba.
@@ -79,7 +81,7 @@ Un script importa una sola vez, en el grupo de Reimon (creado por él desde la a
 
 ## Queda para quien construya
 
-Estilos, estructura de componentes, manejo de estado, iconos y nombre visible de la app (propuesta: «Menú»).
+Estructura de componentes, manejo de estado y estilos de detalle (respetando el tema oscuro cálido, la navegación adaptable, el logo y el nombre «Menú» ya definidos en `src/app.css`, `src/App.svelte` y `public/`).
 
 ## Hace falta de Reimon para arrancar
 

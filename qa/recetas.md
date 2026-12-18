@@ -19,7 +19,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 1. Ana entra y crea «Casa». Ve la pantalla del grupo, como antes.
 2. Ana recarga. Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas.» y el botón «+».
-3. La barra de abajo muestra solo la pestaña Recetas: no hay Calendario ni Compras.
+3. La barra de navegación (fija abajo en celular) muestra solo la pestaña Recetas: no hay Calendario ni Compras.
 4. Ana toca el grupo en el encabezado. Ve la pantalla de «Casa», con ella como miembro y el link. Vuelve a la pestaña Recetas desde la barra.
 5. Ana copia el link. Beto entra y lo abre. Ve la pantalla de «Casa», no la pestaña Recetas.
 6. Beto recarga. Ve la pestaña Recetas, vacía.
