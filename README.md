@@ -8,6 +8,21 @@
   App web instalable (PWA) para que un grupo cargue sus recetas, arme el menú del mes y saque la lista de compras desde el celular o la computadora, en tiempo real y sin vueltas.
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c86a3a" alt="License: AGPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/PWA-instalable-c86a3a" alt="PWA" />
+  <img src="https://img.shields.io/badge/Svelte-5-c86a3a" alt="Svelte 5" />
+  <img src="https://img.shields.io/badge/Supabase-Realtime-c86a3a" alt="Supabase Realtime" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/recetas.png" alt="Lista de recetas con buscador y barra de navegación en celular" width="240" />
+  &nbsp;
+  <img src="docs/screenshots/receta.png" alt="Receta abierta con ingredientes, porciones, carbohidratos por porción y nota" width="240" />
+  &nbsp;
+  <img src="docs/screenshots/grupo.png" alt="Pantalla del grupo con miembros y link de invitación" width="240" />
+</p>
+
 ---
 
 ## Por qué existe
