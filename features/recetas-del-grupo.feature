@@ -16,11 +16,11 @@ Feature: recetas-del-grupo
   Background:
     Given el grupo "Casa" con Ana, Beto
 
-  # recetas-del-grupo 1: al abrir la app se ve la pestaña Calendario en el mes actual, la barra de navegación muestra Calendario a la izquierda de Recetas, y la pantalla del grupo se abre desde el encabezado
+  # recetas-del-grupo 1: al abrir la app se ve la pestaña Calendario en el mes actual, la barra de navegación muestra Calendario, Recetas y Compras, en ese orden, y la pantalla del grupo se abre desde el encabezado
   Scenario: recetas-del-grupo 1
     When Ana abre la app
     Then Ana ve la pestaña Calendario en el mes actual
-    And Ana ve en la barra de navegación las pestañas: Calendario, Recetas
+    And Ana ve en la barra de navegación las pestañas: Calendario, Recetas, Compras
     When Ana toca la pestaña Recetas
     Then Ana ve la pestaña Recetas
     When Ana abre el grupo desde el encabezado
