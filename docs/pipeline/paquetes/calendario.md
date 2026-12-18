@@ -2,6 +2,44 @@
 
 ## Specs
 
+- **S1** (§7 Recetas): «Quien tiene grupo, al abrir la app, al volver a entrar o al abrir el link de su propio grupo, ve la pestaña Calendario en el mes actual (sección 8). La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de abajo muestra solo las pestañas que ya existen, con Calendario a la izquierda de Recetas.»
+- **S2** (§7 Recetas): «Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda. Si la receta se había abierto desde el detalle de un día (sección 8), se vuelve a ese detalle con el mismo aviso.»
+- **S3** (§7 Recetas): ««Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros.»
+- **S4** (§8 Calendario): «Todos los miembros ven y cambian el calendario por igual. Quien no es del grupo no lo ve. No se muestra quién agregó o quitó una receta de un día.»
+- **S5** (§8 Calendario): «Cada día tiene dos comidas, almuerzo y cena, siempre en ese orden. No hay otras comidas. Una comida puede tener cero, una o varias recetas, y una comida sin recetas no muestra nada en el mes.»
+- **S6** (§8 Calendario): «Las recetas de una comida se muestran en el orden en que se agregaron; la nueva va al final. No se reordenan.»
+- **S7** (§8 Calendario): «La misma receta puede estar en cualquier cantidad de días y comidas, sin avisos ni límites, pero no dos veces en la misma comida.»
+- **S8** (§8 Calendario): «Los días pasados se ven y se cambian igual que los futuros.»
+- **S9** (§8 Calendario): «Si falla agregar, quitar o cambiar las personas, se avisa y no cambia nada.»
+- **S10** (§8 Calendario): «El calendario muestra el nombre actual de cada receta: si se edita, el nuevo nombre aparece en todos sus días. Si se borra, se quita de todos sus días (sección 7).»
+- **S11** (§8 Calendario): «Si el grupo se borra (sección 6), sus días se borran con él. Si una persona sale, los días quedan para los demás.»
+- **S12** (§8 Calendario): «La receta abierta no muestra en qué días está.»
+- **S13** (§8 El mes): «Al abrir la app se ve el mes actual; mientras la app sigue abierta, al volver a la pestaña se ve el mes que se estaba mirando. «Hoy» es la fecha del dispositivo.»
+- **S14** (§8 El mes): «El mes se navega con ◀ y ▶, sin límite hacia atrás ni hacia adelante. No hay botón para volver al mes actual.»
+- **S15** (§8 El mes): «El título es el nombre del mes y el año, en castellano: «Diciembre 2026». El día de hoy se marca.»
+- **S16** (§8 El mes): «La semana empieza el domingo.»
+- **S17** (§8 El mes): «En pantalla ancha se ve una grilla de semanas, con las columnas de domingo a sábado; los lugares de días de otros meses quedan vacíos. Cada día muestra su número y debajo el almuerzo y la cena con los nombres completos de sus recetas.»
+- **S18** (§8 El mes): «En pantalla angosta se ve la lista de todos los días del mes, con los vacíos incluidos, cada uno con el nombre del día de la semana y el número («Jueves 17») y sus comidas. En el mes actual la lista arranca mostrando hoy; los días anteriores quedan arriba.»
+- **S19** (§8 El mes): «La grilla y la lista muestran lo mismo; cuál se ve depende solo del ancho de la pantalla. En el mes no se muestra el número de personas de las comidas.»
+- **S20** (§8 El día): «Tocar un día abre su detalle: la fecha completa («Jueves 17 de diciembre»), el almuerzo y la cena, cada uno con sus recetas, una cruz para quitar cada una, un buscador para agregar y el campo «Personas». Desde el detalle se vuelve al mes que se estaba mirando. No se pasa al día anterior o siguiente desde el detalle.»
+- **S21** (§8 El día): «Cada receta del detalle muestra su nombre y se puede tocar. Tocarla abre la misma pantalla de receta de la sección 7, con «Editar» y «Borrar». Volver lleva al detalle del día. Si se borra desde ahí, se vuelve al detalle del día, donde ya no está.»
+- **S22** (§8 El día): «La cruz quita la receta de esa comida sin pedir confirmación; la receta sigue en el grupo y en los demás días.»
+- **S23** (§8 Agregar): «El buscador de una comida sigue las reglas del buscador de Recetas (sección 7): filtra mientras se escribe, sin distinguir mayúsculas ni acentos, en cualquier parte del nombre, de los ingredientes o de la nota, y muestra los nombres en orden alfabético; vacío muestra todas.»
+- **S24** (§8 Agregar): «No muestra las recetas que ya están en esa comida. Una receta que está en el almuerzo sí aparece en el buscador de la cena.»
+- **S25** (§8 Agregar): «Si el grupo no tiene recetas muestra «Todavía no hay recetas.»; si la búsqueda no encuentra nada, «No hay recetas con «texto».».»
+- **S26** (§8 Agregar): «Tocar un resultado agrega esa receta al final de esa comida y cierra el buscador. Si esa receta ya se borró, no se agrega y se avisa como cualquier falla. Si dos miembros la agregan a la vez a la misma comida, queda una sola vez, sin aviso.»
+- **S27** (§8 Crear): «Cuando el buscador tiene texto y no muestra ningún resultado, junto a «No hay recetas con «texto».» aparece «Crear «texto»». No aparece si en el grupo ya hay una receta con ese nombre según la regla de nombre único (sección 7), porque esa receta ya está en esa comida.»
+- **S28** (§8 Crear): «Tocarlo abre el formulario de receta nueva (sección 7) con el nombre completo con el texto tal como se escribió en el buscador; se puede cambiar. Ese nombre no cuenta como cambio de quien edita: «Cancelar» pide «¿Descartar los cambios?» solo si se cambió algo más.»
+- **S29** (§8 Crear): ««Guardar» crea la receta, la agrega al final de esa comida y vuelve al detalle del día, no a la receta. «Cancelar» vuelve al detalle del día sin crear ni agregar nada.»
+- **S30** (§8 Crear): «Si el guardado tiene un error (nombre repetido, largos, etc.), se muestra en el formulario como siempre y no se crea ni se agrega nada. Si falla, se avisa y no cambia nada: nunca queda la receta creada sin agregar a la comida.»
+- **S31** (§8 Personas): «Cada comida guarda para cuántas personas es. Es un número entero de 1 a 50 y puede quedar vacío, igual que Porciones. «0», «1,5» o «60» son un error y no cambian nada. Una comida nueva lo tiene vacío.»
+- **S32** (§8 Personas): «Se ve y se cambia en el detalle del día, uno para el almuerzo y otro para la cena. Se guarda al cambiarlo, sin botón «Guardar»; borrarlo lo deja vacío.»
+- **S33** (§8 Personas): «Es independiente de las recetas: una comida puede tenerlo sin recetas y quitar todas las recetas no lo borra. La app solo lo guarda y lo muestra: no lo compara con las Porciones ni calcula nada con él. Cómo lo usa Compras se decide en esa feature.»
+- **S34** (§8 Personas): «Si dos miembros cambian a la vez el de la misma comida, queda el último que se guardó. La importación de `seed/` (otra feature) lo deja vacío.»
+- **S35** (§8 Cambios): «Los cambios de otro miembro (agregar o quitar recetas de un día, cambiar las personas, editar o borrar una receta) aparecen sin recargar en el mes y en el detalle del día abierto.»
+- **S36** (§8 Cambios): «Si otro miembro borra la receta mientras está abierta desde el detalle del día, se vuelve al detalle del día con el aviso «Esta receta se borró.».»
+- **S37** (Sincronización): «El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).»
+
 ## Decisions
 
 - D1 (2026-12-18, analyst): es la feature 3 de 5 (entrar-y-grupos D2). Cubre la pestaña Calendario: el mes navegable, los días con sus comidas y el detalle del día para agregar y quitar recetas. La importación de `seed/comidas.json`, la carga del calendario por el script de Claude, las compras y el uso sin conexión son otras features. Porque así se dividió la app y el orquestador lo confirma para este pedido.
