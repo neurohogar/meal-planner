@@ -1,0 +1,43 @@
+# recetas
+
+## Specs
+
+## Decisions
+
+- D1 (2026-12-16, usuario): «lo q necesito poder hacer es cargar recetas con sus ingredientes o q lo hagas vos y organizarlo en una vista mensual» y «borra esas reglas, no es posible hacer una app simple complicandola de entrada». La app no tiene reglas ni avisos sobre las comidas: los carbohidratos son un dato informativo, sin límites ni controles.
+- D2 (2026-12-18, usuario): «dale, arrancá con recetas». Es la feature 2 de 5. Cubre la pestaña Recetas: lista con buscador, agregar, ver, editar y borrar. El calendario, las compras, la carga por script de Claude, la importación de `seed/` y el modo sin conexión son otras features.
+- D3 (2026-12-18, analyst): las recetas pertenecen al grupo. Todos los miembros las ven, las agregan, las editan y las borran por igual; quien no es del grupo no las ve. Porque S6 y S12 dicen que los datos son del grupo y que la única diferencia entre miembros es el permiso de sacar.
+- D4 (2026-12-18, analyst): una receta tiene nombre (obligatorio), ingredientes (cero o más), carbohidratos en gramos (opcional) y nota (opcional). Cada ingrediente tiene nombre (obligatorio), cantidad (opcional) y unidad (opcional). Una receta sin ingredientes se acepta. Porque es el alcance del diseño y `seed/` tiene seis recetas sin ingredientes.
+- D5 (2026-12-18, analyst): los textos (nombre de la receta, nombre del ingrediente, unidad, nota) se guardan sin los espacios del principio y del final. El nombre de la receta y el del ingrediente son obligatorios sin contar esos espacios. Porque es la misma regla que el nombre del grupo (S8).
+- D6 (2026-12-18, analyst): límites de largo: nombre de la receta hasta 80 caracteres, nombre del ingrediente hasta 60, unidad hasta 20, nota hasta 1000. Pasarse es un error al guardar, como en el nombre del grupo. Porque hace falta un tope y estos cubren con margen lo que hay en `seed/` (nombre más largo 65, nota más larga 110).
+- D7 (2026-12-18, analyst): la cantidad es un número mayor que cero, con decimales si hace falta; se acepta coma o punto y se muestra con coma. Cero, negativos o texto que no es un número son un error al guardar. Porque `seed/` tiene cantidades con decimales y en castellano rioplatense el decimal se escribe con coma.
+- D8 (2026-12-18, analyst): la unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad («Lechuga 1»), las dos, ninguna o solo unidad. Porque `seed/` tiene cantidades sin unidad y no pedir más reglas mantiene la carga simple; cómo se suman en compras lo decide la feature compras.
+- D9 (2026-12-18, analyst): los carbohidratos son un número entero de gramos, cero o más. Porque la columna es entera (`hc_g`) y sin reglas sobre comidas no hace falta más precisión.
+- D10 (2026-12-18, analyst): una fila de ingrediente completamente vacía se ignora al guardar; una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta. Porque una fila vacía es un descuido, no un dato, y prohibir repetidos sería una regla más sin necesidad.
+- D11 (2026-12-18, analyst): los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar. Porque reordenar no se pidió y se puede agregar después sin romper nada.
+- D12 (2026-12-18, analyst): la lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar». Porque en el celular la lista tiene que ser corta y la receta se consulta mientras se cocina o se compra.
+- D13 (2026-12-18, analyst): el buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas. En qué datos busca queda para el usuario. Porque es lo esperable de un buscador y escribir «limon» tiene que encontrar «Limón».
+- D14 (2026-12-18, analyst): sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».». Porque una lista vacía sin explicación parece un error.
+- D15 (2026-12-18, analyst): al agregar o editar, «Guardar» guarda y vuelve a la receta; «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?». Porque perder lo escrito por un toque sin querer molesta.
+- D16 (2026-12-18, analyst): «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.». Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros. Porque el diseño lo fija así; mientras no exista el calendario no hay días que quitar, y quitarla de los días lo verifica la feature calendario.
+- D17 (2026-12-18, analyst): si falla agregar, editar o borrar, se avisa y no cambia nada. Porque es S4.
+- D18 (2026-12-18, analyst): los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó. Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda. Porque el diseño pide ver los cambios del otro sin recargar y nadie tiene que guardar algo que ya no existe.
+- D19 (2026-12-18, analyst): quien tiene grupo, al abrir la app, ve la pestaña Recetas. La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (S11). La barra de abajo muestra solo las pestañas que ya existen. Porque el diseño pone la pantalla del grupo en el encabezado y Recetas es la primera pestaña que llega.
+- D20 (2026-12-18, analyst): no se muestra quién cargó ni cuándo se cambió una receta. Porque nadie lo pidió y dentro del grupo no hay permisos distintos.
+
+## Artifacts
+
+### Traceability (@s ↔ test)
+
+## core
+Allowed edits:
+
+## acceptance
+Allowed edits:
+
+## ui
+Allowed edits:
+
+## Log
+
+- L1 (2026-12-18): «dale, arrancá con recetas»
