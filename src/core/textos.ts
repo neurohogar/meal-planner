@@ -49,3 +49,57 @@ export function avisoDeSacado(grupo: string): string {
 function avisoDeBorrado(grupo: string, accion: string): string {
   return `Sos la última persona de «${grupo}». Si ${accion}, «${grupo}» y todo lo cargado se borran y no se pueden recuperar.`
 }
+
+/** S15: la lista sin recetas. */
+export const TODAVIA_NO_HAY_RECETAS = 'Todavía no hay recetas.'
+
+/** S15: la búsqueda no encontró nada; `buscado` es lo escrito en el buscador. */
+export function noHayRecetasCon(buscado: string): string {
+  return `No hay recetas con «${buscado}».`
+}
+
+/** S8: `nombre` es el de la receta que ya existe, tal como está guardado. */
+export function yaHayUnaReceta(nombre: string): string {
+  return `Ya hay una receta «${nombre}».`
+}
+
+/** S18, S49: «Cancelar» con cambios de quien edita. */
+export const PREGUNTA_DESCARTAR = '¿Descartar los cambios?'
+
+/** S19: confirmación de «Borrar». */
+export function preguntaDeBorrarReceta(nombre: string): string {
+  return `¿Borrar «${nombre}»? También se quita de los días del calendario donde está. No se puede deshacer.`
+}
+
+/** S22: otro miembro borró la receta que se veía o se editaba. */
+export const RECETA_BORRADA = 'Esta receta se borró.'
+
+/** S47: arriba del formulario, cuando lo que guardó otro miembro cambió algo de lo que se ve. */
+export const OTRO_MIEMBRO_CAMBIO = 'Otro miembro cambió esta receta.'
+
+/** S4, S28: nombre de la receta vacío o de solo espacios. */
+export const ERROR_NOMBRE_DE_RECETA_VACIO = 'Poné un nombre para la receta.'
+
+/** S4, S28 */
+export const ERROR_NOMBRE_DE_RECETA_LARGO = 'El nombre puede tener hasta 80 caracteres.'
+
+/** S6: fila con cantidad o unidad pero sin nombre. */
+export const ERROR_INGREDIENTE_SIN_NOMBRE = 'Poné el nombre del ingrediente.'
+
+/** S4, S32 */
+export const ERROR_INGREDIENTE_LARGO = 'El ingrediente puede tener hasta 60 caracteres.'
+
+/** S4, S33 */
+export const ERROR_CANTIDAD = 'La cantidad tiene que ser un número mayor que cero.'
+
+/** S4, S34 */
+export const ERROR_UNIDAD_LARGA = 'La unidad puede tener hasta 20 caracteres.'
+
+/** S4, S35, S36 */
+export const ERROR_PORCIONES = 'Las porciones tienen que ser un número entero de 1 a 50.'
+
+/** S4, S30 */
+export const ERROR_CARBOHIDRATOS_POR_PORCION = 'Los carbohidratos por porción tienen que ser un número entero de 0 o más.'
+
+/** S4, S31 */
+export const ERROR_NOTA_LARGA = 'La nota puede tener hasta 1000 caracteres.'

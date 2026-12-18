@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { pantallaDe } from './pantalla'
+import { pantallaAlAbrir, pantallaDe, PESTANAS } from './pantalla'
 
 test('sin sesión se ve la entrada, aunque la persona tenga grupo', () => {
   expect(pantallaDe({ conSesion: false, tieneGrupo: false })).toBe('entrada')
@@ -9,4 +9,17 @@ test('sin sesión se ve la entrada, aunque la persona tenga grupo', () => {
 test('con sesión se ve el grupo o la pantalla sin grupo', () => {
   expect(pantallaDe({ conSesion: true, tieneGrupo: false })).toBe('sin-grupo')
   expect(pantallaDe({ conSesion: true, tieneGrupo: true })).toBe('grupo')
+})
+
+test('con grupo, al abrir la app se ve la pestaña Recetas', () => {
+  expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: true })).toBe('recetas')
+})
+
+test('al abrir la app sin sesión o sin grupo se ve lo mismo que siempre', () => {
+  expect(pantallaAlAbrir({ conSesion: false, tieneGrupo: true })).toBe('entrada')
+  expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: false })).toBe('sin-grupo')
+})
+
+test('la barra de abajo muestra solo la pestaña Recetas', () => {
+  expect(PESTANAS).toEqual(['recetas'])
 })

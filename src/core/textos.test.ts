@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest'
-import { avisoDeSacado, LINK_NO_SIRVE, preguntaDeCambio, preguntaDeSacar, preguntaDeSalir, avisoDeBorradoAlCambiar, avisoDeBorradoAlSalir } from './textos'
+import {
+  noHayRecetasCon,
+  OTRO_MIEMBRO_CAMBIO,
+  PREGUNTA_DESCARTAR,
+  preguntaDeBorrarReceta,
+  RECETA_BORRADA,
+  TODAVIA_NO_HAY_RECETAS,
+  yaHayUnaReceta,
+  avisoDeSacado, LINK_NO_SIRVE, preguntaDeCambio, preguntaDeSacar, preguntaDeSalir, avisoDeBorradoAlCambiar, avisoDeBorradoAlSalir } from './textos'
 
 test('los textos son los del spec, letra por letra', () => {
   expect(LINK_NO_SIRVE).toBe('Este link de invitación ya no sirve. Pedí uno nuevo.')
@@ -17,4 +25,16 @@ test('los textos son los del spec, letra por letra', () => {
     '¿Sacar a «Beto» del grupo? Se genera un link de invitación nuevo y el anterior deja de servir. «Beto» solo puede volver si alguien le pasa el link nuevo.',
   )
   expect(avisoDeSacado('Casa')).toBe('Ya no estás en el grupo «Casa».')
+})
+
+test('los textos de recetas son los del spec, letra por letra', () => {
+  expect(TODAVIA_NO_HAY_RECETAS).toBe('Todavía no hay recetas.')
+  expect(noHayRecetasCon('limon')).toBe('No hay recetas con «limon».')
+  expect(yaHayUnaReceta('Tarta de zapallo')).toBe('Ya hay una receta «Tarta de zapallo».')
+  expect(PREGUNTA_DESCARTAR).toBe('¿Descartar los cambios?')
+  expect(preguntaDeBorrarReceta('Tarta')).toBe(
+    '¿Borrar «Tarta»? También se quita de los días del calendario donde está. No se puede deshacer.',
+  )
+  expect(RECETA_BORRADA).toBe('Esta receta se borró.')
+  expect(OTRO_MIEMBRO_CAMBIO).toBe('Otro miembro cambió esta receta.')
 })
