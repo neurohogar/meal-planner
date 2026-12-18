@@ -91,9 +91,9 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 2. Ana toca «+» y escribe «LIMON» en el nombre del primer ingrediente. Ve la sugerencia «Limón». Escribe «al»: ve «Zapallo» y «Sal». Escribe «taza»: no ve sugerencias.
 3. En la unidad escribe «ta»: ve «taza» y «tallos». Escribe «lim»: no ve sugerencias.
 4. En el nombre del ingrediente escribe «queso» y elige «Queso crema»: el campo dice «Queso crema». En la unidad escribe «TA» y elige «taza»: el campo dice «taza».
-5. En otra fila escribe «Queso rallado», ve la sugerencia «Queso crema» y no la elige. Guarda con el nombre «Ensalada»: el ingrediente queda «Queso rallado».
+5. En otra fila escribe «Queso»: ve la sugerencia «Queso crema» y no la elige; completa «Queso rallado» y la sugerencia desaparece. Guarda con el nombre «Ensalada»: el ingrediente queda «Queso rallado».
 6. Beto agrega «Pollo al limón» con «limon» 2. Ana toca «+» y escribe «limo»: ve una sola sugerencia, «Limón» o «limon».
-7. Beto borra «Tarta de zapallo». Ana toca «+»: «al» no sugiere nada y «ta» en la unidad sugiere solo «taza».
+7. Beto borra «Tarta de zapallo». Ana toca «+»: «al» sugiere solo «Queso rallado» (de «Ensalada»), ya no «Zapallo» ni «Sal», y «ta» en la unidad sugiere solo «taza».
 
 ## Flujo 7: editar
 
