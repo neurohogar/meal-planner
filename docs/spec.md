@@ -93,7 +93,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 - Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, unas porciones que no son un número entero de 1 a 50, o unos carbohidratos por porción que no son un número entero de cero o más, es un error al guardar y no cambia nada.
 - La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.
 - Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.
-- Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado; si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.
+- Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado (con 1 porción, «Rinde 1 porción», en singular); si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.
 - Los carbohidratos por porción son solo un dato: la app no pone límites ni avisos sobre ellos.
 - Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.
 
@@ -132,13 +132,15 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 |---|---|
 | El otro la cambió y quien edita no la tocó | La fila del otro |
 | Los dos la cambiaron | La fila de quien edita |
-| El otro agregó una fila | La fila aparece en el lugar donde el otro la puso |
+| El otro agregó una fila | La fila aparece después de las filas que ya tenía la receta y antes de las que agregó quien edita |
 | El otro la borró y quien edita no la tocó | La fila desaparece |
 | El otro la borró y quien edita la cambió | La fila de quien edita |
 | Quien edita la borró y el otro la cambió | Sigue borrada |
 
+- Si los dos agregan filas a la vez, las del otro miembro quedan después de las filas que ya tenía la receta, y las nuevas de quien edita al final. Ejemplo: la receta tenía «Cebolla» y «Ajo»; quien edita agrega «Sal» y el otro guarda «Limón»: el formulario queda Cebolla, Ajo, Limón, Sal.
 - Al guardar queda lo que muestra el formulario, no lo último que guardó cada uno por separado.
 - Si con esa actualización cambia algo de lo que se ve en el formulario, arriba del formulario sale el aviso «Otro miembro cambió esta receta.». Si lo que guardó el otro no cambia nada de lo que se ve (por ejemplo, solo cambió campos que quien edita también tocó), no sale ningún aviso.
+- Si el formulario se actualizó con lo que guardó otro miembro, «Cancelar» pide «¿Descartar los cambios?» solo si quien edita cambió algo; lo que trajo la actualización no cuenta como cambio de quien edita.
 - Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda.
 
 Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantidad «1,5» o «1.5» se guarda igual y se muestra «1,5»; «0» o «mucho» no se aceptan. «Lechuga» con cantidad 1 y sin unidad se acepta. Si existe «Tarta de zapallo», guardar otra receta «tarta de zapállo » da «Ya hay una receta «Tarta de zapallo».». Con «Limón» como ingrediente de «Limonada», buscar «limon» muestra «Limonada». Porciones «4» se muestra «Rinde 4 porciones»; «0», «1,5» y «60» no se aceptan. Ana edita «Tarta de zapallo» (porciones 4, carbohidratos por porción 30, nota «Horno fuerte») y cambia los carbohidratos por porción a 35. Mientras tanto Agus guarda la receta con porciones 6 y carbohidratos por porción 28. El formulario de Ana pasa a porciones 6 (solo lo cambió Agus), conserva carbohidratos por porción 35 (los dos lo cambiaron) y muestra «Otro miembro cambió esta receta.». Si Ana guarda, la receta queda con porciones 6 y carbohidratos por porción 35.

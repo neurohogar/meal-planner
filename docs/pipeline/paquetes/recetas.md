@@ -37,18 +37,20 @@
 - **S33** (§7 Recetas (tabla de datos)): «| Cantidad | No | Número mayor que cero, con decimales si hace falta; se acepta coma o punto y se muestra con coma |»
 - **S34** (§7 Recetas (tabla de datos)): «| Unidad | No | Hasta 20 caracteres |»
 - **S35** (§7 Recetas (tabla de datos)): «| Porciones | No | Número entero de 1 a 50; puede quedar vacío. Cuántas porciones rinde la receta con los ingredientes tal como están cargados |»
-- **S36** (§7 Recetas): «Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado; si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.»
+- **S36** (§7 Recetas): «Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado (con 1 porción, «Rinde 1 porción», en singular); si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.»
 - **S37** (§7 Recetas): «Los carbohidratos por porción son solo un dato: la app no pone límites ni avisos sobre ellos.»
 - **S38** (§7 Recetas (formulario abierto)): «Si otro miembro guarda la misma receta mientras alguien tiene abierto el formulario para editarla, el formulario se actualiza sin perder lo que esa persona escribió. Un campo está tocado si quien edita lo dejó con un valor distinto del que tenía la receta cuando abrió el formulario (o la última vez que el formulario se actualizó). Lo que tocó quien edita se queda; lo que cambió solo el otro miembro se actualiza. Si los dos cambiaron el mismo campo, queda lo de quien edita.»
 - **S39** (§7 Recetas (formulario abierto)): «Los campos son: nombre, porciones, carbohidratos por porción y nota. Los ingredientes no son un solo campo: cada fila (nombre, cantidad y unidad juntos) se trata como una unidad, así:»
 - **S40** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la cambió y quien edita no la tocó | La fila del otro |»
 - **S41** (§7 Recetas (formulario abierto, ingredientes)): «| Los dos la cambiaron | La fila de quien edita |»
-- **S42** (§7 Recetas (formulario abierto, ingredientes)): «| El otro agregó una fila | La fila aparece en el lugar donde el otro la puso |»
+- **S42** (§7 Recetas (formulario abierto, ingredientes)): «| El otro agregó una fila | La fila aparece después de las filas que ya tenía la receta y antes de las que agregó quien edita |»
 - **S43** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la borró y quien edita no la tocó | La fila desaparece |»
 - **S44** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la borró y quien edita la cambió | La fila de quien edita |»
 - **S45** (§7 Recetas (formulario abierto, ingredientes)): «| Quien edita la borró y el otro la cambió | Sigue borrada |»
 - **S46** (§7 Recetas (formulario abierto)): «Al guardar queda lo que muestra el formulario, no lo último que guardó cada uno por separado.»
 - **S47** (§7 Recetas (formulario abierto)): «Si con esa actualización cambia algo de lo que se ve en el formulario, arriba del formulario sale el aviso «Otro miembro cambió esta receta.». Si lo que guardó el otro no cambia nada de lo que se ve (por ejemplo, solo cambió campos que quien edita también tocó), no sale ningún aviso.»
+- **S48** (§7 Recetas (formulario abierto)): «Si los dos agregan filas a la vez, las del otro miembro quedan después de las filas que ya tenía la receta, y las nuevas de quien edita al final. Ejemplo: la receta tenía «Cebolla» y «Ajo»; quien edita agrega «Sal» y el otro guarda «Limón»: el formulario queda Cebolla, Ajo, Limón, Sal.»
+- **S49** (§7 Recetas (formulario abierto)): «Si el formulario se actualizó con lo que guardó otro miembro, «Cancelar» pide «¿Descartar los cambios?» solo si quien edita cambió algo; lo que trajo la actualización no cuenta como cambio de quien edita.»
 
 ## Decisions
 
