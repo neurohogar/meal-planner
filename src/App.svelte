@@ -16,16 +16,41 @@
   const conGrupo = $derived(!estado.cargando && estado.sesion !== null && estado.grupo !== null)
 </script>
 
-<main class:con-barra={conGrupo}>
-  <header>
+<header class="encabezado">
+  <div class="encabezado-interior">
     <div class="marca">
       <img src="/logo.svg" alt="" class="logo" width="36" height="30" />
       <h1>Menú</h1>
     </div>
-    {#if conGrupo && estado.grupo}
-      <button type="button" class="del-grupo" onclick={verElGrupo}>{estado.grupo.nombre}</button>
+
+    {#if conGrupo}
+      <nav class="barra" aria-label="Pestañas">
+        {#each PESTANAS as pestana (pestana)}
+          <button
+            type="button"
+            aria-current={pantalla() === pestana ? 'page' : undefined}
+            onclick={verLasRecetas}
+          >
+            {NOMBRE_DE_PESTANA[pestana]}
+          </button>
+        {/each}
+      </nav>
     {/if}
-  </header>
+
+    {#if conGrupo && estado.grupo}
+      <button
+        type="button"
+        class="del-grupo"
+        aria-current={pantalla() === 'grupo' ? 'page' : undefined}
+        onclick={verElGrupo}
+      >
+        {estado.grupo.nombre}
+      </button>
+    {/if}
+  </div>
+</header>
+
+<main class:con-barra={conGrupo}>
   {#if estado.cargando}
     <p class="suave" role="status">Cargando…</p>
   {:else if pantalla() === 'entrada'}
@@ -38,11 +63,3 @@
     <PantallaDelGrupo />
   {/if}
 </main>
-
-{#if conGrupo}
-  <nav class="barra" aria-label="Pestañas">
-    {#each PESTANAS as pestana (pestana)}
-      <button type="button" aria-current={pantalla() === pestana ? 'page' : undefined} onclick={verLasRecetas}>{NOMBRE_DE_PESTANA[pestana]}</button>
-    {/each}
-  </nav>
-{/if}
