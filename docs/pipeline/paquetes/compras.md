@@ -74,16 +74,146 @@
 
 ## Artifacts
 
+- Gherkin: `features/rango.feature` (S1, S5, S9, S10, S11, S12, S13, S31, S32, S34), `features/lista-de-compras.feature` (S6, S7, S14, S15, S16, S18, S24, S32), `features/cantidades.feature` (S2, S3, S17, S19, S20, S21, S22, S23), `features/tildes.feature` (S10, S24, S25, S26, S27, S28, S29, S31, S32), `features/compras-del-grupo.feature` (S4, S7, S8, S26, S30, S33). Cambia por S1 y S5: `features/recetas-del-grupo.feature` (`recetas-del-grupo 1`: la barra muestra Calendario, Recetas, Compras).
+- QA: `qa/compras.md` (11 flujos). `qa/calendario.md` (flujo 1, pasos 3 y 10) y `qa/recetas.md` (flujo 1, paso 3; flujo 10, paso 3) pasan a tres pestañas: Calendario, Recetas y Compras.
+
+Solo en QA, porque en Gherkin no aporta:
+
+- S4: que no se muestre quién tildó un ítem ni cuándo (flujo 6, paso 6; flujo 9, paso 9).
+- S30 y S33: que el cambio llegue solo, sin recargar (flujos 6, 7, 8 y 9). Qué ve cada persona después sí está en Gherkin.
+- S26: la falla real, sin conexión (flujo 11). En Gherkin, `compras-del-grupo 6`.
+- S1: dónde va la barra de navegación según el ancho (flujo 1, paso 12). En Gherkin se prueba el orden de las pestañas.
+- S24: que los tildados se vean tachados. En Gherkin, «✓» marca un ítem tildado, en la parte de los tildados; QA mira el tachado.
+
+Sin verificar en esta feature:
+
+- S2: que la importación de `seed/` deje Porciones vacío. Lo verifica la feature de la importación.
+- S8: que al borrarse el grupo se borren sus tildes en la base. En Gherkin, `no queda ningún tilde de "G"` lo prueba en memoria; en la base lo prueba el pgTAP de `ui`. Por la pantalla solo se ve que un grupo nuevo empieza sin tildes (flujo 10, paso 7).
+- S26: la carrera real de dos miembros tildando a la vez el mismo ítem. En Gherkin queda el último que se guardó (`compras-del-grupo 1`); en la base lo garantiza `ui`. QA no la puede provocar a mano.
+- S15: los espacios de los bordes. §7 ya los saca al guardar, así que por la pantalla ningún ingrediente los tiene.
+
+Cómo se leyó el spec donde no era literal:
+
+- «Del 27 de diciembre al 2 de enero» es el ejemplo de la forma «cruza de mes»; como esas fechas también cruzan de año, llevan el año: «Del 27 de diciembre de 2026 al 2 de enero de 2027» (`rango 2`). Un rango que cruza de mes en el mismo año se escribe «Del 29 de noviembre al 5 de diciembre».
+- No se prueba si un rango de un solo año distinto del de hoy lleva el año: el spec solo pide el año cuando el rango cruza de año.
+- Un rango al revés muestra el aviso y ninguna lista de ítems; no se prueba si se ven sus fechas ni «No hay nada para comprar en estas fechas.».
+- El tilde guarda lo que se veía después del nombre (S27). Un tilde vale por grupo, fechas de inicio y fin, e ítem (S25): cuando empieza otra semana, «Esta semana» es el rango de esas fechas, con los tildes que ya tenga ese rango; si el jueves se tildó algo en «Semana que viene», el domingo siguiente se ve tildado en «Esta semana» (`tildes 3`, QA flujo 6, paso 13). Los tildes de la semana anterior no están.
+- Un ítem se destilda cuando cambia lo que se ve después del nombre, aunque nadie tenga Compras abierta en ese momento (`tildes 10` con Ana, que cambia el calendario y después vuelve a Compras).
+- No se prueba qué pasa con un ítem sin cantidad tildado («Ajo») si otra receta del rango le agrega cantidad («Ajo 1 y más»): S27 («aparecer «y más» también cuenta») y S28 («queda tildado mientras siga en la lista») no dicen lo mismo para ese caso. Sí se prueba que sigue tildado si se agregan o quitan apariciones sin cantidad (`tildes 4`, `tildes 5`, `tildes 8`).
+- «La suma se hace con las cantidades exactas … la mitad para arriba»: 2,01 g para 1 persona de una receta de 2 porciones es exactamente 1,005 g y se ve «1,01 g» (`cantidades 3`), aunque con números de punto flotante dé 1,00.
+- El orden de las unidades con el mismo nombre compara las unidades como los nombres, sin mayúsculas ni acentos; los ejemplos usan unidades en minúscula.
+- «P toca "Editar" en "R"» y «P borra la receta "R"» se pueden hacer desde cualquier pestaña: tocan primero la pestaña Recetas. Tocar la pestaña que ya se está viendo no cambia nada.
+
 ### Traceability (@s ↔ test)
 
+- S1: recetas-del-grupo «recetas-del-grupo 1»; rango «rango 1»; QA compras flujo 1
+- S2: cantidades «cantidades 1, cantidades 2, cantidades 3»; receta-nueva «receta-nueva 6, receta-nueva 12»; lista-de-recetas «lista-de-recetas 3»
+- S3: cantidades «cantidades 1, cantidades 2»; personas «personas 4»
+- S4: compras-del-grupo «compras-del-grupo 1, compras-del-grupo 2»; QA compras flujos 6 y 9
+- S5: rango «rango 1»; recetas-del-grupo «recetas-del-grupo 1»
+- S6: lista-de-compras «lista-de-compras 7»; QA compras flujo 3
+- S7: lista-de-compras «lista-de-compras 5»; compras-del-grupo «compras-del-grupo 5»
+- S8: compras-del-grupo «compras-del-grupo 3, compras-del-grupo 4»; QA compras flujo 10
+- S9: rango «rango 8»
+- S10: rango «rango 5»; tildes «tildes 3»
+- S11: rango «rango 1, rango 6, rango 7»
+- S12: rango «rango 3, rango 4»
+- S13: rango «rango 2, rango 3»
+- S14: lista-de-compras «lista-de-compras 1, lista-de-compras 2»
+- S15: lista-de-compras «lista-de-compras 3»
+- S16: lista-de-compras «lista-de-compras 2, lista-de-compras 3»
+- S17: cantidades «cantidades 1, cantidades 2»
+- S18: lista-de-compras «lista-de-compras 4»
+- S19: cantidades «cantidades 1»
+- S20: cantidades «cantidades 1, cantidades 5»
+- S21: cantidades «cantidades 7»
+- S22: cantidades «cantidades 3, cantidades 4»
+- S23: cantidades «cantidades 5, cantidades 6»
+- S24: lista-de-compras «lista-de-compras 6»; tildes «tildes 1»
+- S25: tildes «tildes 2, tildes 3»
+- S26: tildes «tildes 1»; compras-del-grupo «compras-del-grupo 1, compras-del-grupo 6»
+- S27: tildes «tildes 4, tildes 5, tildes 6, tildes 7, tildes 8, tildes 10»
+- S28: tildes «tildes 4, tildes 5, tildes 6, tildes 7, tildes 8»
+- S29: tildes «tildes 9»
+- S30: compras-del-grupo «compras-del-grupo 1, compras-del-grupo 5»; QA compras flujo 9
+- S31: rango «rango 2»; tildes «tildes 2, tildes 4»
+- S32: rango «rango 1, rango 3, rango 4»; lista-de-compras «lista-de-compras 4»; tildes «tildes 1»
+- S33: compras-del-grupo «compras-del-grupo 1, compras-del-grupo 5»; QA compras flujo 9
+- S34: rango «rango 2, rango 3, rango 5»
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/`, `src/App.svelte` (solo el nombre de la pestaña Compras en `NOMBRE_DE_PESTANA`, para que el tipo `Pestana` nuevo compile)
+
+Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las usan por igual el repositorio en memoria de `acceptance` y las pantallas de `ui`. «Hoy» lo recibe de afuera.
+
+**Rules**:
+- Pestañas (S1, S5): Calendario, Recetas y Compras, en ese orden (`PESTANAS` y `Pestana` de `src/core/pantalla.ts`; `src/core/pantalla.test.ts` espera hoy dos).
+- Rangos (S34, S9, S10): «Esta semana» (de domingo a sábado de la semana de hoy), «Semana que viene» (la siguiente), «Este mes» (del 1 al último día del mes de hoy) y «Elegir fechas» (inicio y fin, incluidas). Un rango se define por sus dos fechas. Al abrir, «Esta semana» (S11).
+- Elegir fechas (S12): un solo día se acepta; sin largo máximo ni límite; fin anterior a inicio es el error «La fecha de fin no puede ser anterior a la de inicio.» y no hay lista.
+- Fechas del rango (S13): «Del 13 al 19 de diciembre»; si cruza de mes, «Del 29 de noviembre al 5 de diciembre»; si cruza de año, con el año de cada fecha. Los meses en minúscula, como en el detalle del día.
+- La lista (S14 a S18): todas las recetas del almuerzo y la cena de cada día del rango, una vez por comida; cada aparición de un ingrediente cuenta. Un ítem es nombre + unidad, comparados con `claveDeComparacion` de `src/core/comparacion.ts`; sin unidad es una unidad más. Sin ítems, «No hay nada para comprar en estas fechas.».
+- Cantidades (S17, S19, S22): cada cantidad × Personas de esa comida ÷ Porciones de la receta, si las dos están; si falta alguna, como está cargada. La suma es exacta (2,01 ÷ 2 es 1,005) y se redondea solo al mostrar: hasta 2 decimales, la mitad para arriba, coma, sin separador de miles ni ceros de más; mayor que cero que redondea a 0 se ve «0,01».
+- Texto de un ítem (S20, S21, S23): nombre, cantidad y unidad si tiene, y «y más» si hay apariciones con y sin cantidad; nombre y unidad de la primera aparición del rango (por fecha, almuerzo antes que cena, orden en la comida).
+- Orden (S24): sin tildar y después tildados; cada parte alfabética por el nombre que se ve, sin mayúsculas ni acentos; con el mismo nombre, primero sin unidad y después por la unidad.
+- Tildes (S25 a S29): un tilde es grupo + inicio + fin + ítem (clave de nombre y unidad) + lo que se veía después del nombre (cantidad redondeada y «y más»). Un ítem se ve tildado si su texto de cantidad actual es el guardado. Cuando un cambio deja un ítem visible con otro texto de cantidad, ese tilde se borra, aunque nadie mire la lista (S27, `tildes 10`); si el ítem no está en la lista, el tilde queda (S29).
+- Textos literales del spec: «Esta semana», «Semana que viene», «Este mes», «Elegir fechas», «Compras», «y más», «No hay nada para comprar en estas fechas.», «La fecha de fin no puede ser anterior a la de inicio.».
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/steps/`, `acceptance/equivalence.ts`
+
+**Features to connect**: `features/rango.feature`, `features/lista-de-compras.feature`, `features/cantidades.feature`, `features/tildes.feature`, `features/compras-del-grupo.feature`, `features/recetas-del-grupo.feature`
+
+El repositorio en memoria suma los tildes de cada grupo (por rango e ítem, con lo que se veía) y, por persona, el rango elegido en la pestaña Compras, que se recuerda mientras la app sigue abierta y vuelve a «Esta semana» al volver a abrirla. Toda decisión y todo texto salen de `core`; los pasos no repiten reglas. Lo que cambia una persona (tildes, días, Personas, recetas) llega en el momento a lo que ven las demás del grupo (S30). Los pasos son sincrónicos.
+
+**New steps** (`P` es una persona, `G` un grupo, `F` una fecha «17 de diciembre de 2026», `X` el texto de un ítem tal como se ve; cualquier valor puede venir de `Examples`). La lista se anota con los ítems separados con «; », en el orden en que se ven; un tildado lleva «✓ » adelante; «nada» es la lista sin ítems.
+
+Estado inicial.
+- `P tiene abierta la pestaña Compras`: valor nuevo del paso existente `P tiene abierta …`; abrió la app y tocó Compras, con «Esta semana».
+
+Acciones.
+- `P toca la pestaña Compras`: se suma a Calendario y Recetas. Tocar la pestaña que ya se ve no cambia nada.
+- `P elige el rango "X"`: «Esta semana», «Semana que viene» o «Este mes».
+- `P elige las fechas del F al F`: «Elegir fechas» con inicio y fin.
+- `P elige <columna>` (`tildes 2`): la celda es `el rango "X"` o `las fechas del F al F`.
+- `P tilda "X"` y `P destilda "X"`.
+- `P quiere V y la acción falla` (paso existente) con V nuevo, en la pestaña Compras: `tildar "X"`, `destildar "X"`.
+- Se reusan `P abre la app`, `P cierra la app y la vuelve a abrir`, `hoy es F` (también en el medio), `P toca la pestaña Calendario | Recetas`, `P abre el grupo desde el encabezado`, `P abre el día F`, `P agrega "R" en el almuerzo | en la cena del F`, `P quita "R" del almuerzo | de la cena del F`, `P escribe "n" en Personas del almuerzo`, `P toca "Editar" en "R"` (desde cualquier pestaña: pasa por Recetas), `P cambia el ingrediente … con cantidad … y unidad …`, `P escribe "T" en el campo porciones`, `P toca "Guardar"`, `P borra la receta "R"` y `P <se_va>`.
+
+Resultados.
+- `P ve la pestaña Compras en "X"`: la pestaña Compras, con el rango X elegido.
+- `P ve los rangos: A, B, C, D`: en orden.
+- `P ve las fechas "T"`: las fechas del rango elegido.
+- `P ve la lista: …`: los ítems en orden, con «✓ » los tildados.
+- `P no ve ninguna lista`: con el rango al revés.
+- `P no ve cómo agregar ni quitar ítems, destildar todo, compartir ni copiar la lista`: según las acciones de Compras de `core`.
+- `P no ve la lista de compras ni los tildes de "G"`: nada de lo que recibe P trae ítems ni tildes de G.
+- `no queda ningún tilde de "G"`: el grupo borrado no dejó tildes guardados.
+- Se reusan `P ve en la barra de navegación las pestañas: …` (ahora con Compras), `P ve el mensaje "…"` («No hay nada para comprar en estas fechas.», «La fecha de fin no puede ser anterior a la de inicio.»), `P ve un aviso de que la acción falló`, `P no ve ninguna pregunta ni aviso`, `el grupo "G" ya no existe`.
+
+**Notes**:
+- No escribir patrones `P <algo>` sueltos: `^(\S+) (<columna>|sale del grupo|se pasa a "…")$` ya existe y los capturaría. `P elige <columna>` no tiene que capturar `P elige la sugerencia "…"`, y `P ve la lista: …` no es `P ve la lista arrancando en "…"`.
+- El runtime solo reemplaza una captura que sea entera un `<columna>`: `elige <otro_rango>`, `del almuerzo del <fecha>`, `en la cena del <fecha>` y `<quien> …` necesitan patrones que acepten la columna en esa captura.
+- Las cantidades de los ingredientes del repositorio en memoria tienen que dar la suma exacta de `cantidades 3` (2,01 ÷ 2 = 1,005 → «1,01»): la cuenta es de `core`.
+- Al conectarlos, sacar de `docs/pipeline/pendientes.txt` los cinco nuevos y `recetas-del-grupo`.
+- Mutaciones equivalentes para `acceptance/equivalence.ts`: `<quien>` (Ana ↔ Beto) en `tildes 4` a `tildes 8` y `tildes 10`, `<primero>`/`<segundo>` en `compras-del-grupo 1`, `<persona>` en `compras-del-grupo 2` y `<se_va>` en `compras-del-grupo 3` y `4` no cambian el resultado, porque la regla es la misma para todos; en `rango 4`, las fechas que siguen al revés; en `rango 5`, un `<despues>` dentro del mismo rango; en `tildes 3`, un `<nuevo_hoy>` en la misma semana.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/`, `src/App.svelte`, `src/app.css`, `src/adapters/`, `supabase/migrations/`, `supabase/tests/`, `tests/hardening/estado.test.ts`
+
+**Visible behavior**: la pantalla «Pestaña Compras» de `docs/spec.md`, la barra de navegación con Calendario, Recetas y Compras, y los recorridos de `qa/compras.md`. Respeta el tema y la navegación de `AGENTS.md` (`<header class="encabezado">`, `<nav class="barra" aria-label="Pestañas">`). Las decisiones y los textos salen de `core`.
+
+**Rules**:
+- Navegación (S1, S5): la pestaña Compras a la derecha de Recetas, en la barra abajo en pantalla angosta y en el encabezado en pantalla ancha. Al abrir la app se sigue viendo Calendario. El rango elegido se recuerda mientras la app sigue abierta, también al pasar por otras pestañas o por la pantalla del grupo; al abrir de nuevo, «Esta semana» (S11). «Hoy» sale del adaptador del navegador `src/adapters/reloj.ts`, para que el reloj simulado de QA lo cambie.
+- La lista sale de los días del calendario, sus Personas y las recetas actuales del grupo (S7); `core` arma los ítems.
+- La base garantiza las reglas; la pantalla sola no alcanza:
+  - Los tildes cuelgan del grupo con borrado en cascada (S8): sobreviven a que una persona salga. Con Row Level Security, solo los miembros del grupo leen y cambian sus tildes (S4).
+  - La clave de un tilde es grupo + fecha de inicio + fecha de fin + clave del ítem (nombre y unidad comparados como `claveDeComparacion`), con lo que se veía después del nombre. Dos miembros que tildan o destildan a la vez el mismo ítem dejan el último que se guardó (S26).
+  - Un ítem se destilda cuando un cambio del calendario o de las recetas lo deja con otra cantidad visible, aunque nadie tenga Compras abierta (S27, `tildes 10`): no alcanza con calcularlo en la pantalla de quien mira.
+- Pruebas pgTAP en `supabase/tests/` para cada garantía: que alguien de otro grupo, alguien sin grupo y alguien sin sesión no lean ni cambien tildes; borrar el grupo borra sus tildes; salir deja los tildes; el mismo ítem en el mismo rango tiene un solo tilde.
+- Sincronización (S30, S33): la lista y sus tildes se actualizan sin recargar con los tildes de otro miembro y con los cambios de los días, de Personas y de las recetas. Al recuperar la conexión o volver a la app se lee todo de nuevo.
+- Tildar y destildar se guarda al tocar, sin botón «Guardar» (S26). Si falla, la pantalla muestra el aviso de `core` y no muestra el cambio antes de que la base lo confirme.
+- Los tildados se ven tachados (S24). Ningún ítem muestra de qué recetas viene ni quién lo tildó (S4, S6). No hay botones para agregar o quitar ítems, destildar todo, compartir ni copiar (S6).
+- `tests/hardening/estado.test.ts` nombra hoy las pestañas Calendario y Recetas: se ajusta a S1 donde haga falta.
 
 ## Log
 
