@@ -165,7 +165,7 @@ Cómo se leyó el spec donde no era literal:
 - S37: calendario-del-grupo «calendario-del-grupo 8, calendario-del-grupo 9»; QA calendario flujo 11
 
 ## core
-**Allowed edits**: `src/core/`
+**Allowed edits**: `src/core/`, `src/App.svelte` (solo el nombre de la pestaña Calendario, autorizado por el orquestador)
 
 Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las usan por igual el repositorio en memoria de `acceptance` y las pantallas de `ui`. Una fecha es un día del calendario (año, mes, día), sin hora; «hoy» lo recibe de afuera.
 
