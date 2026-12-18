@@ -33,3 +33,19 @@ _Avoid_: Jornada
 **Personas**:
 Para cuántas personas es una comida del calendario. Es un dato opcional, de 1 a 50.
 _Avoid_: Comensales, raciones
+
+**Lista de compras**:
+Lo que hay que comprar para las comidas de un rango, con las cantidades sumadas.
+_Avoid_: Carrito, lista del súper
+
+**Ítem**:
+Una línea de la lista de compras: un nombre y una unidad, que reúne los ingredientes con el mismo nombre y la misma unidad.
+_Avoid_: Producto, artículo
+
+**Tilde**:
+La marca de un ítem ya comprado. Es del grupo y vale para un rango y una cantidad.
+_Avoid_: Check, marca
+
+**Rango**:
+Las fechas, de inicio a fin e incluidas, para las que se arma la lista de compras.
+_Avoid_: Período, intervalo
