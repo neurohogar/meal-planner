@@ -25,6 +25,12 @@
 - D19 (2026-12-18, analyst): la barra de abajo muestra Calendario a la izquierda de Recetas. Porque es el orden del diseño (Calendario, Recetas, Compras).
 - D20 (2026-12-18, analyst): el calendario es parte de «todo lo cargado» del grupo: si el grupo se borra (§6), sus días se borran con él; si una persona sale, los días quedan para los demás. Porque §6 ya lo dice para todo lo cargado.
 - D21 (2026-12-18, analyst): la receta abierta no muestra en qué días está. Porque no se pidió y la app no tiene que crecer en opciones antes de usarse.
+- D22 (2026-12-18, usuario), a P1 «Cuando alguien con grupo abre la app, ¿qué pestaña ve primero?»: «Calendario (Recomendada)». Abre en el mes actual; cambia la regla anterior de abrir en Recetas (§7, S2).
+- D23 (2026-12-18, usuario), a P2 «¿Cada comida guarda para cuántas personas es?»: «Sí, un número por comida». Vacío de entrada; más adelante Compras podría usarlo para ajustar cantidades.
+- D24 (2026-12-18, usuario), a P3 «¿Qué día empieza la semana?»: «Domingo». «Esta semana» en Compras será domingo a sábado.
+- D25 (2026-12-18, usuario), a P4 «¿Se puede poner la misma receta dos veces en la misma comida?»: «No (Recomendada)». Si ya está en esa comida, el buscador no la ofrece.
+- D26 (2026-12-18, usuario), a P5 «Si en el buscador de un día no aparece la receta, ¿se puede crear ahí mismo?»: «Sí». Ofrece «Crear «texto»»: abre el formulario de receta nueva con ese nombre y, al guardar, la agrega a esa comida.
+- D27 (2026-12-18, usuario), a P6 «En el detalle de un día, ¿qué muestra cada receta?»: «Nombre, tocable (Recomendada)». Tocarla abre la receta.
 
 ## Artifacts
 
