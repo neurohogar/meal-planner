@@ -179,7 +179,33 @@ const VALORES_LIBRES: Record<string, Record<string, (ejemplo: Ejemplo, valor: st
 }
 
 /** S12, S17: el buscador y las sugerencias no distinguen mayúsculas ni acentos. */
-const BUSCAN_SIN_DISTINGUIR = new Set(['lista-de-recetas 4', 'sugerencias 1', 'sugerencias 2', 'sugerencias 3', 'sugerencias 5'])
+const BUSCAN_SIN_DISTINGUIR = new Set([
+  'lista-de-recetas 4',
+  'sugerencias 1',
+  'sugerencias 2',
+  'sugerencias 3',
+  'sugerencias 5',
+  // S23, S27: el buscador de una comida encuentra como el de Recetas, y «Crear» solo aparece si no hay una receta con ese nombre.
+  'agregar-a-una-comida 1',
+  'agregar-a-una-comida 2',
+  'crear-desde-el-buscador 2',
+  'crear-desde-el-buscador 4',
+  'crear-desde-el-buscador 6',
+])
+
+/** S31: Personas es un número entero de 1 a 50, como Porciones; lo demás (negativos, decimales, letras) es un error. */
+function personasInvalidas(escritoCrudo: string): boolean {
+  const texto = recortado(escritoCrudo)
+  return texto !== '' && (sigueInvalido('porciones', texto) || /^-\d*[.,]?\d+$/.test(texto))
+}
+
+/** Las recetas del grupo en los escenarios del calendario que renombran una receta. */
+const RECETAS_DEL_CALENDARIO = ['Tarta de zapallo', 'Ensalada', 'Milanesas']
+
+/** S2, S17, S20: un nombre nuevo cualquiera, válido y que no choca con las otras recetas del grupo (sí con la propia). */
+function nombreNuevoLibre(nombre: string, propia: string): boolean {
+  return valido('nombre', nombre) && !RECETAS_DEL_CALENDARIO.some((otra) => otra !== propia && clave(otra) === clave(nombre))
+}
 
 const CAMPOS_DEL_FORMULARIO = ['nombre', 'porciones', 'carbohidratos por porción', 'nota', 'nombre del ingrediente', 'cantidad', 'unidad']
 
@@ -198,6 +224,7 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
       return key === 'unidad' && !/^[ ·]|[ ·]$/.test(mutated) && mutated.length >= 1 && mutated.length <= 20
     case 'receta-nueva:receta-nueva 6':
     case 'editar-receta:editar-receta 4':
+    case 'crear-desde-el-buscador:crear-desde-el-buscador 8':
       return key === 'escrito' && sigueInvalido(ejemplo.campo ?? '', mutated)
     case 'receta-nueva:receta-nueva 7':
       return key === 'largo_nota' && /^\d+$/.test(mutated) && Number(mutated) > 1000
@@ -210,6 +237,36 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
     case 'nombre-unico:nombre-unico 4':
       // S8: sigue chocando con «Tarta de zapallo».
       return key === 'escrito' && clave(mutated) === clave('Tarta de zapallo')
+    case 'crear-desde-el-buscador:crear-desde-el-buscador 7':
+      // S28: cualquier valor válido es un cambio de lo que puso la app (el nombre, o un campo que estaba vacío).
+      return key === 'escrito' && valido(ejemplo.campo ?? '', mutated) && recortado(mutated) !== (ejemplo.campo === 'nombre' ? 'Milanesas' : '')
+    case 'crear-desde-el-buscador:crear-desde-el-buscador 9':
+      // S8: sigue chocando con la misma receta.
+      return key === 'nombre' && clave(mutated) === clave(ejemplo.nombre ?? '\u0000')
+    case 'dia:dia 4':
+    case 'calendario-del-grupo:calendario-del-grupo 3':
+      return key === 'nombre' && nombreNuevoLibre(mutated, 'Tarta de zapallo')
+    case 'calendario-del-grupo:calendario-del-grupo 8':
+    case 'calendario-del-grupo:calendario-del-grupo 9':
+      // Se renombra a una receta que no choca con las otras; en el 9, las personas son cualquier número válido.
+      return (key === 'nombre_nuevo' && nombreNuevoLibre(mutated, ejemplo.agregada ?? '')) || (key === 'personas' && valido('porciones', mutated))
+    case 'personas:personas 1':
+      return (key === 'almuerzo' || key === 'cena') && valido('porciones', mutated)
+    case 'personas:personas 2':
+      return key === 'antes' && valido('porciones', mutated)
+    case 'personas:personas 3':
+      // S31: sigue siendo un error del campo y no cambia nada.
+      return key === 'escrito' && personasInvalidas(mutated)
+    case 'personas:personas 4':
+      // S32, S33: cualquier número válido, sin compararlo con las porciones.
+      return key === 'personas' && valido('porciones', mutated)
+    case 'personas:personas 5':
+      // S34: queda el último que se guardó, mientras sean números válidos y distintos.
+      return (
+        (key === 'primero' || key === 'ultimo') &&
+        valido('porciones', mutated) &&
+        mutated !== ejemplo[key === 'primero' ? 'ultimo' : 'primero']
+      )
     case 'formulario-abierto:formulario-abierto 14':
       // S38, S49: quien edita cambió otro campo del formulario.
       if (key === 'campo_de_quien_edita') return CAMPOS_DEL_FORMULARIO.includes(mutated)

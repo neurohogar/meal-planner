@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { accionesEnElGrupo, aQuienesPuedeSacar, quienPuedeSacar } from '../../src/core/grupo'
 import { ACCION_FALLIDA, COMO_SUMARSE, ENTRADA_FALLIDA } from '../../src/core/textos'
-import { mensajeVisto } from './recetas'
+import { escrito, mensajeVisto } from './recetas'
 import { grupoDe, grupoNombrado, recibido, vista } from './repositorio'
 import type { StepDefinition, World } from './world'
 
@@ -84,7 +84,7 @@ export const pasosDeResultados: StepDefinition[] = [
   },
   { pattern: /^(\S+) ve la pregunta "(.+)"$/, run: (w, p, texto) => assert.equal(vista(w, p).pregunta, texto) },
   { pattern: /^(\S+) ve el aviso de borrado "(.+)"$/, run: (w, p, texto) => assert.equal(vista(w, p).avisoDeBorrado, texto) },
-  { pattern: /^(\S+) ve el mensaje "(.+)"$/, run: (w, p, texto) => assert.equal(mensajeVisto(w, p), texto) },
+  { pattern: /^(\S+) ve el mensaje "(.+)"$/, run: (w, p, texto) => assert.equal(mensajeVisto(w, p), escrito(texto)) },
   { pattern: /^(\S+) no ve ningún aviso de borrado$/, run: (w, p) => assert.equal(vista(w, p).avisoDeBorrado, null) },
   {
     pattern: /^(\S+) no ve ninguna pregunta ni aviso$/,

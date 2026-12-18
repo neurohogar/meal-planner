@@ -59,7 +59,6 @@ export const pasosDeRecetas: StepDefinition[] = [
   { pattern: /^(\S+) borra la receta "([^"]+)"$/, run: (w, p, n) => r.borrarLaReceta(w, p, n) },
   // Resultados
   { pattern: /^(\S+) ve la pestaña Recetas$/, run: (w, p) => r.veLaPestana(w, p) },
-  { pattern: /^(\S+) ve en la barra de abajo solo la pestaña Recetas$/, run: (w, p) => r.veSoloLaPestana(w, p) },
   { pattern: /^(\S+) ve la receta "(.+)"$/, run: (w, p, n) => r.veLaReceta(w, p, n) },
   { pattern: /^(\S+) ve los ingredientes: (.+)$/, run: (w, p, l) => r.veLosIngredientes(w, p, l) },
   {

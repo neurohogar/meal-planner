@@ -1,6 +1,7 @@
 import { aQuienesPuedeSacar, quitarMiembro, sacarMiembro, sumarMiembro, type Grupo, type Persona } from '../../src/core/grupo'
 import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarSalida, type Confirmacion } from '../../src/core/decisiones'
 import { validarNombreDeGrupo } from '../../src/core/nombre-grupo'
+import { mesDe } from '../../src/core/mes'
 import { pantallaAlAbrir, pantallaDe, type Pantalla } from '../../src/core/pantalla'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 import type { Vista, World } from './world'
@@ -15,6 +16,12 @@ function vistaVacia(): Vista {
     recetaId: null,
     formulario: null,
     sugiriendo: null,
+    mes: null,
+    ancho: 'angosta',
+    dia: null,
+    buscadorDia: null,
+    origen: 'lista',
+    errorPersonas: {},
   }
 }
 
@@ -76,7 +83,7 @@ function registrar(w: World, g: Grupo): void {
 
 /** Lo que la pantalla le muestra a la persona. */
 export interface Recibido {
-  pantalla: Pantalla | 'receta' | 'formulario'
+  pantalla: Pantalla | 'dia' | 'receta' | 'formulario'
   grupo: { id: string; nombre: string; codigo: string; miembros: string[] } | null
 }
 
@@ -113,11 +120,16 @@ export function noEntro(w: World, nombre: string): void {
   w.sesiones.delete(nombre)
 }
 
-/** S2: quien tiene grupo, al abrir la app, ve la pestaña Recetas. */
+/** S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario en el mes actual. */
 function alAbrir(w: World, nombre: string): void {
   const v = vista(w, nombre)
   const pantalla = pantallaAlAbrir({ conSesion: w.sesiones.has(nombre), tieneGrupo: grupoDe(w, nombre) !== undefined })
-  v.destino = pantalla === 'recetas' ? 'recetas' : null
+  v.destino = pantalla === 'calendario' ? 'calendario' : null
+  v.mes = pantalla === 'calendario' ? mesDe(w.hoy) : null
+  v.dia = null
+  v.buscadorDia = null
+  v.origen = 'lista'
+  v.errorPersonas = {}
   v.recetaId = null
   v.formulario = null
   v.buscador = ''
@@ -169,7 +181,8 @@ function mostrar(v: Vista, c: Confirmacion): void {
 function borrar(w: World, g: Grupo): void {
   w.grupos.delete(g.id)
   w.recetas.delete(g.id)
-  w.borrados.push({ nombre: g.nombre, codigo: g.codigo })
+  w.calendarios.delete(g.id)
+  w.borrados.push({ id: g.id, nombre: g.nombre, codigo: g.codigo })
 }
 
 function sacarDelGrupo(w: World, g: Grupo, nombre: string, borra: boolean): void {

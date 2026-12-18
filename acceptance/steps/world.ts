@@ -1,9 +1,11 @@
+import type { Dia, NombreDeComida } from '../../src/core/dia'
 import type { Formulario } from '../../src/core/formulario'
 import type { Grupo, Persona } from '../../src/core/grupo'
+import type { Fecha, Mes } from '../../src/core/mes'
 import type { ErroresDeReceta, Receta } from '../../src/core/receta'
 
 /** Dónde está la persona con grupo; sin valor, en la pantalla del grupo. */
-export type Destino = 'grupo' | 'recetas' | 'receta' | 'formulario'
+export type Destino = 'grupo' | 'calendario' | 'dia' | 'recetas' | 'receta' | 'formulario'
 
 /** El formulario de agregar o editar que una persona tiene abierto. */
 export interface FormularioAbierto {
@@ -15,6 +17,8 @@ export interface FormularioAbierto {
   aviso: string | null
   /** Filas que la persona dejó vacías a propósito: «carga» no las llena. */
   reservadas: Set<string>
+  /** La comida del día abierto a la que se agrega la receta que se crea desde el buscador, o null. */
+  agregarA: NombreDeComida | null
 }
 
 /** Lo que una persona tiene delante: la pregunta, los avisos y qué falta confirmar. */
@@ -33,6 +37,17 @@ export interface Vista {
   formulario: FormularioAbierto | null
   /** El campo del ingrediente en el que se está escribiendo, para las sugerencias. */
   sugiriendo: 'nombre' | 'unidad' | null
+  /** El mes que mira en la pestaña Calendario; null hasta que abre la app. */
+  mes: Mes | null
+  ancho: 'ancha' | 'angosta'
+  /** El día cuyo detalle está abierto (o desde el que se abrió la receta o el formulario). */
+  dia: Fecha | null
+  /** El buscador abierto de una comida del detalle, con lo que se escribió. */
+  buscadorDia: { comida: NombreDeComida; texto: string } | null
+  /** De dónde se abrió la receta o el formulario: la lista o el detalle de un día. */
+  origen: 'lista' | 'dia'
+  /** El error que se ve en Personas de cada comida. */
+  errorPersonas: Partial<Record<NombreDeComida, string>>
 }
 
 export type Pendiente =
@@ -58,7 +73,11 @@ export interface World {
   recetas: Map<string, Receta[]>
   /** Cada receta como estaba antes de que una persona la cambiara o la borrara. */
   originales: Map<string, Receta>
-  borrados: { nombre: string; codigo: string }[]
+  borrados: { id: string; nombre: string; codigo: string }[]
+  /** «Hoy»: la fecha del dispositivo. */
+  hoy: Fecha
+  /** El calendario de cada grupo, por id de grupo: cada día por su fecha «AAAA-MM-DD». */
+  calendarios: Map<string, Map<string, Dia>>
   conexion: boolean
   contador: number
 }
@@ -75,6 +94,8 @@ export function createWorld(): World {
     recetas: new Map(),
     originales: new Map(),
     borrados: [],
+    hoy: { anio: 2026, mes: 12, dia: 17 },
+    calendarios: new Map(),
     conexion: true,
     contador: 0,
   }

@@ -25,8 +25,9 @@ import {
   type Ingrediente,
   type Receta,
 } from '../../src/core/receta'
-import { PESTANAS } from '../../src/core/pantalla'
+import { agregarALaComida, mensajeDelBuscador } from '../../src/core/dia'
 import { RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
+import { diaDeLaPersona, diaDelGrupo, guardarDia, quitarRecetaDeLosDias } from './diario'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { FormularioAbierto, Vista, World } from './world'
 
@@ -44,7 +45,7 @@ const CAMPOS_DE_FILA: Record<string, CampoDeFila> = {
 }
 
 /** En los ejemplos, «·» es un espacio. */
-function escrito(valor: string): string {
+export function escrito(valor: string): string {
   return valor.replaceAll('·', ' ')
 }
 
@@ -61,7 +62,7 @@ function grupoDeLaPersona(w: World, persona: string): string {
   return g.id
 }
 
-function recetasDeLaPersona(w: World, persona: string): Receta[] {
+export function recetasDeLaPersona(w: World, persona: string): Receta[] {
   if (!w.sesiones.has(persona)) return []
   const g = grupoDe(w, persona)
   return g ? (w.recetas.get(g.id) ?? []) : []
@@ -140,19 +141,30 @@ export function tenerAbiertaLaPestana(w: World, persona: string): void {
   v.destino = 'recetas'
   v.recetaId = null
   v.formulario = null
+  v.dia = null
+  v.buscadorDia = null
+  v.sugiriendo = null
 }
 
 export function buscar(w: World, persona: string, texto: string): void {
   vista(w, persona).buscador = escrito(texto)
 }
 
-export function tocarReceta(w: World, persona: string, nombre: string): void {
+/** Abre la receta desde la lista o desde el detalle de un día; volver lleva de nuevo ahí. */
+function abrirReceta(w: World, persona: string, nombre: string, origen: 'lista' | 'dia'): void {
   const receta = recetaDeLaPersona(w, persona, nombre)
   const v = limpiar(w, persona)
+  v.origen = origen
+  v.buscadorDia = null
   v.destino = 'receta'
   v.recetaId = receta.id
   v.formulario = null
   v.sugiriendo = null
+}
+
+/** «P toca la receta "R"»: desde el detalle de un día abre R desde ese día; si no, desde la lista. */
+export function tocarReceta(w: World, persona: string, nombre: string): void {
+  abrirReceta(w, persona, nombre, vista(w, persona).destino === 'dia' ? 'dia' : 'lista')
 }
 
 function abrirFormulario(v: Vista, abierto: FormularioAbierto): void {
@@ -165,14 +177,28 @@ function abrirFormulario(v: Vista, abierto: FormularioAbierto): void {
 export function tocarMas(w: World, persona: string): void {
   const v = limpiar(w, persona)
   grupoDeLaPersona(w, persona)
-  abrirFormulario(v, { formulario: formularioNuevo(), recetaId: null, errores: null, aviso: null, reservadas: new Set() })
+  v.origen = 'lista'
+  abrirFormulario(v, { formulario: formularioNuevo(), recetaId: null, errores: null, aviso: null, reservadas: new Set(), agregarA: null })
 }
 
+/** «P toca "Editar"»: en la receta que está abierta. */
+export function tocarEditarLaAbierta(w: World, persona: string): void {
+  const receta = recetaAbierta(w, persona)
+  const v = limpiar(w, persona)
+  abrirFormulario(v, {
+    formulario: formularioParaEditar(receta),
+    recetaId: receta.id,
+    errores: null,
+    aviso: null,
+    reservadas: new Set(),
+    agregarA: null,
+  })
+}
+
+/** «P toca "Editar" en "R"»: abre R desde la lista. */
 export function tocarEditar(w: World, persona: string, nombre: string): void {
-  tocarReceta(w, persona, nombre)
-  const v = vista(w, persona)
-  const receta = recetaDeLaPersona(w, persona, nombre)
-  abrirFormulario(v, { formulario: formularioParaEditar(receta), recetaId: receta.id, errores: null, aviso: null, reservadas: new Set() })
+  abrirReceta(w, persona, nombre, 'lista')
+  tocarEditarLaAbierta(w, persona)
 }
 
 export function tenerAbiertaLaEdicion(w: World, persona: string, nombre: string, conCambios: boolean): void {
@@ -188,11 +214,18 @@ function formularioDe(w: World, persona: string): FormularioAbierto {
   return abierto
 }
 
+/** «P toca "Borrar"»: en la receta que está abierta. */
+export function tocarBorrarLaAbierta(w: World, persona: string): void {
+  const receta = recetaAbierta(w, persona)
+  const v = limpiar(w, persona)
+  v.pregunta = preguntaDeBorrarReceta(receta.nombre)
+  v.pendiente = { tipo: 'borrar-receta', recetaId: receta.id }
+}
+
+/** «P toca "Borrar" en "R"»: abre R desde la lista. */
 export function tocarBorrar(w: World, persona: string, nombre: string): void {
-  tocarReceta(w, persona, nombre)
-  const v = vista(w, persona)
-  v.pregunta = preguntaDeBorrarReceta(nombre)
-  v.pendiente = { tipo: 'borrar-receta', recetaId: recetaDeLaPersona(w, persona, nombre).id }
+  abrirReceta(w, persona, nombre, 'lista')
+  tocarBorrarLaAbierta(w, persona)
 }
 
 // El formulario
@@ -273,10 +306,11 @@ export function elegirSugerencia(w: World, persona: string, sugerencia: string):
 
 function cerrarFormulario(v: Vista): void {
   const volverA = v.formulario?.recetaId ?? null
+  const desdeElBuscador = v.formulario?.agregarA != null
   v.formulario = null
   v.sugiriendo = null
   v.recetaId = volverA
-  v.destino = volverA ? 'receta' : 'recetas'
+  v.destino = volverA ? 'receta' : desdeElBuscador ? 'dia' : 'recetas'
 }
 
 export function tocarCancelar(w: World, persona: string): void {
@@ -302,12 +336,12 @@ function repartirLoGuardado(w: World, autora: string, grupoId: string, guardada:
   }
 }
 
-/** S22: si desaparece la receta que se ve o se edita, se vuelve a la lista con un aviso. */
+/** S22, S2: si desaparece la receta que se ve o se edita, se vuelve a la lista (o al detalle del día) con un aviso. */
 function repartirElBorrado(w: World, autora: string, grupoId: string, recetaId: string): void {
   for (const persona of delGrupo(w, grupoId)) {
     const v = vista(w, persona)
     if (persona === autora || v.recetaId !== recetaId) continue
-    v.destino = 'recetas'
+    v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
     v.recetaId = null
     v.formulario = null
     v.pregunta = null
@@ -354,8 +388,15 @@ export function tocarGuardar(w: World, persona: string): void {
     guardarEnElGrupo(w, grupoId, guardada)
     v.formulario = null
     v.sugiriendo = null
-    v.recetaId = guardada.id
-    v.destino = 'receta'
+    if (abierto.agregarA && v.dia) {
+      // Crear desde el buscador: se guarda y se agrega a la comida como una sola acción, y se vuelve al detalle del día.
+      guardarDia(w, grupoId, v.dia, agregarALaComida(diaDelGrupo(w, grupoId, v.dia), abierto.agregarA, guardada.id))
+      v.recetaId = null
+      v.destino = 'dia'
+    } else {
+      v.recetaId = guardada.id
+      v.destino = 'receta'
+    }
     repartirLoGuardado(w, persona, grupoId, guardada)
   })
 }
@@ -366,7 +407,8 @@ function borrarReceta(w: World, persona: string, recetaId: string): void {
   aplicar(w, persona, () => {
     recordarComoEstaba(w, (w.recetas.get(grupoId) ?? []).find((r) => r.id === recetaId))
     w.recetas.set(grupoId, (w.recetas.get(grupoId) ?? []).filter((r) => r.id !== recetaId))
-    v.destino = 'recetas'
+    quitarRecetaDeLosDias(w, grupoId, recetaId)
+    v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
     v.recetaId = null
     v.formulario = null
     repartirElBorrado(w, persona, grupoId, recetaId)
@@ -408,7 +450,7 @@ export function borrarLaReceta(w: World, persona: string, nombre: string): void 
 
 // Resultados
 
-function recetaAbierta(w: World, persona: string): Receta {
+export function recetaAbierta(w: World, persona: string): Receta {
   const v = vista(w, persona)
   assert.equal(recibido(w, persona).pantalla, 'receta', `${persona} no ve una receta`)
   const receta = recetasDeLaPersona(w, persona).find((r) => r.id === v.recetaId)
@@ -418,11 +460,6 @@ function recetaAbierta(w: World, persona: string): Receta {
 
 export function veLaPestana(w: World, persona: string): void {
   assert.equal(recibido(w, persona).pantalla, 'recetas')
-}
-
-export function veSoloLaPestana(w: World, persona: string): void {
-  assert.notEqual(recibido(w, persona).grupo, null)
-  assert.deepEqual([...PESTANAS], ['recetas'])
 }
 
 export function veLaReceta(w: World, persona: string, nombre: string): void {
@@ -508,7 +545,11 @@ export function noVeRecetasDe(w: World, persona: string, grupo: string): void {
 export function mensajeVisto(w: World, persona: string): string | null {
   const v = vista(w, persona)
   if (v.mensaje !== null) return v.mensaje
-  if (recibido(w, persona).pantalla !== 'recetas') return null
+  const pantalla = recibido(w, persona).pantalla
+  if (pantalla === 'dia' && v.buscadorDia && v.dia) {
+    return mensajeDelBuscador(recetasDeLaPersona(w, persona), diaDeLaPersona(w, persona, v.dia)[v.buscadorDia.comida], v.buscadorDia.texto)
+  }
+  if (pantalla !== 'recetas') return null
   return mensajeDeLista(recetasDeLaPersona(w, persona), v.buscador)
 }
 
@@ -525,9 +566,9 @@ export function veUnErrorEnElCampo(w: World, persona: string, campo: string): vo
 
 export function veEnElCampo(w: World, persona: string, valor: string, campo: string): void {
   const abierto = formularioDe(w, persona)
-  if (campo in CAMPOS_DE_RECETA) return assert.equal(abierto.formulario.campos[CAMPOS_DE_RECETA[campo]], valor)
+  if (campo in CAMPOS_DE_RECETA) return assert.equal(abierto.formulario.campos[CAMPOS_DE_RECETA[campo]], escrito(valor))
   assert.ok(campo in CAMPOS_DE_FILA, `Campo desconocido: "${campo}"`)
-  assert.equal(ultimaFila(abierto)[CAMPOS_DE_FILA[campo]], valor)
+  assert.equal(ultimaFila(abierto)[CAMPOS_DE_FILA[campo]], escrito(valor))
 }
 
 export function veEnElFormularioLosIngredientes(w: World, persona: string, lista: string): void {
