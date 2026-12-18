@@ -103,3 +103,11 @@ export const ERROR_CARBOHIDRATOS_POR_PORCION = 'Los carbohidratos por porción t
 
 /** S4, S31 */
 export const ERROR_NOTA_LARGA = 'La nota puede tener hasta 1000 caracteres.'
+
+/** S31 (§8): Personas que no es un número entero de 1 a 50. */
+export const ERROR_PERSONAS = 'Las personas tienen que ser un número entero de 1 a 50.'
+
+/** S27 (§8): la opción del buscador de una comida; `buscado` es lo escrito, tal como se escribió. */
+export function crearReceta(buscado: string): string {
+  return `Crear «${buscado}»`
+}

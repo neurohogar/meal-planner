@@ -4,6 +4,7 @@ import {
   agregarFila,
   escribirCampo,
   escribirEnFila,
+  formularioDesdeElBuscador,
   formularioNuevo,
   formularioParaEditar,
   preguntaAlCancelar,
@@ -299,5 +300,33 @@ describe('el formulario abierto cuando otro miembro guarda la misma receta: ingr
     const { formulario } = actualizarConLoGuardado(f, guardada({ porciones: 6, carbohidratosPorPorcion: 28 }))
     const resultado = validarReceta(formulario)
     expect(resultado.ok && [resultado.receta.porciones, resultado.receta.carbohidratosPorPorcion]).toEqual([6, 35])
+  })
+})
+
+describe('el formulario abierto con «Crear «texto»» desde el buscador de un día', () => {
+  test('es uno nuevo con el nombre tal como se escribió en el buscador y una fila vacía', () => {
+    const f = formularioDesdeElBuscador('  pollo al HORNO ')
+    expect(f.campos).toEqual({ nombre: '  pollo al HORNO ', porciones: '', carbohidratosPorPorcion: '', nota: '' })
+    expect(f.base).toBeNull()
+    expect(f.filas).toHaveLength(1)
+  })
+
+  test('el nombre que puso la app no cuenta como cambio al cancelar', () => {
+    expect(preguntaAlCancelar(formularioDesdeElBuscador('Milanesas'))).toBeNull()
+    expect(preguntaAlCancelar(agregarFila(formularioDesdeElBuscador('Milanesas')))).toBeNull()
+  })
+
+  test.each([
+    ['cambiar el nombre', (f: Formulario) => escribirCampo(f, 'nombre', 'Milanesas de carne')],
+    ['borrar el nombre', (f: Formulario) => escribirCampo(f, 'nombre', '')],
+    ['escribir la nota', (f: Formulario) => escribirCampo(f, 'nota', 'Con puré')],
+    ['escribir las porciones', (f: Formulario) => escribirCampo(f, 'porciones', '4')],
+    ['cargar un ingrediente', (f: Formulario) => cargar(f, 'Pan rallado')],
+  ])('%s sí cuenta como cambio', (_, cambio) => {
+    expect(preguntaAlCancelar(cambio(formularioDesdeElBuscador('Milanesas')))).toBe(PREGUNTA_DESCARTAR)
+  })
+
+  test('volver a escribir el mismo nombre no es un cambio', () => {
+    expect(preguntaAlCancelar(escribirCampo(formularioDesdeElBuscador('Milanesas'), 'nombre', 'Milanesas'))).toBeNull()
   })
 })

@@ -18,6 +18,8 @@ export interface Formulario extends RecetaEscrita {
   base: Receta | null
   /** Cuántas filas nuevas se crearon, para darle a cada una una clave distinta. */
   filasNuevas: number
+  /** S28 (§8): en una receta nueva, el nombre que puso la app al abrirla desde el buscador de un día; no cuenta como cambio. */
+  nombreDeLaApp?: string
 }
 
 const CAMPOS: readonly CampoDeReceta[] = ['nombre', 'porciones', 'carbohidratosPorPorcion', 'nota']
@@ -57,6 +59,12 @@ function abrir(receta: Receta | null): Formulario {
 /** S18: el formulario de «+», vacío y con una fila de ingrediente vacía. */
 export function formularioNuevo(): Formulario {
   return abrir(null)
+}
+
+/** S28 (§8): el formulario de «Crear «texto»», nuevo y con el nombre tal como se escribió en el buscador. */
+export function formularioDesdeElBuscador(buscado: string): Formulario {
+  const formulario = abrir(null)
+  return { ...escribirCampo(formulario, 'nombre', buscado), nombreDeLaApp: buscado }
 }
 
 /** S7, S33: el formulario de «Editar», con los datos de la receta (la cantidad con coma) y una fila vacía al final. */
@@ -102,11 +110,14 @@ function seVeIgual(a: RecetaEscrita, b: RecetaEscrita): boolean {
 }
 
 /**
- * S18, S49: «Cancelar» pregunta «¿Descartar los cambios?» solo si quien edita cambió algo desde que se abrió
- * el formulario o desde la última actualización; lo que trajo la actualización no cuenta. Si no, null.
+ * S18, S49, S28 (§8): «Cancelar» pregunta «¿Descartar los cambios?» solo si quien edita cambió algo desde que se
+ * abrió el formulario o desde la última actualización; lo que trajo la actualización y el nombre que puso la app
+ * desde el buscador de un día no cuentan. Si no, null.
  */
 export function preguntaAlCancelar(formulario: Formulario): string | null {
-  const comoSeAbrio = { campos: camposDe(formulario.base), filas: filasDe(formulario.base) }
+  const campos = camposDe(formulario.base)
+  if (formulario.nombreDeLaApp !== undefined) campos.nombre = formulario.nombreDeLaApp
+  const comoSeAbrio = { campos, filas: filasDe(formulario.base) }
   return seVeIgual(formulario, comoSeAbrio) ? null : PREGUNTA_DESCARTAR
 }
 

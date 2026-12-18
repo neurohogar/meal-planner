@@ -11,8 +11,8 @@ test('con sesión se ve el grupo o la pantalla sin grupo', () => {
   expect(pantallaDe({ conSesion: true, tieneGrupo: true })).toBe('grupo')
 })
 
-test('con grupo, al abrir la app se ve la pestaña Recetas', () => {
-  expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: true })).toBe('recetas')
+test('con grupo, al abrir la app se ve la pestaña Calendario', () => {
+  expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: true })).toBe('calendario')
 })
 
 test('al abrir la app sin sesión o sin grupo se ve lo mismo que siempre', () => {

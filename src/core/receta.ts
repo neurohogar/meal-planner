@@ -85,7 +85,7 @@ const ENTERO = /^\d+$/
 const DECIMAL = /^(\d+([.,]\d+)?|[.,]\d+)$/
 
 /** Un dato ya validado, o el error que lo impide. */
-type Validado<T> = { valor: T } | { error: string }
+export type Validado<T> = { valor: T } | { error: string }
 
 function largo(texto: string): number {
   return [...texto].length
@@ -104,7 +104,8 @@ function nombreObligatorio(escrito: string, maximo: number, vacio: string, largo
   return { valor: nombre }
 }
 
-function enteroOpcional(escrito: string, minimo: number, maximo: number, error: string): Validado<number | null> {
+/** S36 (§7), S31 (§8): vacío es null; si no, un entero de `minimo` a `maximo`, o el error. */
+export function enteroOpcional(escrito: string, minimo: number, maximo: number, error: string): Validado<number | null> {
   const texto = escrito.trim()
   if (texto === '') return { valor: null }
   const numero = Number(texto)

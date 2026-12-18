@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest'
 import {
+  crearReceta,
+  ERROR_PERSONAS,
   noHayRecetasCon,
   OTRO_MIEMBRO_CAMBIO,
   PREGUNTA_DESCARTAR,
@@ -37,4 +39,9 @@ test('los textos de recetas son los del spec, letra por letra', () => {
   )
   expect(RECETA_BORRADA).toBe('Esta receta se borró.')
   expect(OTRO_MIEMBRO_CAMBIO).toBe('Otro miembro cambió esta receta.')
+})
+
+test('los textos del calendario son los del spec, letra por letra', () => {
+  expect(crearReceta('pollo al HORNO')).toBe('Crear «pollo al HORNO»')
+  expect(ERROR_PERSONAS).toBe('Las personas tienen que ser un número entero de 1 a 50.')
 })
