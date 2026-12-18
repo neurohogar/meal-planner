@@ -5,7 +5,7 @@
 - **S1** (§7 Recetas): «Todos los miembros ven, agregan, editan y borran las recetas por igual. Quien no es del grupo no las ve. No se muestra quién cargó una receta ni cuándo se cambió.»
 - **S2** (§7 Recetas): «Quien tiene grupo, al abrir la app, ve la pestaña Recetas. La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (sección 2). La barra de abajo muestra solo las pestañas que ya existen.»
 - **S3** (§7 Recetas): «Los textos (nombre de la receta, nombre del ingrediente, unidad, nota) se guardan sin los espacios del principio y del final.»
-- **S4** (§7 Recetas): «Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, o unos carbohidratos que no son un número entero de cero o más, es un error al guardar y no cambia nada.»
+- **S4** (§7 Recetas): «Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, unas porciones que no son un número entero de 1 a 50, o unos carbohidratos por porción que no son un número entero de cero o más, es un error al guardar y no cambia nada.»
 - **S5** (§7 Recetas): «La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.»
 - **S6** (§7 Recetas): «Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.»
 - **S7** (§7 Recetas): «Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.»
@@ -15,27 +15,40 @@
 - **S11** (§7 Recetas): «Esta regla vale para toda forma de cargar recetas, también el script de Claude y la importación de `seed/`, que son otras features.»
 - **S12** (§7 Recetas): «La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».»
 - **S13** (§7 Recetas): «El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.»
-- **S14** (§7 Recetas): «Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades ni carbohidratos. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.»
+- **S14** (§7 Recetas): «Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades, porciones ni carbohidratos por porción. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.»
 - **S15** (§7 Recetas): «Sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.»
 - **S16** (§7 Recetas): «Al escribir el nombre de un ingrediente o una unidad, la app sugiere los que ya se usan en las recetas del grupo, pero se puede escribir cualquier cosa.»
 - **S17** (§7 Recetas): «Las sugerencias salen de los nombres de ingredientes y de las unidades que hay en ese momento en las recetas del grupo. Cada una aparece una vez, sin distinguir mayúsculas ni acentos, y se muestra tal como está guardada en alguna receta. Encuentran el texto en cualquier parte, como el buscador. Elegir una sugerencia completa el campo con ese texto. Lo que solo estaba en recetas borradas deja de sugerirse.»
 - **S18** (§7 Recetas): ««Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».»
 - **S19** (§7 Recetas): ««Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros. Mientras no exista el calendario no hay días que quitar.»
 - **S20** (§7 Recetas): «Si falla agregar, editar o borrar, se avisa y no cambia nada.»
-- **S21** (§7 Recetas): «Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó.»
+- **S21** (§7 Recetas): «Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Una receta abierta sin editar se actualiza entera.»
 - **S22** (§7 Recetas): «Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda.»
 - **S23** (Pantallas): «| Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |»
 - **S24** (Pantallas): «| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |»
-- **S25** (Pantallas): «| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), carbohidratos y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |»
-- **S26** (Pantallas): «| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7 y «¿Descartar los cambios?» |»
-- **S27** (Sincronización): «Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista y en la receta abierta (sección 7).»
+- **S25** (Pantallas): «| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |»
+- **S26** (Pantallas): «| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |»
+- **S27** (Sincronización): «Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista, en la receta abierta y en el formulario de edición abierto (sección 7).»
 - **S28** (§7 Recetas (tabla de datos)): «| Nombre de la receta | Sí | Hasta 80 caracteres, sin contar espacios al principio y al final |»
 - **S29** (§7 Recetas (tabla de datos)): «| Ingredientes | No | Cero o más; una receta sin ingredientes se acepta |»
-- **S30** (§7 Recetas (tabla de datos)): «| Carbohidratos | No | Número entero de gramos, cero o más |»
+- **S30** (§7 Recetas (tabla de datos)): «| Carbohidratos por porción (g) | No | Número entero de gramos, cero o más; son los de lo que come una persona en una comida |»
 - **S31** (§7 Recetas (tabla de datos)): «| Nota | No | Hasta 1000 caracteres |»
 - **S32** (§7 Recetas (tabla de datos)): «| Nombre | Sí | Hasta 60 caracteres, sin contar espacios al principio y al final |»
 - **S33** (§7 Recetas (tabla de datos)): «| Cantidad | No | Número mayor que cero, con decimales si hace falta; se acepta coma o punto y se muestra con coma |»
 - **S34** (§7 Recetas (tabla de datos)): «| Unidad | No | Hasta 20 caracteres |»
+- **S35** (§7 Recetas (tabla de datos)): «| Porciones | No | Número entero de 1 a 50; puede quedar vacío. Cuántas porciones rinde la receta con los ingredientes tal como están cargados |»
+- **S36** (§7 Recetas): «Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado; si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.»
+- **S37** (§7 Recetas): «Los carbohidratos por porción son solo un dato: la app no pone límites ni avisos sobre ellos.»
+- **S38** (§7 Recetas (formulario abierto)): «Si otro miembro guarda la misma receta mientras alguien tiene abierto el formulario para editarla, el formulario se actualiza sin perder lo que esa persona escribió. Un campo está tocado si quien edita lo dejó con un valor distinto del que tenía la receta cuando abrió el formulario (o la última vez que el formulario se actualizó). Lo que tocó quien edita se queda; lo que cambió solo el otro miembro se actualiza. Si los dos cambiaron el mismo campo, queda lo de quien edita.»
+- **S39** (§7 Recetas (formulario abierto)): «Los campos son: nombre, porciones, carbohidratos por porción y nota. Los ingredientes no son un solo campo: cada fila (nombre, cantidad y unidad juntos) se trata como una unidad, así:»
+- **S40** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la cambió y quien edita no la tocó | La fila del otro |»
+- **S41** (§7 Recetas (formulario abierto, ingredientes)): «| Los dos la cambiaron | La fila de quien edita |»
+- **S42** (§7 Recetas (formulario abierto, ingredientes)): «| El otro agregó una fila | La fila aparece en el lugar donde el otro la puso |»
+- **S43** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la borró y quien edita no la tocó | La fila desaparece |»
+- **S44** (§7 Recetas (formulario abierto, ingredientes)): «| El otro la borró y quien edita la cambió | La fila de quien edita |»
+- **S45** (§7 Recetas (formulario abierto, ingredientes)): «| Quien edita la borró y el otro la cambió | Sigue borrada |»
+- **S46** (§7 Recetas (formulario abierto)): «Al guardar queda lo que muestra el formulario, no lo último que guardó cada uno por separado.»
+- **S47** (§7 Recetas (formulario abierto)): «Si con esa actualización cambia algo de lo que se ve en el formulario, arriba del formulario sale el aviso «Otro miembro cambió esta receta.». Si lo que guardó el otro no cambia nada de lo que se ve (por ejemplo, solo cambió campos que quien edita también tocó), no sale ningún aviso.»
 
 ## Decisions
 

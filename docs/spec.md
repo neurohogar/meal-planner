@@ -79,7 +79,8 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 |---|---|---|
 | Nombre de la receta | Sí | Hasta 80 caracteres, sin contar espacios al principio y al final |
 | Ingredientes | No | Cero o más; una receta sin ingredientes se acepta |
-| Carbohidratos | No | Número entero de gramos, cero o más |
+| Porciones | No | Número entero de 1 a 50; puede quedar vacío. Cuántas porciones rinde la receta con los ingredientes tal como están cargados |
+| Carbohidratos por porción (g) | No | Número entero de gramos, cero o más; son los de lo que come una persona en una comida |
 | Nota | No | Hasta 1000 caracteres |
 
 | Dato de un ingrediente | Obligatorio | Regla |
@@ -89,9 +90,11 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 | Unidad | No | Hasta 20 caracteres |
 
 - Los textos (nombre de la receta, nombre del ingrediente, unidad, nota) se guardan sin los espacios del principio y del final.
-- Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, o unos carbohidratos que no son un número entero de cero o más, es un error al guardar y no cambia nada.
+- Pasarse de un largo, dejar vacío un nombre obligatorio, una cantidad que es cero, negativa o no es un número, unas porciones que no son un número entero de 1 a 50, o unos carbohidratos por porción que no son un número entero de cero o más, es un error al guardar y no cambia nada.
 - La unidad es independiente de la cantidad: un ingrediente puede tener cantidad sin unidad, las dos, ninguna o solo unidad.
 - Una fila de ingrediente completamente vacía se ignora al guardar. Una con cantidad o unidad pero sin nombre es un error. Un mismo ingrediente puede aparecer dos veces en una receta.
+- Porciones es un dato opcional: vacío se acepta; «0», «1,5» o «60» no. La receta muestra «Rinde N porciones» solo si Porciones está cargado; si está vacío no se muestra nada. La app solo guarda y muestra Porciones: no lo usa para calcular nada. La importación de `seed/` (otra feature) deja Porciones vacío.
+- Los carbohidratos por porción son solo un dato: la app no pone límites ni avisos sobre ellos.
 - Los ingredientes se muestran en el orden en que se cargaron. Al editar se pueden agregar, cambiar y quitar, pero no reordenar.
 
 **Nombre único**
@@ -105,7 +108,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 
 - La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
 - El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.
-- Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades ni carbohidratos. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
+- Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades, porciones ni carbohidratos por porción. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
 - Sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.
 
 **Sugerencias**
@@ -118,10 +121,27 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 - «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».
 - «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros. Mientras no exista el calendario no hay días que quitar.
 - Si falla agregar, editar o borrar, se avisa y no cambia nada.
-- Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó.
+- Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Una receta abierta sin editar se actualiza entera.
+
+**Formulario abierto cuando otro miembro guarda la misma receta**
+
+- Si otro miembro guarda la misma receta mientras alguien tiene abierto el formulario para editarla, el formulario se actualiza sin perder lo que esa persona escribió. Un campo está tocado si quien edita lo dejó con un valor distinto del que tenía la receta cuando abrió el formulario (o la última vez que el formulario se actualizó). Lo que tocó quien edita se queda; lo que cambió solo el otro miembro se actualiza. Si los dos cambiaron el mismo campo, queda lo de quien edita.
+- Los campos son: nombre, porciones, carbohidratos por porción y nota. Los ingredientes no son un solo campo: cada fila (nombre, cantidad y unidad juntos) se trata como una unidad, así:
+
+| Qué pasó con la fila | Qué queda en el formulario |
+|---|---|
+| El otro la cambió y quien edita no la tocó | La fila del otro |
+| Los dos la cambiaron | La fila de quien edita |
+| El otro agregó una fila | La fila aparece en el lugar donde el otro la puso |
+| El otro la borró y quien edita no la tocó | La fila desaparece |
+| El otro la borró y quien edita la cambió | La fila de quien edita |
+| Quien edita la borró y el otro la cambió | Sigue borrada |
+
+- Al guardar queda lo que muestra el formulario, no lo último que guardó cada uno por separado.
+- Si con esa actualización cambia algo de lo que se ve en el formulario, arriba del formulario sale el aviso «Otro miembro cambió esta receta.». Si lo que guardó el otro no cambia nada de lo que se ve (por ejemplo, solo cambió campos que quien edita también tocó), no sale ningún aviso.
 - Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda.
 
-Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantidad «1,5» o «1.5» se guarda igual y se muestra «1,5»; «0» o «mucho» no se aceptan. «Lechuga» con cantidad 1 y sin unidad se acepta. Si existe «Tarta de zapallo», guardar otra receta «tarta de zapállo » da «Ya hay una receta «Tarta de zapallo».». Con «Limón» como ingrediente de «Limonada», buscar «limon» muestra «Limonada».
+Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantidad «1,5» o «1.5» se guarda igual y se muestra «1,5»; «0» o «mucho» no se aceptan. «Lechuga» con cantidad 1 y sin unidad se acepta. Si existe «Tarta de zapallo», guardar otra receta «tarta de zapállo » da «Ya hay una receta «Tarta de zapallo».». Con «Limón» como ingrediente de «Limonada», buscar «limon» muestra «Limonada». Porciones «4» se muestra «Rinde 4 porciones»; «0», «1,5» y «60» no se aceptan. Ana edita «Tarta de zapallo» (porciones 4, carbohidratos por porción 30, nota «Horno fuerte») y cambia los carbohidratos por porción a 35. Mientras tanto Agus guarda la receta con porciones 6 y carbohidratos por porción 28. El formulario de Ana pasa a porciones 6 (solo lo cambió Agus), conserva carbohidratos por porción 35 (los dos lo cambiaron) y muestra «Otro miembro cambió esta receta.». Si Ana guarda, la receta queda con porciones 6 y carbohidratos por porción 35.
 
 ## Pantallas
 
@@ -132,11 +152,11 @@ Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantida
 | Crear un grupo | Quien no tiene grupo | Campo del nombre y botón para crear; error si el nombre no cumple las reglas del nombre |
 | Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
 | Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
-| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), carbohidratos y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |
-| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7 y «¿Descartar los cambios?» |
+| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista si la borró otro miembro |
+| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |
 
 ## Sincronización
 
 - La lista de miembros, el link de invitación y el permiso de sacar se actualizan sin recargar cuando otro miembro los cambia, para que nadie comparta un link que ya no sirve.
-- Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista y en la receta abierta (sección 7).
+- Las recetas se actualizan sin recargar cuando otro miembro las agrega, edita o borra, en la lista, en la receta abierta y en el formulario de edición abierto (sección 7).
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
