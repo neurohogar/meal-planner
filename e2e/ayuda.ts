@@ -43,7 +43,8 @@ export async function entra(page: Page, quien: Persona, clave = CLAVE): Promise<
 export async function abreYEntra(page: Page, quien: Persona): Promise<void> {
   await page.goto('/')
   await entra(page, quien)
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
+  // Sin grupo se ve «Cerrar sesión»; con grupo, la pestaña Recetas.
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' }).or(page.getByRole('searchbox', { name: 'Buscar' }))).toBeVisible()
 }
 
 export async function creaGrupo(page: Page, nombre: string): Promise<void> {
