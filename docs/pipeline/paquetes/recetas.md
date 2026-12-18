@@ -24,6 +24,9 @@
 - D18 (2026-12-18, analyst): los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Si dos personas editan la misma receta, queda lo último que se guardó. Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda. Porque el diseño pide ver los cambios del otro sin recargar y nadie tiene que guardar algo que ya no existe.
 - D19 (2026-12-18, analyst): quien tiene grupo, al abrir la app, ve la pestaña Recetas. La pantalla del grupo se abre desde el encabezado. Después de crear un grupo o unirse se sigue viendo la pantalla del grupo (S11). La barra de abajo muestra solo las pestañas que ya existen. Porque el diseño pone la pantalla del grupo en el encabezado y Recetas es la primera pestaña que llega.
 - D20 (2026-12-18, analyst): no se muestra quién cargó ni cuándo se cambió una receta. Porque nadie lo pidió y dentro del grupo no hay permisos distintos.
+- D21 (2026-12-18, usuario), a P1 «¿Puede haber dos recetas con el mismo nombre en un grupo?»: «No (Recomendada)». Se comparan sin mayúsculas, acentos ni espacios de los bordes; si ya existe, al guardar sale «Ya hay una receta «X».».
+- D22 (2026-12-18, usuario), a P2 «¿En qué busca el buscador de la pestaña Recetas?»: «Nombre, ingredientes y nota».
+- D23 (2026-12-18, usuario), a P3 «Al escribir un ingrediente o una unidad, ¿la app sugiere los que ya se usan en otras recetas del grupo?»: «Sí, sugiere (Recomendada)». Se sugieren mientras se escribe, pero se puede escribir cualquier cosa.
 
 ## Artifacts
 
