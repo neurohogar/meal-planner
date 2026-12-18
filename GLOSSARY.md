@@ -25,3 +25,11 @@ _Avoid_: Carbohidratos de la receta, HC
 **Comida**:
 El almuerzo o la cena de un día del calendario. Puede tener varias recetas.
 _Avoid_: Plato, menú
+
+**Día**:
+Una fecha del calendario del grupo, con su almuerzo y su cena. Tocarlo abre su detalle.
+_Avoid_: Jornada
+
+**Personas**:
+Para cuántas personas es una comida del calendario. Es un dato opcional, de 1 a 50.
+_Avoid_: Comensales, raciones
