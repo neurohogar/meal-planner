@@ -71,6 +71,7 @@
 - D27 (2026-12-18, analyst): la «cantidad» que destilda un ítem (D20) es la que se ve después del nombre: el número ya redondeado (D25) junto con el «y más» (D26). Si eso cambia por cualquier causa (agregar o quitar recetas de una comida, cambiar Personas o Porciones, editar los ingredientes de una receta), el ítem se destilda, aunque el cambio lo haya hecho quien lo tildó y aunque la cantidad baje; aparecer o desaparecer «y más» también cuenta. Si lo que se ve no cambia (por ejemplo, se cambió solo una mayúscula del nombre, o un ajuste que redondeado da lo mismo), el tilde queda. Un ítem sin cantidad («Ajo») no tiene cantidad que cambie: queda tildado mientras siga en la lista. Un ítem que desaparece de la lista y vuelve en el mismo rango vuelve tildado solo si se ve con la misma cantidad que cuando se tildó. Al destildarse no sale ningún aviso. Porque quien tilda confirma lo que vio, la regla tiene que ser la misma para todos los cambios y la app no pone avisos.
 - D28 (2026-12-18, analyst): el orden alfabético (D21) es por el nombre que se ve, sin distinguir mayúsculas ni acentos, como la lista de recetas (§7). Si dos ítems tienen el mismo nombre con unidades distintas, va primero el que no tiene unidad y después los demás por orden alfabético de la unidad. Primero van todos los ítems sin tildar y después todos los tildados, cada parte en ese orden. Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo a mano o por D27, vuelve a su lugar entre los pendientes. Los tildados se ven tachados. Porque hace falta un orden fijo para los empates y lo que se tilda tiene que salir de la vista de lo que falta.
 - D29 (2026-12-18, analyst): con D19, «Esta semana» y «Este mes» incluyen los días ya pasados del rango, y la lista no cambia de un día al otro mientras el rango sea el mismo. «Semana que viene» y «Elegir fechas» no cambian. Porque los rangos se definen por sus fechas (D4) y así los tildes duran todo el rango (D13).
+- D30 (2026-12-18, usuario), a «Tenés «Ajo» sin cantidad tildado y otra receta agrega «Ajo 1»: ahora se ve «Ajo 1 y más». ¿El ajo se destilda?»: «A». Se destilda: cambió lo que se ve. Resuelve el choque entre S27 y S28.
 
 ## Artifacts
 
@@ -218,3 +219,4 @@ Resultados.
 ## Log
 
 - L1 (2026-12-18): «si», respondiendo a «¿Seguimos con compras?».
+- L2 (2026-12-18): «si, A», a «¿Aprobás los escenarios? Decime también A o B para el ajo.». Aprueba los 34 escenarios y `qa/compras.md`, con el rango de un día «Del 13 al 13 de diciembre» y el tilde guardado por fechas.
