@@ -57,7 +57,8 @@ const NUMERO = /^-?\d+(?:[.,]\d+)?$/
  */
 function sigueInvalido(campo: string, escritoCrudo: string): boolean {
   const texto = recortado(escritoCrudo)
-  const noEsNumero = /^\p{L}+$/u.test(texto)
+  // Letras solas, o algo que ni siquiera tiene forma de número (signos o espacios de más, dos separadores).
+  const noEsNumero = /^\p{L}+$/u.test(texto) || (texto !== '' && !/^-?\d*[.,]?\d*$/.test(texto))
   switch (campo) {
     case 'nombre':
       return texto.length === 0 || texto.length > 80
@@ -82,6 +83,103 @@ function sigueInvalido(campo: string, escritoCrudo: string): boolean {
       return false
   }
 }
+
+const BASE_DE_LA_RECETA: Record<string, string> = {
+  nombre: 'Tarta de zapallo',
+  porciones: '4',
+  'carbohidratos por porción': '30',
+  nota: 'Horno fuerte',
+}
+
+const ENTERO_CANONICO = /^(0|[1-9]\d{0,14})$/
+
+function textoLibre(texto: string, maximo: number, minimo = 1): boolean {
+  return texto === recortado(texto) && !/^·|·$/.test(texto) && [...texto].length >= minimo && [...texto].length <= maximo
+}
+
+/** Un valor que el campo acepta y que se lee igual al guardarlo (sin ceros de más ni espacios en los bordes). */
+function valido(campo: string, texto: string): boolean {
+  switch (campo) {
+    case 'nombre':
+      return textoLibre(texto, 80)
+    case 'porciones':
+      return ENTERO_CANONICO.test(texto) && Number(texto) >= 1 && Number(texto) <= 50
+    case 'carbohidratos por porción':
+      return ENTERO_CANONICO.test(texto)
+    case 'nota':
+      return textoLibre(texto, 1000)
+    case 'nombre del ingrediente':
+      return textoLibre(texto, 60)
+    case 'cantidad':
+      return /^([1-9]\d{0,8}|0[.,]\d*[1-9]\d*|[1-9]\d{0,8}[.,]\d+)$/.test(texto)
+    case 'unidad':
+      return textoLibre(texto, 20, 0)
+    default:
+      return false
+  }
+}
+
+type Ejemplo = Record<string, string>
+
+/**
+ * formulario-abierto: valores que el spec no ata a un número o un texto en particular. Un valor vale mientras
+ * sea válido en su campo y no cambie lo que la regla decide (qué campo está tocado, qué fila se queda).
+ */
+const VALORES_LIBRES: Record<string, Record<string, (ejemplo: Ejemplo, valor: string) => boolean>> = {
+  // S38: lo que escribe cada uno en carbohidratos por porción; solo importa que sean distintos de lo guardado y entre sí.
+  'formulario-abierto 1': {
+    de_quien_edita: (e, v) => valido('carbohidratos por porción', v) && v !== '30' && v !== e.carbohidratos_del_otro,
+    carbohidratos_del_otro: (e, v) => valido('carbohidratos por porción', v) && v !== '30' && v !== e.de_quien_edita,
+  },
+  // S39: cada campo por separado; si los dos tocaron el mismo, el del otro no se ve.
+  'formulario-abierto 2': {
+    de_quien_edita: (e, v) =>
+      e.campo_de_quien_edita !== e.campo_del_otro && valido(e.campo_de_quien_edita, v) && v !== BASE_DE_LA_RECETA[e.campo_de_quien_edita],
+    del_otro: (e, v) => e.campo_de_quien_edita === e.campo_del_otro && valido(e.campo_del_otro, v),
+  },
+  // S40: lo que escribe el otro no se ve si quien edita dejó el campo distinto de lo guardado.
+  'formulario-abierto 3': {
+    del_otro: (e, v) => e.deja !== BASE_DE_LA_RECETA.nota && valido('nota', v),
+  },
+  // S41: quien edita está tocado mientras quede distinto de lo que trajo la actualización.
+  'formulario-abierto 4': {
+    primero_del_otro: (e, v) => valido('carbohidratos por porción', v) && v !== e.deja,
+    segundo_del_otro: (e, v) => valido('carbohidratos por porción', v) && e.deja !== e.primero_del_otro,
+  },
+  // S43: la fila que tocaron los dos queda como la dejó quien edita.
+  'formulario-abierto 6': {
+    nombre_del_otro: (_e, v) => valido('nombre del ingrediente', v),
+    cantidad_del_otro: (_e, v) => valido('cantidad', v),
+    unidad_del_otro: (_e, v) => valido('unidad', v),
+  },
+  // S45: la fila que quitó quien edita sigue quitada, cambie lo que cambie el otro.
+  'formulario-abierto 10': {
+    nombre_del_otro: (_e, v) => valido('nombre del ingrediente', v),
+    cantidad_del_otro: (_e, v) => valido('cantidad', v),
+  },
+  'formulario-abierto 11': { nota_del_otro: (_e, v) => valido('nota', v) && v !== BASE_DE_LA_RECETA.nota },
+  'formulario-abierto 13': { nota_del_otro: (_e, v) => valido('nota', v) && v !== BASE_DE_LA_RECETA.nota },
+  // S49: lo que quien edita escribió se pierde si descarta, con tal de que sea un cambio.
+  'formulario-abierto 14': {
+    de_quien_edita: (e, v) =>
+      valido(e.campo_de_quien_edita, v) && v !== BASE_DE_LA_RECETA[e.campo_de_quien_edita] && !(e.campo_de_quien_edita === 'porciones' && v === '6'),
+  },
+  // S3, S34: los carbohidratos por porción no tienen límite.
+  'receta-nueva 1': { carbohidratos: (_e, v) => valido('carbohidratos por porción', v) },
+  'receta-nueva 13': { carbohidratos: (_e, v) => valido('carbohidratos por porción', v) },
+  // S21, S22: el nombre que escribe el otro es uno cualquiera, y se ve tal cual.
+  'recetas-del-grupo 5': { nombre: (_e, v) => valido('nombre', v) },
+  // S50: si falla agregar, el nombre que se quería agregar no cambia lo que pasa.
+  'recetas-del-grupo 8': {
+    accion: (_e, v) => {
+      const nombre = /^agregar la receta "(.+)"$/.exec(v)?.[1]
+      return nombre !== undefined && valido('nombre', nombre) && clave(nombre) !== clave('Limonada')
+    },
+  },
+}
+
+/** S12, S17: el buscador y las sugerencias no distinguen mayúsculas ni acentos. */
+const BUSCAN_SIN_DISTINGUIR = new Set(['lista-de-recetas 4', 'sugerencias 1', 'sugerencias 2', 'sugerencias 3', 'sugerencias 5'])
 
 const CAMPOS_DEL_FORMULARIO = ['nombre', 'porciones', 'carbohidratos por porción', 'nota', 'nombre del ingrediente', 'cantidad', 'unidad']
 
@@ -114,10 +212,15 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
       return key === 'escrito' && clave(mutated) === clave('Tarta de zapallo')
     case 'formulario-abierto:formulario-abierto 14':
       // S38, S49: quien edita cambió otro campo del formulario.
-      return key === 'campo_de_quien_edita' && CAMPOS_DEL_FORMULARIO.includes(mutated)
+      if (key === 'campo_de_quien_edita') return CAMPOS_DEL_FORMULARIO.includes(mutated)
+      break
     default:
-      return false
+      break
   }
+  if (escenario !== undefined && BUSCAN_SIN_DISTINGUIR.has(escenario) && key === 'texto') {
+    return clave(mutated) === clave(ejemplo.texto ?? '\u0000')
+  }
+  return VALORES_LIBRES[escenario ?? '']?.[key]?.(ejemplo, mutated) ?? false
 }
 
 export function isEquivalent(feature: Feature, candidate: Candidato): boolean {

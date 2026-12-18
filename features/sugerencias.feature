@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=eb063074180213f1cfb2e5766be4369e32f6269ebab0bdcd22718d56da2ea1f9
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-18T16:11:55.051204762Z","feature_name":"sugerencias","feature_path":"features/sugerencias.feature","background_hash":"3a67cdf556781afbf975336ff5cec6f6d49ca068420e73e1557a1d079a9bb6cb","implementation_hash":"sha256:6f7a904673f62ce35200277a8c5661277e7025d8e9e149a6bfc370e51d0472dd","scenarios":[{"index":0,"name":"sugerencias 1","scenario_hash":"0edf25f5b22cb8598817adea65cd7ec1155f6a60fd86ca5d9809b231ebb4ac6b","mutation_count":16,"result":{"Total":16,"Killed":16,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:55.051204762Z"},{"index":1,"name":"sugerencias 2","scenario_hash":"ba5a81d153382ea741a37d7efee30fbc56f5386f42afc36db4190d1ac7d2eb3b","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:55.051204762Z"},{"index":2,"name":"sugerencias 3","scenario_hash":"2e8bd5350ccd8034de1489ef5462fe6a2a2929c4138e7026a91f304f368c6b00","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:55.051204762Z"},{"index":4,"name":"sugerencias 5","scenario_hash":"deffe602633c8799f5e2b8ffaaf1a177332b29dadf31d78608ab1e9740bc1dee","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:55.051204762Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: sugerencias
   Al escribir el nombre de un ingrediente o una unidad, la app sugiere los que ya se usan en las recetas del grupo.
   Todas las personas ya entraron con Google.

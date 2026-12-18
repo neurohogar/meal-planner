@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=082f2000919de896672c31e22f36008940649221b17e073f9c555069131f6f2f
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-18T16:04:54.740987932Z","feature_name":"nombre-unico","feature_path":"features/nombre-unico.feature","background_hash":"b54365b1a4bcb60e711e534958074e852868f26f6f9520e70fa19c2cfb941017","implementation_hash":"sha256:7e073a46ee28e92d0448744c8cb3964dd6184b9564e87e2e2f44583003cd7370","scenarios":[{"index":2,"name":"nombre-unico 3","scenario_hash":"f029d1fadc1bab225f0ddccc11d97a0e3238803882efb8ad8d493dded68675ba","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:04:54.740987932Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: nombre-unico
   No hay dos recetas con el mismo nombre en un grupo.
   Todas las personas ya entraron con Google. En los ejemplos, «·» es un espacio.

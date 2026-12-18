@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=b32cf66a11f21047b33cb026e0271351cdd1ab8256d809be30643c9ca9cab1c0
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-18T16:11:52.772070863Z","feature_name":"lista-de-recetas","feature_path":"features/lista-de-recetas.feature","background_hash":"1ed22c4783726433ff12fbb9851dd8099a88b72434037760e6430c14e32d69dc","implementation_hash":"sha256:925172081e22254694569917af5d2498c332378b2b2d38f3479a9039e79e4a8b","scenarios":[{"index":1,"name":"lista-de-recetas 2","scenario_hash":"84a4f6e6e41b692e3e0f8f65da492a1fa31f4ce5c5f26988bd2c22d7677aa922","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:52.772070863Z"},{"index":3,"name":"lista-de-recetas 4","scenario_hash":"13a6bf47271e973921aed5579ef870c75dffc44ac2a6a2f8b2f8d59b3f91dbee","mutation_count":9,"result":{"Total":9,"Killed":9,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:52.772070863Z"},{"index":4,"name":"lista-de-recetas 5","scenario_hash":"c036287b103af64c38bef8b6d1e2a7fe11e9f5a7e7bb0b95cf1634a439399c4c","mutation_count":14,"result":{"Total":14,"Killed":14,"Survived":0,"Errors":0},"tested_at":"2026-12-18T16:11:52.772070863Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: lista-de-recetas
   La pestaña Recetas: la lista, el buscador y abrir una receta.
   Todas las personas ya entraron con Google.

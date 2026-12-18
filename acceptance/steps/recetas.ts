@@ -549,7 +549,12 @@ export function veLasSugerencias(w: World, persona: string, lista: string): void
 export function veUnaSolaSugerencia(w: World, persona: string, lista: string): void {
   const vistas = sugeridas(w, persona)
   assert.equal(vistas.length, 1)
-  assert.ok(lista.split(', ').includes(vistas[0]), `"${vistas[0]}" no es una de: ${lista}`)
+  const campo = vista(w, persona).sugiriendo!
+  const guardados = recetasDeLaPersona(w, persona).flatMap((r) => r.ingredientes.map((i) => i[campo]))
+  const opciones = lista.split(', ')
+  // Cada una de las que se nombran está guardada en alguna receta: la lista no puede inventar opciones.
+  for (const opcion of opciones) assert.ok(guardados.includes(opcion), `"${opcion}" no está guardada en ninguna receta`)
+  assert.ok(opciones.includes(vistas[0]), `"${vistas[0]}" no es una de: ${lista}`)
 }
 
 export function noPuedeReordenar(w: World, persona: string): void {
