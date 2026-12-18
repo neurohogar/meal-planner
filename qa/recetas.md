@@ -7,7 +7,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - Cada flujo empieza con la base limpia: ninguna persona tiene grupo ni sesión abierta.
 - Personas de prueba: **Ana**, **Beto**, **Caro** y **Dani**. Cada una usa su propio celular: un navegador con su propia sesión.
 - «Entra» quiere decir: en la pantalla de entrada, completar el mail y la contraseña de prueba y confirmar. Ese formulario existe solo en modo qa.
-- «Ana y Beto en «Casa»» quiere decir: Ana entra y crea «Casa», copia el link y Beto, después de entrar, lo abre. Los dos recargan y quedan en la pestaña Recetas.
+- «Ana y Beto en «Casa»» quiere decir: Ana entra y crea «Casa», copia el link y Beto, después de entrar, lo abre. Los dos recargan, ven la pestaña Calendario y tocan «Recetas» en la barra de navegación: quedan en la pestaña Recetas.
 - «Agrega la receta X» quiere decir: en la pestaña Recetas toca «+», escribe X en el nombre y toca «Guardar».
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
 - «Toca «Editar» en X» quiere decir: abre X desde la lista y toca «Editar».
@@ -18,12 +18,13 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 ## Flujo 1: la pestaña Recetas y el encabezado
 
 1. Ana entra y crea «Casa». Ve la pantalla del grupo, como antes.
-2. Ana recarga. Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas.» y el botón «+».
-3. La barra de navegación (fija abajo en celular) muestra solo la pestaña Recetas: no hay Calendario ni Compras.
-4. Ana toca el grupo en el encabezado. Ve la pantalla de «Casa», con ella como miembro y el link. Vuelve a la pestaña Recetas desde la barra.
-5. Ana copia el link. Beto entra y lo abre. Ve la pantalla de «Casa», no la pestaña Recetas.
-6. Beto recarga. Ve la pestaña Recetas, vacía.
-7. Ana cierra la app y la abre en otra pestaña del navegador. Ve la pestaña Recetas sin volver a entrar.
+2. Ana recarga. Ve la pestaña Calendario (`qa/calendario.md`), no la pestaña Recetas.
+3. La barra de navegación (fija abajo en celular) muestra dos pestañas: «Calendario» a la izquierda y «Recetas» a la derecha. No hay «Compras».
+4. Ana toca «Recetas». Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas.» y el botón «+».
+5. Ana toca el grupo en el encabezado. Ve la pantalla de «Casa», con ella como miembro y el link. Toca «Recetas» en la barra y vuelve a la pestaña Recetas.
+6. Ana copia el link. Beto entra y lo abre. Ve la pantalla de «Casa», no una pestaña.
+7. Beto recarga. Ve la pestaña Calendario. Toca «Recetas»: ve la pestaña Recetas, vacía.
+8. Ana cierra la app y la abre en otra pestaña del navegador. Ve la pestaña Calendario sin volver a entrar.
 
 ## Flujo 2: agregar una receta completa
 
@@ -124,8 +125,8 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 ## Flujo 10: quien no es del grupo
 
 1. Ana y Beto en «Casa». Ana agrega «Limonada».
-2. Caro entra y crea «Oficina». Recarga: ve la pestaña Recetas con «Todavía no hay recetas.». Busca «limo»: no ve «Limonada».
-3. Dani entra y no crea ningún grupo. Ve la pantalla sin grupo, sin pestaña Recetas.
+2. Caro entra y crea «Oficina». Recarga: ve la pestaña Calendario. Toca «Recetas»: ve «Todavía no hay recetas.». Busca «limo»: no ve «Limonada».
+3. Dani entra y no crea ningún grupo. Ve la pantalla sin grupo, sin barra de navegación: no hay pestaña Calendario ni Recetas.
 4. Beto, que no creó «Casa», agrega «Tarta de zapallo», edita «Limonada» y borra «Tarta de zapallo»: todo se guarda igual que para Ana.
 
 ## Flujo 11: si falla, no cambia nada
@@ -133,7 +134,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 1. Ana y Beto en «Casa». Ana agrega «Limonada».
 2. Ana toca «+», escribe «Tarta de zapallo», se queda sin conexión y toca «Guardar». Ve un aviso de que no se pudo hacer.
 3. Sin conexión, abre «Limonada», toca «Editar», cambia el nombre a «Jugo» y guarda: el mismo aviso. Toca «Borrar» y confirma: el mismo aviso.
-4. Vuelve la conexión y Ana recarga. La lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.
+4. Vuelve la conexión y Ana recarga: ve la pestaña Calendario. Toca «Recetas»: la lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.
 
 ## Flujo 12: el formulario abierto cuando otro miembro guarda la misma receta
 

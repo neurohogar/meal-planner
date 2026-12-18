@@ -60,11 +60,11 @@ Feature: crear-desde-el-buscador
     And las recetas de "Casa" son: <recetas>
 
     Examples:
-      | texto          | nombre             | guardada           | recetas                                       |
-      | Milanesas      | Milanesas          | Milanesas          | Ensalada, Milanesas, Tarta de zapallo         |
-      | pollo al HORNO | pollo al HORNO     | pollo al HORNO     | Ensalada, pollo al HORNO, Tarta de zapallo    |
+      | texto          | nombre             | guardada           | recetas                                        |
+      | Milanesas      | Milanesas          | Milanesas          | Ensalada, Milanesas, Tarta de zapallo          |
+      | pollo al HORNO | pollo al HORNO     | pollo al HORNO     | Ensalada, pollo al HORNO, Tarta de zapallo     |
       | Milanesas      | Milanesas de carne | Milanesas de carne | Ensalada, Milanesas de carne, Tarta de zapallo |
-      | ··Ñoquis··     | ··Ñoquis··         | Ñoquis             | Ensalada, Ñoquis, Tarta de zapallo            |
+      | ··Ñoquis··     | ··Ñoquis··         | Ñoquis             | Ensalada, Ñoquis, Tarta de zapallo             |
 
   # crear-desde-el-buscador 5: «Crear «texto»» también sirve en la cena
   Scenario: crear-desde-el-buscador 5
@@ -135,6 +135,6 @@ Feature: crear-desde-el-buscador
     And las recetas de "Casa" son: Ensalada, Tarta de zapallo
 
     Examples:
-      | nombre           | mensaje                                |
-      | ensalada         | Ya hay una receta «Ensalada».          |
+      | nombre           | mensaje                               |
+      | ensalada         | Ya hay una receta «Ensalada».         |
       | TARTA DE ZAPÁLLO | Ya hay una receta «Tarta de zapallo». |

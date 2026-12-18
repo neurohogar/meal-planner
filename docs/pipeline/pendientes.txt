@@ -1,0 +1,10 @@
+mes
+dia
+agregar-a-una-comida
+crear-desde-el-buscador
+personas
+calendario-del-grupo
+recetas-del-grupo
+entrar
+invitacion
+lista-de-recetas

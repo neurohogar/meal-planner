@@ -88,9 +88,9 @@ Feature: calendario-del-grupo
     And Beto ve Personas del almuerzo: 4
 
     Examples:
-      | se_va                |
-      | sale del grupo       |
-      | se pasa a "Oficina"  |
+      | se_va               |
+      | sale del grupo      |
+      | se pasa a "Oficina" |
 
   # calendario-del-grupo 6: si el grupo se borra, sus días se borran con él
   Scenario Outline: calendario-del-grupo 6
@@ -103,9 +103,9 @@ Feature: calendario-del-grupo
     And no queda ningún día de "Oficina"
 
     Examples:
-      | se_va             |
-      | sale del grupo    |
-      | se pasa a "Casa"  |
+      | se_va            |
+      | sale del grupo   |
+      | se pasa a "Casa" |
 
   # calendario-del-grupo 7: si falla agregar, quitar, cambiar las personas o crear una receta desde el buscador, se avisa y no cambia nada
   Scenario Outline: calendario-del-grupo 7
@@ -119,10 +119,10 @@ Feature: calendario-del-grupo
     And las recetas de "Casa" son: Ensalada, Milanesas, Tarta de zapallo
 
     Examples:
-      | accion                                       |
-      | agregar "Ensalada" en el almuerzo            |
-      | quitar "Tarta de zapallo" del almuerzo       |
-      | escribir "6" en Personas del almuerzo        |
+      | accion                                        |
+      | agregar "Ensalada" en el almuerzo             |
+      | quitar "Tarta de zapallo" del almuerzo        |
+      | escribir "6" en Personas del almuerzo         |
       | crear "Ñoquis" desde el buscador del almuerzo |
 
   # calendario-del-grupo 8: lo que cambia otro miembro aparece sin recargar en el mes que se está mirando

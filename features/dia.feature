@@ -18,20 +18,20 @@ Feature: dia
     And Ana ve en el detalle el almuerzo y después la cena
 
     Examples:
-      | fecha                   | titulo                     |
-      | 17 de diciembre de 2026 | Jueves 17 de diciembre     |
-      | 1 de enero de 2027      | Viernes 1 de enero         |
-      | 6 de febrero de 2027    | Sábado 6 de febrero        |
-      | 7 de marzo de 2027      | Domingo 7 de marzo         |
-      | 12 de abril de 2027     | Lunes 12 de abril          |
-      | 19 de mayo de 2027      | Miércoles 19 de mayo       |
-      | 24 de junio de 2027     | Jueves 24 de junio         |
-      | 2 de julio de 2027      | Viernes 2 de julio         |
-      | 14 de agosto de 2027    | Sábado 14 de agosto        |
-      | 2 de septiembre de 2026 | Miércoles 2 de septiembre  |
-      | 28 de octubre de 2026   | Miércoles 28 de octubre    |
-      | 3 de noviembre de 2026  | Martes 3 de noviembre      |
-      | 29 de febrero de 2028   | Martes 29 de febrero       |
+      | fecha                   | titulo                    |
+      | 17 de diciembre de 2026 | Jueves 17 de diciembre    |
+      | 1 de enero de 2027      | Viernes 1 de enero        |
+      | 6 de febrero de 2027    | Sábado 6 de febrero       |
+      | 7 de marzo de 2027      | Domingo 7 de marzo        |
+      | 12 de abril de 2027     | Lunes 12 de abril         |
+      | 19 de mayo de 2027      | Miércoles 19 de mayo      |
+      | 24 de junio de 2027     | Jueves 24 de junio        |
+      | 2 de julio de 2027      | Viernes 2 de julio        |
+      | 14 de agosto de 2027    | Sábado 14 de agosto       |
+      | 2 de septiembre de 2026 | Miércoles 2 de septiembre |
+      | 28 de octubre de 2026   | Miércoles 28 de octubre   |
+      | 3 de noviembre de 2026  | Martes 3 de noviembre     |
+      | 29 de febrero de 2028   | Martes 29 de febrero      |
 
   # dia 2: cada comida muestra sus recetas en el orden en que se agregaron, los días pasados igual que los futuros, y desde el detalle se vuelve al mes que se estaba mirando, sin pasar a otro día
   Scenario Outline: dia 2
@@ -96,9 +96,9 @@ Feature: dia
     And las recetas de "Casa" son: <recetas>
 
     Examples:
-      | receta           | queda                                                 | recetas                     |
-      | Tarta de zapallo | Almuerzo: Ensalada                                    | Ensalada, Milanesas         |
-      | Ensalada         | Almuerzo: Tarta de zapallo / Cena: Tarta de zapallo   | Milanesas, Tarta de zapallo |
+      | receta           | queda                                               | recetas                     |
+      | Tarta de zapallo | Almuerzo: Ensalada                                  | Ensalada, Milanesas         |
+      | Ensalada         | Almuerzo: Tarta de zapallo / Cena: Tarta de zapallo | Milanesas, Tarta de zapallo |
 
   # dia 6: la cruz quita la receta de esa comida sin pedir confirmación; la receta sigue en el grupo y en los demás días
   Scenario Outline: dia 6
@@ -113,7 +113,7 @@ Feature: dia
     And las recetas de "Casa" son: Ensalada, Milanesas, Tarta de zapallo
 
     Examples:
-      | fecha                   | receta           | comida      | queda                                         |
-      | 17 de diciembre de 2026 | Tarta de zapallo | el almuerzo | Almuerzo: Ensalada / Cena: Tarta de zapallo   |
-      | 3 de noviembre de 2026  | Tarta de zapallo | la cena     | Almuerzo: Tarta de zapallo, Ensalada          |
+      | fecha                   | receta           | comida      | queda                                               |
+      | 17 de diciembre de 2026 | Tarta de zapallo | el almuerzo | Almuerzo: Ensalada / Cena: Tarta de zapallo         |
+      | 3 de noviembre de 2026  | Tarta de zapallo | la cena     | Almuerzo: Tarta de zapallo, Ensalada                |
       | 5 de enero de 2027      | Ensalada         | el almuerzo | Almuerzo: Tarta de zapallo / Cena: Tarta de zapallo |

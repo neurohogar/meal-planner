@@ -68,8 +68,8 @@ Feature: mes
     Then Ana ve el mes "Diciembre 2026"
 
     Examples:
-      | flecha | veces | mirado         |
-      | ▶      | 2     | Febrero 2027   |
+      | flecha | veces | mirado          |
+      | ▶      | 2     | Febrero 2027    |
       | ◀      | 3     | Septiembre 2026 |
 
   # mes 4: «hoy» es la fecha del dispositivo: si cambia, al volver a abrir la app se ve el mes de la fecha nueva
@@ -96,11 +96,11 @@ Feature: mes
     And Ana ve en la grilla la última semana: <ultima>
 
     Examples:
-      | hoy                     | semanas | primera                   | ultima                     |
-      | 17 de diciembre de 2026 | 5       | -, -, 1, 2, 3, 4, 5       | 27, 28, 29, 30, 31, -, -   |
-      | 10 de febrero de 2026   | 4       | 1, 2, 3, 4, 5, 6, 7       | 22, 23, 24, 25, 26, 27, 28 |
-      | 5 de agosto de 2026     | 6       | -, -, -, -, -, -, 1       | 30, 31, -, -, -, -, -      |
-      | 29 de febrero de 2028   | 5       | -, -, 1, 2, 3, 4, 5       | 27, 28, 29, -, -, -, -     |
+      | hoy                     | semanas | primera             | ultima                     |
+      | 17 de diciembre de 2026 | 5       | -, -, 1, 2, 3, 4, 5 | 27, 28, 29, 30, 31, -, -   |
+      | 10 de febrero de 2026   | 4       | 1, 2, 3, 4, 5, 6, 7 | 22, 23, 24, 25, 26, 27, 28 |
+      | 5 de agosto de 2026     | 6       | -, -, -, -, -, -, 1 | 30, 31, -, -, -, -, -      |
+      | 29 de febrero de 2028   | 5       | -, -, 1, 2, 3, 4, 5 | 27, 28, 29, -, -, -, -     |
 
   # mes 6: en pantalla angosta, la lista de todos los días del mes con el nombre del día; en el mes actual arranca mostrando hoy
   Scenario Outline: mes 6
@@ -111,13 +111,13 @@ Feature: mes
     And Ana ve la lista arrancando en "<arranca>"
 
     Examples:
-      | hoy                     | cantidad | primero   | ultimo     | arranca    |
-      | 17 de diciembre de 2026 | 31       | Martes 1  | Jueves 31  | Jueves 17  |
-      | 1 de febrero de 2026    | 28       | Domingo 1 | Sábado 28  | Domingo 1  |
-      | 30 de agosto de 2026    | 31       | Sábado 1  | Lunes 31   | Domingo 30 |
-      | 29 de febrero de 2028   | 29       | Martes 1  | Martes 29  | Martes 29  |
-      | 19 de mayo de 2027      | 31       | Sábado 1  | Lunes 31   | Miércoles 19 |
-      | 2 de julio de 2027      | 31       | Jueves 1  | Sábado 31  | Viernes 2  |
+      | hoy                     | cantidad | primero   | ultimo    | arranca      |
+      | 17 de diciembre de 2026 | 31       | Martes 1  | Jueves 31 | Jueves 17    |
+      | 1 de febrero de 2026    | 28       | Domingo 1 | Sábado 28 | Domingo 1    |
+      | 30 de agosto de 2026    | 31       | Sábado 1  | Lunes 31  | Domingo 30   |
+      | 29 de febrero de 2028   | 29       | Martes 1  | Martes 29 | Martes 29    |
+      | 19 de mayo de 2027      | 31       | Sábado 1  | Lunes 31  | Miércoles 19 |
+      | 2 de julio de 2027      | 31       | Jueves 1  | Sábado 31 | Viernes 2    |
 
   # mes 7: la grilla y la lista muestran lo mismo: almuerzo y cena con los nombres completos en el orden en que se agregaron, nada para una comida sin recetas y nunca las personas
   Scenario Outline: mes 7

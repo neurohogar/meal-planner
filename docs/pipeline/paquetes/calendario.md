@@ -84,16 +84,180 @@
 
 ## Artifacts
 
+- Gherkin: `features/mes.feature` (S1, S5, S6, S13, S14, S15, S16, S17, S18, S19), `features/dia.feature` (S3, S5, S6, S7, S8, S10, S12, S20, S21, S22), `features/agregar-a-una-comida.feature` (S6, S7, S8, S23, S24, S25, S26), `features/crear-desde-el-buscador.feature` (S25, S27, S28, S29, S30), `features/personas.feature` (S8, S31, S32, S33, S34, S35), `features/calendario-del-grupo.feature` (S2, S3, S4, S8, S9, S10, S11, S30, S33, S35, S36, S37). Cambian por S1: `features/recetas-del-grupo.feature`, `features/entrar.feature`, `features/invitacion.feature` y `features/lista-de-recetas.feature`.
+- QA: `qa/calendario.md` (14 flujos). `qa/recetas.md` (Preparación, flujos 1, 10 y 11) y `qa/entrar-y-grupos.md` (Preparación, flujo 2 paso 9, flujo 8 pasos 1 y 6, flujo 9 paso 5) pasan a abrir en la pestaña Calendario.
+
+Cambios en features de otras features, por S1 (con grupo, al abrir la app se ve la pestaña Calendario en el mes actual):
+
+- `recetas-del-grupo 1`: al abrir se ve la pestaña Calendario en el mes actual, la barra de navegación muestra Calendario y Recetas, en ese orden, y la pestaña Recetas se abre tocándola.
+- `entrar 3`, `entrar 4` e `invitacion 2`: después de volver a abrir, de volver a entrar o de abrir el link del propio grupo se ve `la pestaña Calendario en el mes actual`.
+- `lista-de-recetas 1` a `5`: después de `Ana abre la app` se agrega `Ana toca la pestaña Recetas`.
+- Los cuatro vuelven a `docs/pipeline/pendientes.txt` hasta que `acceptance` conecte sus pasos nuevos. Los scripts de `e2e/` de entrar-y-grupos y recetas que recargan o vuelven a entrar y esperan la pestaña Recetas se ajustan a los QA nuevos: lo hace `qa`.
+
+Solo en QA, porque en Gherkin no aporta:
+
+- S4: que no se muestre quién agregó o quitó una receta (flujo 5, paso 12; flujo 11, paso 10).
+- S23: que el buscador filtre mientras se escribe, letra por letra (flujo 5, paso 3). Qué encuentra sí está en Gherkin.
+- S35 y S37: que el cambio llegue solo, sin recargar (flujo 11). Qué ve cada persona después sí está en Gherkin.
+- S9 y S30: la falla real, sin conexión (flujo 14).
+- S1: dónde va la barra de navegación según el ancho (flujo 1, paso 10; D39). En Gherkin se prueba el orden de las pestañas.
+- S17: que los nombres se vean completos, sin cortar, en la grilla (flujo 5, paso 11). En Gherkin se prueba con un nombre de 80 caracteres que el texto es el nombre entero (`mes 7`).
+
+Sin verificar en esta feature:
+
+- S34: que la importación de `seed/` deje Personas vacío. Lo verifica la feature de la importación.
+- S11: que al borrarse el grupo se borren sus días. En Gherkin, `no queda ningún día de "G"` lo prueba en memoria; en la base lo prueba el pgTAP de `ui`. Por la pantalla solo se ve que un grupo nuevo empieza vacío (flujo 13, paso 7).
+- S26: la carrera real de dos miembros agregando la misma receta a la vez y la de elegir una receta que otro acaba de borrar. En Gherkin están (`agregar-a-una-comida 6` y `7`); en la base las garantiza `ui`. QA no las puede provocar a mano.
+
+Cómo se leyó el spec donde no era literal:
+
+- Los meses se escriben «Enero» … «Diciembre», con «Septiembre» (no «Setiembre»). Los días, «Domingo» … «Sábado», con mayúscula al empezar el título; en la fecha completa el mes va en minúscula («Jueves 17 de diciembre»).
+- En un mes que no es el actual no hay ningún día marcado. «La lista arranca mostrando hoy» vale solo para el mes actual; en otros meses no se prueba dónde arranca.
+- Lo que muestra un día se anota con las comidas que tienen recetas: una comida sin recetas no se anota, porque en el mes no muestra nada. En el detalle las dos comidas están siempre, con su buscador y su campo Personas (`dia 1`), aunque no tengan recetas.
+- «Hoy» es una sola fecha para todas las personas del escenario. `hoy es F` también sirve en el medio de un escenario: la fecha del dispositivo cambia, y al volver a abrir la app se ve el mes nuevo (`mes 4`).
+- Si el grupo no tiene recetas y el buscador tiene texto, se ve «Todavía no hay recetas.» (como la lista de Recetas, que no cambia) y también «Crear «texto»», porque el buscador tiene texto y no muestra ningún resultado (`crear-desde-el-buscador 3`).
+- El spec no fija qué dice el buscador vacío cuando todas las recetas del grupo ya están en esa comida: no se prueba.
+- «Crear «texto»» y el mensaje usan el texto tal como se escribió, con mayúsculas, acentos y espacios. La regla de nombre único lo compara sin mayúsculas, acentos ni espacios de los bordes (`crear-desde-el-buscador 1`).
+- «Ese nombre no cuenta como cambio» (S28): cambiar el nombre que puso la app sí cuenta (`crear-desde-el-buscador 7`, fila `nombre`).
+- Con un error en Personas no se prueba qué queda escrito en el campo, solo que sale el error y lo guardado no cambia. Con una falla de cualquier acción no se prueba qué pantalla queda, solo el aviso y que no cambió nada.
+- La receta abierta desde el día, con «Editar» y «Guardar», vuelve a la receta (§7), y desde ahí volver lleva al detalle del día (`dia 4`).
+- «Si una persona sale» (S11) incluye pasarse a otro grupo (`calendario-del-grupo 5`); «si el grupo se borra» se prueba con la última persona que sale o se pasa a otro grupo (`calendario-del-grupo 6`).
+- Pantalla ancha y angosta son las de D39: desde 768 px de ancho, ancha.
+
 ### Traceability (@s ↔ test)
 
+- S1: recetas-del-grupo «recetas-del-grupo 1»; entrar «entrar 3, entrar 4»; invitacion «invitacion 1, invitacion 2»; mes «mes 1»; QA calendario flujo 1
+- S2: calendario-del-grupo «calendario-del-grupo 10, calendario-del-grupo 11»; recetas-del-grupo «recetas-del-grupo 7»
+- S3: calendario-del-grupo «calendario-del-grupo 4»; dia «dia 5»; QA calendario flujo 12
+- S4: calendario-del-grupo «calendario-del-grupo 1, calendario-del-grupo 2»; QA calendario flujos 5, 11 y 13
+- S5: mes «mes 7»; dia «dia 1, dia 2»
+- S6: mes «mes 7»; dia «dia 2»; agregar-a-una-comida «agregar-a-una-comida 1»
+- S7: agregar-a-una-comida «agregar-a-una-comida 1, agregar-a-una-comida 3, agregar-a-una-comida 7»; dia «dia 6»
+- S8: dia «dia 2, dia 6»; agregar-a-una-comida «agregar-a-una-comida 1»; personas «personas 1»; calendario-del-grupo «calendario-del-grupo 4»
+- S9: calendario-del-grupo «calendario-del-grupo 7»; QA calendario flujo 14
+- S10: calendario-del-grupo «calendario-del-grupo 3, calendario-del-grupo 4, calendario-del-grupo 8»; dia «dia 4»
+- S11: calendario-del-grupo «calendario-del-grupo 5, calendario-del-grupo 6»; pgTAP de `ui`
+- S12: dia «dia 3»
+- S13: mes «mes 1, mes 3, mes 4»
+- S14: mes «mes 2»
+- S15: mes «mes 1, mes 2»
+- S16: mes «mes 5»
+- S17: mes «mes 5, mes 7»; QA calendario flujo 5
+- S18: mes «mes 6»
+- S19: mes «mes 7»
+- S20: dia «dia 1, dia 2»
+- S21: dia «dia 3, dia 4, dia 5»
+- S22: dia «dia 6»
+- S23: agregar-a-una-comida «agregar-a-una-comida 1, agregar-a-una-comida 2»; QA calendario flujo 5
+- S24: agregar-a-una-comida «agregar-a-una-comida 1, agregar-a-una-comida 3»
+- S25: agregar-a-una-comida «agregar-a-una-comida 4, agregar-a-una-comida 5»; crear-desde-el-buscador «crear-desde-el-buscador 3»
+- S26: agregar-a-una-comida «agregar-a-una-comida 1, agregar-a-una-comida 6, agregar-a-una-comida 7»
+- S27: crear-desde-el-buscador «crear-desde-el-buscador 1, crear-desde-el-buscador 2, crear-desde-el-buscador 3»
+- S28: crear-desde-el-buscador «crear-desde-el-buscador 4, crear-desde-el-buscador 6, crear-desde-el-buscador 7»
+- S29: crear-desde-el-buscador «crear-desde-el-buscador 4, crear-desde-el-buscador 5, crear-desde-el-buscador 6, crear-desde-el-buscador 7»
+- S30: crear-desde-el-buscador «crear-desde-el-buscador 8, crear-desde-el-buscador 9»; calendario-del-grupo «calendario-del-grupo 7»
+- S31: personas «personas 1, personas 3»
+- S32: personas «personas 1, personas 2»
+- S33: personas «personas 4»; calendario-del-grupo «calendario-del-grupo 9»
+- S34: personas «personas 5»
+- S35: calendario-del-grupo «calendario-del-grupo 8, calendario-del-grupo 9»; personas «personas 5»; QA calendario flujo 11
+- S36: calendario-del-grupo «calendario-del-grupo 10»
+- S37: calendario-del-grupo «calendario-del-grupo 8, calendario-del-grupo 9»; QA calendario flujo 11
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/`
+
+Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las usan por igual el repositorio en memoria de `acceptance` y las pantallas de `ui`. Una fecha es un día del calendario (año, mes, día), sin hora; «hoy» lo recibe de afuera.
+
+**Rules**:
+- Pantalla (S1): con grupo, al abrir la app, al volver a entrar o al abrir el link del propio grupo, la pestaña Calendario; después de crear un grupo o unirse, la pantalla del grupo. Las pestañas que existen son Calendario y Recetas, en ese orden (cambian `PESTANAS` y `pantallaAlAbrir` de `src/core/pantalla.ts`).
+- El mes (S13 a S19): el mes actual sale de hoy; ◀ y ▶ restan y suman un mes, sin límite, cruzando años. Título «Mes AAAA» con el nombre en castellano («Septiembre»). Día marcado: hoy, solo si es de ese mes.
+- Grilla (S16, S17): las semanas del mes de domingo a sábado, con lugares vacíos antes del 1 y después del último día; 4, 5 o 6 semanas.
+- Lista (S18): todos los días del mes con «Díasemana N» («Jueves 17») y el día donde arranca, que es hoy en el mes actual.
+- Fecha completa del detalle (S20): «Jueves 17 de diciembre».
+- Un día (S5, S6, S7): almuerzo y cena, en ese orden, cada uno con sus recetas en el orden en que se agregaron. Agregar va al final y no repite una receta que ya está en esa comida (si ya está, queda una sola vez, sin error: S26). Quitar saca solo de esa comida.
+- Buscador de una comida (S23 a S25): las recetas de la lista de §7 (`recetasDeLaLista`) sin las que ya están en esa comida; el mensaje: sin recetas en el grupo, «Todavía no hay recetas.»; con texto y sin resultados, «No hay recetas con «texto».».
+- «Crear «texto»» (S27): aparece si el texto no está vacío, no hay resultados y ninguna receta del grupo choca con el texto por la regla de nombre único.
+- Formulario abierto desde «Crear» (S28): el nombre empieza con el texto tal como se escribió y el formulario se compara con eso para «¿Descartar los cambios?».
+- Personas (S31): vacío o un entero de 1 a 50, con las mismas reglas que Porciones; «0», «51», «1,5», «1.5», «-4» y «muchas» son un error.
+- Textos literales del spec: «Todavía no hay recetas.», «No hay recetas con «texto».», «Crear «texto»», «Esta receta se borró.», «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.», «¿Descartar los cambios?», «Diciembre 2026», «Jueves 17», «Jueves 17 de diciembre». El error de Personas lo escribe `core`.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/steps/`, `acceptance/equivalence.ts`
+
+**Features to connect**: `features/mes.feature`, `features/dia.feature`, `features/agregar-a-una-comida.feature`, `features/crear-desde-el-buscador.feature`, `features/personas.feature`, `features/calendario-del-grupo.feature`, `features/recetas-del-grupo.feature`, `features/entrar.feature`, `features/invitacion.feature`, `features/lista-de-recetas.feature`
+
+El repositorio en memoria suma «hoy» (una fecha para todo el escenario; sin `hoy es`, una fija), el calendario de cada grupo (por fecha, el almuerzo y la cena con sus recetas por id, en orden, y Personas) y, por persona, la pestaña Calendario con el mes que mira y el ancho de pantalla, el detalle del día abierto con el buscador abierto y su texto, y de dónde se abrió la receta o el formulario (la lista o un día). Toda decisión y todo texto salen de `core`; los pasos no repiten reglas. Lo que cambia una persona llega en el momento a lo que ven las demás del grupo (S35): el mes, el detalle abierto, Personas y la receta abierta desde un día (si se borra, vuelve al detalle con «Esta receta se borró.»). Los pasos son sincrónicos.
+
+**New steps** (`P` es una persona, `G` un grupo, `R` una receta, `F` una fecha «17 de diciembre de 2026»; cualquier valor puede venir de `Examples`; «·» es un espacio). `N` es la notación de un día: «Almuerzo: R, R / Cena: R», sin las comidas que no tienen recetas, o «nada».
+
+Estado inicial.
+- `hoy es F`: la fecha del dispositivo; también como acción en el medio del escenario.
+- `"G" tiene el F: N`: carga esas recetas, que ya están en el grupo, en ese orden.
+- `"G" tiene Personas del almuerzo del F: n` y `"G" tiene Personas de la cena del F: n`.
+- `P usa una pantalla ancha | angosta`.
+
+Acciones.
+- `P toca la pestaña Calendario | Recetas`.
+- `P toca "◀" n veces` y `P toca "▶" n veces`.
+- `P abre el día F`: en la pestaña Calendario, va al mes de F y toca F.
+- `P vuelve atrás`: del detalle al mes que miraba; de la receta abierta desde un día, al detalle.
+- `P toca "Editar"` y `P toca "Borrar"`: en la receta que está abierta. No son `P toca "Editar" en "R"`, que la abre desde la lista.
+- Se reusa `P toca la receta "R"`: con el detalle del día abierto, abre R desde el día.
+- `P toca la cruz de "R" en el almuerzo | en la cena` (en `dia 6` la comida viene de la columna `<comida>`: «el almuerzo» o «la cena»).
+- `P busca "T" en el almuerzo | en la cena`: abre el buscador de esa comida del detalle abierto y escribe T. No es `P busca "T"`, que es la lista de Recetas.
+- `P toca el resultado "R"`; `P toca el resultado "R" cuando Q ya la borró`: Q borra R justo antes y P la elige igual.
+- `P y Q agregan a la vez "R" en el almuerzo del F`.
+- `P toca "Crear «T»"`: abre el formulario de receta nueva desde esa comida. Después se reusan `P escribe … en el campo C`, `P toca "Guardar"`, `P toca "Cancelar"` y `P confirma`; «Guardar» y «Cancelar» vuelven al detalle del día.
+- `P escribe "T" en Personas del almuerzo | de la cena`: escribe y deja el campo; se guarda solo.
+- `P agrega "R" en el almuerzo | en la cena del F` y `P quita "R" del almuerzo | de la cena del F`: la acción completa; P queda en el detalle de F.
+- `P quiere V y la acción falla` (paso existente) con V nuevo, con el detalle abierto: `agregar "R" en el almuerzo`, `quitar "R" del almuerzo`, `escribir "n" en Personas del almuerzo`, `crear "T" desde el buscador del almuerzo` (crear y agregar, como una sola acción).
+- Se reusan `P abre la app`, `P cierra la app y la vuelve a abrir`, `P abre el grupo desde el encabezado`, `P edita "R" y escribe "T" en el campo C`, `P borra la receta "R"`, `P toca "Borrar" en "R"` y `P <se_va>` (`sale del grupo`, `se pasa a "G"`).
+
+Resultados.
+- `P ve la pestaña Calendario en el mes actual`: la pestaña Calendario, mirando el mes de hoy.
+- `P ve en la barra de navegación las pestañas: A, B`: en orden. Reemplaza a `P ve en la barra de abajo solo la pestaña Recetas`, que ya no se usa.
+- `P ve el mes "T"`: el título del mes que mira.
+- `P ve marcado como hoy: d | ningún día`.
+- `P no ve ningún botón para volver al mes actual`: según las acciones del mes de `core`.
+- `P ve en la grilla n semanas`; `P ve en la grilla la primera semana: d, d…` y `… la última semana: …`, de domingo a sábado, con «-» para un lugar vacío.
+- `P ve en la lista n días, de "A" a "B"`: todos los días del mes, seguidos; `P ve la lista arrancando en "T"`.
+- `P ve en el mes el F: N`: lo que muestra F en el mes que mira P. `P no ve Personas en el mes`.
+- `P ve el detalle del día "T"`: la pantalla del detalle, con esa fecha completa. `P ve en el detalle el almuerzo y después la cena`. `P no puede pasar al día anterior ni al siguiente`.
+- `P ve en el detalle: N`: las recetas del detalle abierto.
+- `P no ve en qué días está la receta`: la receta abierta no trae días.
+- `P ve el buscador cerrado`; `P ve los resultados: R, R… | ninguno`, en orden; `P ve la opción para crear: Crear «T» | ninguna`.
+- `P ve Personas del almuerzo: n | vacío` (y de la cena); `P ve un error en Personas del almuerzo` (y de la cena).
+- `en "G", el F tiene: N`; `en "G", Personas del almuerzo del F es: n | vacío` (y de la cena): lo guardado en el grupo.
+- `P no ve ningún día de "G"`: nada de lo que recibe P trae días de G. `no queda ningún día de "G"`: el grupo borrado no dejó días guardados.
+- Se reusan `P ve el mensaje "…"` («Todavía no hay recetas.», «No hay recetas con «texto».», «Ya hay una receta «X».», «Esta receta se borró.»), `P ve la pregunta "…"`, `P no ve ninguna pregunta ni aviso`, `P ve un aviso de que la acción falló`, `P ve la receta "R"`, `P ve los botones "Editar" y "Borrar"`, `P ve "T" en el campo C`, `P ve un error en el campo C`, `las recetas de "G" son: …`, `la receta "R" sigue como estaba`, `P ve la pestaña Recetas`, `P ve la pantalla del grupo "G"` y `el grupo "G" ya no existe`.
+
+**Notes**:
+- No escribir patrones `P <algo>` sueltos: `^(\S+) (<columna>|sale del grupo|se pasa a "…")$` ya existe y los capturaría; `P <se_va>` en `calendario-del-grupo 5` y `6` lo usa a propósito.
+- `P busca "T" en el almuerzo` no tiene que caer en `^(\S+) busca "(.*)"$`, ni `P escribe "T" en Personas …` en `… en el campo (.+)`. `P ve el mes "T"` no es `P ve el mensaje "…"`.
+- El runtime solo reemplaza una captura que sea entera un `<columna>`: `"Crear «<texto>»"`, `en <comida>` y `toca "<ida>" <veces> veces` necesitan patrones que acepten la columna en esa captura.
+- Al conectarlos, sacar de `docs/pipeline/pendientes.txt` los seis nuevos y `recetas-del-grupo`, `entrar`, `invitacion` y `lista-de-recetas`.
+- Mutaciones equivalentes para `acceptance/equivalence.ts`: las celdas que entran en el estado inicial y en el resultado a la vez (`dia 2` `<comidas>`, la fecha en `dia 6`, `agregar-a-una-comida 1`, `personas 1`) se matan solo si cruzan una regla (otro mes, otra fecha que no existe); en `personas 3`, las que siguen siendo inválidas; en `crear-desde-el-buscador 8`, las que siguen siendo inválidas en el mismo campo; en `mes 2`, `<veces>` cambia también la vuelta.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/`, `src/App.svelte`, `src/app.css`, `src/adapters/`, `supabase/migrations/`, `supabase/tests/`, `tests/hardening/estado.test.ts`, `tests/hardening/recetas.test.ts`
+
+**Visible behavior**: las pantallas «Pestaña Calendario» y «Detalle del día» de `docs/spec.md`, los cambios a «Receta» y «Agregar o editar receta» cuando se abren desde un día, la barra de navegación con Calendario y Recetas, y los recorridos de `qa/calendario.md`. Respeta el tema y la navegación de D39 y `AGENTS.md` (`<header class="encabezado">`, `<nav class="barra" aria-label="Pestañas">`). Las decisiones y los textos salen de `core`.
+
+**Rules**:
+- Navegación (S1): con grupo, al abrir la app, al volver a entrar o al abrir el link del propio grupo, la pestaña Calendario en el mes actual; después de crear un grupo o unirse, la pantalla del grupo. `tests/hardening/estado.test.ts` espera hoy la pestaña Recetas al iniciar con grupo: se actualiza a S1.
+- «Hoy» es la fecha del dispositivo, leída en un adaptador del navegador para que el reloj simulado de QA la cambie. El mes que se mira se recuerda mientras la app sigue abierta, también al pasar por Recetas o por la pantalla del grupo; al abrir de nuevo, el mes actual (S13).
+- Grilla desde 768 px de ancho y lista por debajo (S17 a S19, D39). En la lista, en el mes actual, hoy queda a la vista al abrir, con los días anteriores arriba.
+- La base garantiza las reglas; la pantalla sola no alcanza:
+  - Las comidas de cada día cuelgan del grupo con borrado en cascada (S11); las recetas de cada comida, de la comida y de la receta, también en cascada, para que borrar una receta la quite de todos sus días (S3, S10). Con Row Level Security, solo los miembros del grupo leen y cambian su calendario (S4).
+  - Una receta no puede estar dos veces en la misma comida: si dos miembros la agregan a la vez queda una sola, sin error (S26). Agregar una receta que ya no existe falla (S26). El orden de las recetas de una comida es el de llegada (S6).
+  - Personas es vacío o un entero de 1 a 50, también como restricción de la base (S31). Queda el último que se guardó (S34).
+  - Crear desde el buscador es una sola operación: crea la receta y la agrega al final de esa comida, o no hace nada (S30). Si el nombre se repite, el error de nombre único de §7.
+- Pruebas pgTAP en `supabase/tests/` para cada garantía: que alguien de otro grupo, alguien sin grupo y alguien sin sesión no lean ni cambien días; borrar una receta la quita de todos sus días; borrar el grupo borra sus días; la misma receta dos veces en una comida queda una; límites de Personas; crear y agregar a medias no deja nada.
+- Sincronización (S35 a S37): el mes, el detalle del día abierto y Personas se actualizan sin recargar con los cambios de los días y de las recetas. Si la receta abierta desde un día se borra, se vuelve a ese detalle con «Esta receta se borró.» y el formulario se descarta. Al recuperar la conexión o volver a la app se lee todo de nuevo.
+- Receta abierta desde un día (S21): volver, borrar y el formulario de «Crear» vuelven al detalle de ese día; `tests/hardening/recetas.test.ts` se ajusta solo donde la vuelta deja de ser siempre la lista.
+- Si una acción falla, la pantalla muestra el aviso de `core` y no muestra el cambio antes de que la base lo confirme (S9).
+- Personas se guarda al dejar el campo, sin botón (S32). El buscador filtra con cada letra (S23). El mes no muestra Personas (S19).
 
 ## Log
 

@@ -11,7 +11,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos.
 - «Sin conexión» es el modo sin conexión del navegador.
 - Ningún paso necesita cambiar la hora.
-- Con grupo, al abrir la app o recargar se ve la pestaña Recetas (`qa/recetas.md`). «Sigue en «Casa»» después de abrir o recargar quiere decir que ve la pestaña Recetas y que la pantalla de «Casa», abierta desde el encabezado, es la que dice el paso. Después de crear un grupo o unirse se ve directamente la pantalla del grupo.
+- Con grupo, al abrir la app, recargar, volver a entrar o abrir el link del propio grupo se ve la pestaña Calendario en el mes actual (`qa/calendario.md`). «Sigue en «Casa»» después de abrir o recargar quiere decir que ve la pestaña Calendario y que la pantalla de «Casa», abierta desde el botón del grupo en el encabezado, es la que dice el paso. Después de crear un grupo o unirse se ve directamente la pantalla del grupo.
 
 ## Flujo 1: entrar, crear un grupo y seguir adentro
 
@@ -35,7 +35,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 6. En la pantalla de Ana aparece Beto sin recargar.
 7. Caro entra, ve la pantalla sin grupo y después abre el mismo link. Queda en «Casa», sin ninguna pregunta.
 8. Ana y Beto ven aparecer a Caro sin recargar, en tercer lugar.
-9. Beto abre el link de «Casa». Ve la pantalla de «Casa», sin pregunta ni aviso, y los miembros siguen siendo tres.
+9. Beto abre el link de «Casa». Ve la pestaña Calendario, sin pregunta ni aviso. Toca el botón del grupo en el encabezado: la pantalla de «Casa» sigue con tres miembros.
 
 ## Flujo 3: nuevo link
 
@@ -100,12 +100,12 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 
 ## Flujo 8: cerrar sesión
 
-1. Ana crea «Casa» en su celular. Entra también desde un segundo dispositivo y ve «Casa».
+1. Ana crea «Casa» en su celular. Entra también desde un segundo dispositivo: ve la pestaña Calendario y, desde el botón del grupo en el encabezado, «Casa».
 2. Ana toca «Cerrar sesión» en el celular. Ve la pantalla de entrada.
 3. En el segundo dispositivo recarga: sigue adentro, en «Casa».
 4. En el celular de Ana, ahora en la pantalla de entrada, entra Beto (que no tiene grupo). Ve la pantalla sin grupo: no aparece «Casa», ni Ana en una lista, ni el link de invitación.
 5. Beto toca «Cerrar sesión». Ve la pantalla de entrada, sin nada de «Casa».
-6. Ana entra de nuevo en el celular. Ve «Casa», con ella como miembro y el mismo link.
+6. Ana entra de nuevo en el celular. Ve la pestaña Calendario. Toca el botón del grupo en el encabezado: ve «Casa», con ella como miembro y el mismo link.
 
 ## Flujo 9: sin conexión no cambia nada
 
@@ -113,7 +113,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 2. Vuelve la conexión y Ana abre la app. Sigue sin grupo.
 3. Ana crea «Casa» y Beto se suma con el link.
 4. Ana se queda sin conexión y prueba, una por una: «Nuevo link», «Sacar» junto a Beto (confirmando) y «Salir del grupo» (confirmando). Cada vez ve un aviso de que no se pudo hacer.
-5. Vuelve la conexión y Ana abre la app. Siguen Ana y Beto, con el mismo link, y Ana conserva «Sacar» junto a Beto.
+5. Vuelve la conexión y Ana abre la app: ve la pestaña Calendario. Toca el botón del grupo en el encabezado: siguen Ana y Beto, con el mismo link, y Ana conserva «Sacar» junto a Beto.
 
 ## Aparte: con Google de verdad
 
