@@ -15,10 +15,11 @@ Feature: tildes
   Background:
     Given el grupo "Casa" con Ana, Beto
     And hoy es 17 de diciembre de 2026
-    And "Casa" tiene las recetas: Tarta de zapallo, Ensalada, Tortilla
+    And "Casa" tiene las recetas: Tarta de zapallo, Ensalada, Tortilla, Pan de ajo
     And la receta "Tarta de zapallo" tiene los ingredientes: Zapallo (1 kg); Cebolla (300 g); Huevos (2); Ajo
     And la receta "Ensalada" tiene los ingredientes: Lechuga (1); Huevos; Ajo
     And la receta "Tortilla" tiene los ingredientes: Huevos (3); Papa (1 kg)
+    And la receta "Pan de ajo" tiene los ingredientes: Pan (1); Ajo (1)
     And "Casa" tiene el 17 de diciembre de 2026: Almuerzo: Tarta de zapallo / Cena: Ensalada
     And Ana tiene abierta la pestaña Compras
 
@@ -75,7 +76,7 @@ Feature: tildes
       | 19 de diciembre de 2026 | Del 13 al 19 de diciembre | Ajo; Huevos 2 y más; Lechuga 1; Zapallo 1 kg; ✓ Cebolla 300 g |
       | 20 de diciembre de 2026 | Del 20 al 26 de diciembre | Ajo; Cebolla 300 g; Huevos 2 y más; Zapallo 1 kg; ✓ Lechuga 1 |
 
-  # tildes 4: agregar una receta que cambia la cantidad que se ve destilda el ítem sin aviso, aunque lo haga quien lo tildó; si lo que se ve no cambia, el tilde queda
+  # tildes 4: agregar una receta que cambia la cantidad que se ve destilda el ítem sin aviso, aunque lo haga quien lo tildó; si lo que se ve no cambia, el tilde queda; un ítem sin cantidad se destilda si pasa a verse con cantidad
   Scenario Outline: tildes 4
     When Ana tilda "<tildado>"
     And <quien> agrega "<receta>" en el almuerzo del 19 de diciembre de 2026
@@ -84,14 +85,15 @@ Feature: tildes
     And Ana no ve ninguna pregunta ni aviso
 
     Examples:
-      | quien | tildado        | receta           | lista                                                                    |
-      | Beto  | Huevos 2 y más | Tortilla         | Ajo; Cebolla 300 g; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg   |
-      | Ana   | Huevos 2 y más | Tortilla         | Ajo; Cebolla 300 g; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg   |
-      | Beto  | Cebolla 300 g  | Tarta de zapallo | Ajo; Cebolla 600 g; Huevos 4 y más; Lechuga 1; Zapallo 2 kg              |
-      | Beto  | Cebolla 300 g  | Tortilla         | Ajo; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg; ✓ Cebolla 300 g |
-      | Ana   | Ajo            | Ensalada         | Cebolla 300 g; Huevos 2 y más; Lechuga 2; Zapallo 1 kg; ✓ Ajo            |
+      | quien | tildado        | receta           | lista                                                                      |
+      | Beto  | Huevos 2 y más | Tortilla         | Ajo; Cebolla 300 g; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg     |
+      | Ana   | Huevos 2 y más | Tortilla         | Ajo; Cebolla 300 g; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg     |
+      | Beto  | Cebolla 300 g  | Tarta de zapallo | Ajo; Cebolla 600 g; Huevos 4 y más; Lechuga 1; Zapallo 2 kg                |
+      | Beto  | Cebolla 300 g  | Tortilla         | Ajo; Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg; ✓ Cebolla 300 g   |
+      | Ana   | Ajo            | Ensalada         | Cebolla 300 g; Huevos 2 y más; Lechuga 2; Zapallo 1 kg; ✓ Ajo              |
+      | Beto  | Ajo            | Pan de ajo       | Ajo 1 y más; Cebolla 300 g; Huevos 2 y más; Lechuga 1; Pan 1; Zapallo 1 kg |
 
-  # tildes 5: quitar una receta que baja la cantidad que se ve también destilda el ítem; un ítem sin cantidad queda tildado mientras siga en la lista
+  # tildes 5: quitar una receta que baja la cantidad que se ve también destilda el ítem; un ítem sin cantidad queda tildado mientras se siga viendo sin cantidad
   Scenario Outline: tildes 5
     Given "Casa" tiene el 18 de diciembre de 2026: Almuerzo: Tarta de zapallo
     When Ana tilda "<tildado>"

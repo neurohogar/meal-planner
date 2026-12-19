@@ -107,7 +107,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 
 ## Flujo 7: un ítem se destilda cuando cambia lo que se ve
 
-1. Ana y Beto en «Casa». Ana agrega las recetas «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), Huevos (2), Ajo; «Ensalada»: Lechuga (1), Huevos, Ajo; y «Tortilla»: Huevos (3), Papa (1 kg).
+1. Ana y Beto en «Casa». Ana agrega las recetas «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), Huevos (2), Ajo; «Ensalada»: Lechuga (1), Huevos, Ajo; «Tortilla»: Huevos (3), Papa (1 kg); y «Pan de ajo»: Pan (1), Ajo (1).
 2. Ana agrega «Tarta de zapallo» en el almuerzo del 17 de diciembre de 2026 y «Ensalada» en la cena del 17 de diciembre de 2026.
 3. Ana abre Compras y tilda «Ajo», «Cebolla 300 g» y «Huevos 2 y más». Ve la lista: Lechuga 1; Zapallo 1 kg; ✓ Ajo; ✓ Cebolla 300 g; ✓ Huevos 2 y más.
 4. Beto agrega «Tortilla» en el almuerzo del 19 de diciembre de 2026. Sin recargar, Ana ve la lista: Huevos 5 y más; Lechuga 1; Papa 1 kg; Zapallo 1 kg; ✓ Ajo; ✓ Cebolla 300 g. No sale ningún aviso.
@@ -119,7 +119,8 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 10. Beto escribe 2 en Personas del almuerzo del 17 de diciembre de 2026. Sin recargar, Ana ve la lista: Cebolla 300 g; Huevos 2 y más; Lechuga 1; Zapallo 1 kg; ✓ Ajo.
 11. Ana tilda «Cebolla 300 g» y «Zapallo 1 kg». Beto edita «Tarta de zapallo»: cambia la cantidad de «Zapallo» a «1,001» y el nombre «Cebolla» a «cebolla». Sin recargar, Ana ve la lista: Huevos 2 y más; Lechuga 1; ✓ Ajo; ✓ cebolla 300 g; ✓ Zapallo 1 kg. Los dos siguen tildados.
 12. Ana tilda «Huevos 2 y más». Beto edita «Ensalada»: quita el ingrediente «Huevos». Sin recargar, Ana ve la lista: Huevos 2; Lechuga 1; ✓ Ajo; ✓ cebolla 300 g; ✓ Zapallo 1 kg.
-13. En todo el flujo «Ajo» siguió tildado y no salió ningún aviso.
+13. Hasta acá «Ajo» siguió tildado. Beto agrega «Pan de ajo» en la cena del 18 de diciembre de 2026. Sin recargar, Ana ve la lista: Ajo 1 y más; Huevos 2; Lechuga 1; Pan 1; ✓ cebolla 300 g; ✓ Zapallo 1 kg. El ajo pasó a verse con cantidad y quedó sin tildar.
+14. En todo el flujo no salió ningún aviso.
 
 ## Flujo 8: un ítem que desaparece y vuelve
 

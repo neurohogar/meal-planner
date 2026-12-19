@@ -100,7 +100,6 @@ Cómo se leyó el spec donde no era literal:
 - Un rango al revés muestra el aviso y ninguna lista de ítems; no se prueba si se ven sus fechas ni «No hay nada para comprar en estas fechas.».
 - El tilde guarda lo que se veía después del nombre (S27). Un tilde vale por grupo, fechas de inicio y fin, e ítem (S25): cuando empieza otra semana, «Esta semana» es el rango de esas fechas, con los tildes que ya tenga ese rango; si el jueves se tildó algo en «Semana que viene», el domingo siguiente se ve tildado en «Esta semana» (`tildes 3`, QA flujo 6, paso 13). Los tildes de la semana anterior no están.
 - Un ítem se destilda cuando cambia lo que se ve después del nombre, aunque nadie tenga Compras abierta en ese momento (`tildes 10` con Ana, que cambia el calendario y después vuelve a Compras).
-- No se prueba qué pasa con un ítem sin cantidad tildado («Ajo») si otra receta del rango le agrega cantidad («Ajo 1 y más»): S27 («aparecer «y más» también cuenta») y S28 («queda tildado mientras siga en la lista») no dicen lo mismo para ese caso. Sí se prueba que sigue tildado si se agregan o quitan apariciones sin cantidad (`tildes 4`, `tildes 5`, `tildes 8`).
 - «La suma se hace con las cantidades exactas … la mitad para arriba»: 2,01 g para 1 persona de una receta de 2 porciones es exactamente 1,005 g y se ve «1,01 g» (`cantidades 3`), aunque con números de punto flotante dé 1,00.
 - El orden de las unidades con el mismo nombre compara las unidades como los nombres, sin mayúsculas ni acentos; los ejemplos usan unidades en minúscula.
 - «P toca "Editar" en "R"» y «P borra la receta "R"» se pueden hacer desde cualquier pestaña: tocan primero la pestaña Recetas. Tocar la pestaña que ya se está viendo no cambia nada.
@@ -134,7 +133,7 @@ Cómo se leyó el spec donde no era literal:
 - S25: tildes «tildes 2, tildes 3»
 - S26: tildes «tildes 1»; compras-del-grupo «compras-del-grupo 1, compras-del-grupo 6»
 - S27: tildes «tildes 4, tildes 5, tildes 6, tildes 7, tildes 8, tildes 10»
-- S28: tildes «tildes 4, tildes 5, tildes 6, tildes 7, tildes 8»
+- S28: tildes «tildes 4, tildes 5, tildes 6, tildes 7, tildes 8»; QA compras flujo 7
 - S29: tildes «tildes 9»
 - S30: compras-del-grupo «compras-del-grupo 1, compras-del-grupo 5»; QA compras flujo 9
 - S31: rango «rango 2»; tildes «tildes 2, tildes 4»
@@ -156,7 +155,7 @@ Decisiones puras y textos, sincrónicas, sin Supabase, navegador ni Svelte: las 
 - Cantidades (S17, S19, S22): cada cantidad × Personas de esa comida ÷ Porciones de la receta, si las dos están; si falta alguna, como está cargada. La suma es exacta (2,01 ÷ 2 es 1,005) y se redondea solo al mostrar: hasta 2 decimales, la mitad para arriba, coma, sin separador de miles ni ceros de más; mayor que cero que redondea a 0 se ve «0,01».
 - Texto de un ítem (S20, S21, S23): nombre, cantidad y unidad si tiene, y «y más» si hay apariciones con y sin cantidad; nombre y unidad de la primera aparición del rango (por fecha, almuerzo antes que cena, orden en la comida).
 - Orden (S24): sin tildar y después tildados; cada parte alfabética por el nombre que se ve, sin mayúsculas ni acentos; con el mismo nombre, primero sin unidad y después por la unidad.
-- Tildes (S25 a S29): un tilde es grupo + inicio + fin + ítem (clave de nombre y unidad) + lo que se veía después del nombre (cantidad redondeada y «y más»). Un ítem se ve tildado si su texto de cantidad actual es el guardado. Cuando un cambio deja un ítem visible con otro texto de cantidad, ese tilde se borra, aunque nadie mire la lista (S27, `tildes 10`); si el ítem no está en la lista, el tilde queda (S29).
+- Tildes (S25 a S29, D30): un tilde es grupo + inicio + fin + ítem (clave de nombre y unidad) + lo que se veía después del nombre (cantidad redondeada y «y más»). Un ítem se ve tildado si su texto de cantidad actual es el guardado. Cuando un cambio deja un ítem visible con otro texto de cantidad, ese tilde se borra, aunque nadie mire la lista (S27, `tildes 10`); si el ítem no está en la lista, el tilde queda (S29). Un ítem sin cantidad tildado que pasa a verse con cantidad («Ajo» → «Ajo 1 y más») se destilda (S28, `tildes 4`).
 - Textos literales del spec: «Esta semana», «Semana que viene», «Este mes», «Elegir fechas», «Compras», «y más», «No hay nada para comprar en estas fechas.», «La fecha de fin no puede ser anterior a la de inicio.».
 
 ## acceptance
