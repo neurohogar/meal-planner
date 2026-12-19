@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { LineaDeCompras } from '../core/compras'
+  import { accionesDeLaLinea, type LineaDeCompras } from '../core/compras'
   import { NOMBRE_DE_RANGO, OPCIONES_DE_RANGO, textoDelRango, type Rango } from '../core/rango'
   import Avisos from './Avisos.svelte'
   import { cambiarElTilde, comprasEstado, elegirElRango, escribirLaFecha, listaDeCompras, rangoElegido } from './compras.svelte'
@@ -8,9 +8,9 @@
   const lista = $derived(listaDeCompras())
 
   // La casilla muestra lo que confirmó la base: se deja como estaba y la lista cambia cuando llega la confirmación.
-  function alTocar(evento: Event & { currentTarget: HTMLInputElement }, rango: Rango, { item, tildado }: LineaDeCompras) {
-    evento.currentTarget.checked = tildado
-    void cambiarElTilde(rango, item, !tildado)
+  function alTocar(evento: Event & { currentTarget: HTMLInputElement }, rango: Rango, linea: LineaDeCompras) {
+    evento.currentTarget.checked = linea.tildado
+    void cambiarElTilde(rango, linea.item, accionesDeLaLinea(linea)[0] === 'tildar')
   }
 </script>
 

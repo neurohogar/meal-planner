@@ -12,14 +12,15 @@ import {
   itemsDelRango,
   lineasDeLaLista,
   mensajeDeLaLista,
-  tildeDe,
-  tildesQueQuedan,
+  periodoDeLosTildes,
   type ItemDeCompras,
+  tildeDe,
+  tildesQueQuedanEnTodosLosRangos,
   type LineaDeCompras,
   type TildeDeCompras,
 } from '../core/compras'
 import { fechaDeISO, fechaISO, type Fecha } from '../core/mes'
-import { RANGO_AL_ABRIR, elegirFechas, rangoDe, type OpcionDeRango, type Rango } from '../core/rango'
+import { RANGO_AL_ABRIR, claveDelRango, elegirFechas, rangoDe, type OpcionDeRango, type Rango } from '../core/rango'
 import { ACCION_FALLIDA } from '../core/textos'
 import { alCambiarLoQueAlimentaLaLista } from './cambios-de-la-lista'
 import { recetasEstado } from './recetas.svelte'
@@ -55,13 +56,11 @@ export function rangoElegido(): RangoElegido {
   return elegidas.ok ? { tipo: 'rango', rango: elegidas.rango } : { tipo: 'error', error: elegidas.error }
 }
 
-const claveDe = ({ inicio, fin }: Rango): string => `${fechaISO(inicio)}|${fechaISO(fin)}`
-
 /** La lista del rango elegido, con los datos actuales del grupo; null mientras no se leyó todo o si no hay rango. */
 export function listaDeCompras(): { rango: Rango; lineas: LineaDeCompras[]; mensaje: string | null } | null {
   const elegido = rangoElegido()
   const e = comprasEstado
-  if (elegido.tipo !== 'rango' || e.diasDe !== claveDe(elegido.rango) || !e.tildesLeidos || !recetasEstado.leidas) return null
+  if (elegido.tipo !== 'rango' || e.diasDe !== claveDelRango(elegido.rango) || !e.tildesLeidos || !recetasEstado.leidas) return null
   const items = itemsDelRango(elegido.rango, Object.entries(e.dias), recetasEstado.recetas)
   return { rango: elegido.rango, lineas: lineasDeLaLista(items, elegido.rango, e.tildes), mensaje: mensajeDeLaLista(items) }
 }
@@ -87,7 +86,7 @@ async function leer(): Promise<void> {
   comprasEstado.tildesLeidos = true
   if (elegido.tipo === 'rango' && dias) {
     comprasEstado.dias = dias
-    comprasEstado.diasDe = claveDe(elegido.rango)
+    comprasEstado.diasDe = claveDelRango(elegido.rango)
   }
 }
 
@@ -192,16 +191,10 @@ export async function revisarLosTildes(): Promise<void> {
   const de = generacion
   try {
     const tildes = await leerTildes()
-    if (tildes.length > 0) {
-      const desde = tildes.reduce((a, t) => (t.inicio < a ? t.inicio : a), tildes[0]!.inicio)
-      const hasta = tildes.reduce((a, t) => (t.fin > a ? t.fin : a), tildes[0]!.fin)
-      const [dias, recetas] = await Promise.all([leerLosDias(desde, hasta), leerRecetas()])
-      const entradas = Object.entries(dias)
-      let quedan = tildes
-      const rangos = new Map(tildes.map((t) => [`${t.inicio}|${t.fin}`, { inicio: fechaDeISO(t.inicio), fin: fechaDeISO(t.fin) }]))
-      for (const rango of rangos.values()) {
-        quedan = tildesQueQuedan(quedan, rango, itemsDelRango(rango, entradas, recetas))
-      }
+    const periodo = periodoDeLosTildes(tildes)
+    if (periodo) {
+      const [dias, recetas] = await Promise.all([leerLosDias(fechaISO(periodo.inicio), fechaISO(periodo.fin)), leerRecetas()])
+      const quedan = tildesQueQuedanEnTodosLosRangos(tildes, Object.entries(dias), recetas)
       const sobran = tildes.filter((t) => !quedan.includes(t))
       if (de !== generacion) return
       await borrarTildesViejos(sobran)

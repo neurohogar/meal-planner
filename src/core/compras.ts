@@ -2,7 +2,7 @@ import { ajustar, cantidadExacta, sumar, textoDeCantidadExacta, type CantidadExa
 import { claveDeComparacion } from './comparacion'
 import { COMIDAS, recetasDeLaComida, type Comida, type Dia } from './dia'
 import { fechaDeISO, fechaISO } from './mes'
-import { estaEnElRango, type Rango } from './rango'
+import { claveDelRango, estaEnElRango, type Rango } from './rango'
 import type { Ingrediente, Receta } from './receta'
 import { NADA_PARA_COMPRAR, Y_MAS } from './textos'
 
@@ -158,6 +158,29 @@ export function tildesQueQuedan(tildes: readonly TildeDeCompras[], rango: Rango,
     if (!esDelRango(tilde, rango) || !cantidadVisible.has(tilde.item)) return true
     return cantidadVisible.get(tilde.item) === tilde.cantidad
   })
+}
+
+const rangoDelTilde = (tilde: TildeDeCompras): Rango => ({ inicio: fechaDeISO(tilde.inicio), fin: fechaDeISO(tilde.fin) })
+
+/** Desde el primer inicio hasta el último fin de los rangos con tildes, o null si no hay ninguno: las fechas a leer para revisarlos. */
+export function periodoDeLosTildes(tildes: readonly TildeDeCompras[]): Rango | null {
+  if (tildes.length === 0) return null
+  const inicio = tildes.reduce((a, t) => (t.inicio < a ? t.inicio : a), tildes[0]!.inicio)
+  const fin = tildes.reduce((a, t) => (t.fin > a ? t.fin : a), tildes[0]!.fin)
+  return { inicio: fechaDeISO(inicio), fin: fechaDeISO(fin) }
+}
+
+/** S27: `tildesQueQuedan` aplicado a cada rango que tiene tildes, con los días y recetas actuales del grupo. */
+export function tildesQueQuedanEnTodosLosRangos(
+  tildes: readonly TildeDeCompras[],
+  dias: DiasDelCalendario,
+  recetas: readonly RecetaDeCompras[],
+): TildeDeCompras[] {
+  const entradas = [...dias]
+  const rangos = new Map([...tildes].map((t) => [claveDelRango(rangoDelTilde(t)), rangoDelTilde(t)]))
+  let quedan = [...tildes]
+  for (const rango of rangos.values()) quedan = tildesQueQuedan(quedan, rango, itemsDelRango(rango, entradas, recetas))
+  return quedan
 }
 
 /** S24: primero los ítems sin tildar y después los tildados, cada parte en el orden alfabético de `items`. */

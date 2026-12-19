@@ -48,6 +48,11 @@ export function elegirFechas(inicio: Fecha, fin: Fecha): FechasElegidas {
   return fechaISO(fin) < fechaISO(inicio) ? { ok: false, error: ERROR_FECHAS_AL_REVES } : { ok: true, rango: { inicio, fin } }
 }
 
+/** Identifica un rango por sus fechas, para compararlo o usarlo de clave. */
+export function claveDelRango({ inicio, fin }: Rango): string {
+  return `${fechaISO(inicio)}|${fechaISO(fin)}`
+}
+
 /** S14: el día está entre el inicio y el fin del rango, los dos incluidos. */
 export function estaEnElRango(fecha: Fecha, { inicio, fin }: Rango): boolean {
   const dia = fechaISO(fecha)
