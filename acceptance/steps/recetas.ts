@@ -28,6 +28,8 @@ import {
 import { agregarALaComida, mensajeDelBuscador } from '../../src/core/dia'
 import { RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
 import { diaDeLaPersona, diaDelGrupo, guardarDia, quitarRecetaDeLosDias } from './diario'
+import { mensajeDeCompras } from './compras'
+import { reconciliarTildes } from './tildes'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { FormularioAbierto, Vista, World } from './world'
 
@@ -84,6 +86,7 @@ function guardarEnElGrupo(w: World, grupoId: string, receta: Receta): void {
   const lista = w.recetas.get(grupoId) ?? []
   const hay = lista.some((r) => r.id === receta.id)
   w.recetas.set(grupoId, hay ? lista.map((r) => (r.id === receta.id ? receta : r)) : [...lista, receta])
+  reconciliarTildes(w, grupoId)
 }
 
 // Estado inicial
@@ -408,6 +411,7 @@ function borrarReceta(w: World, persona: string, recetaId: string): void {
     recordarComoEstaba(w, (w.recetas.get(grupoId) ?? []).find((r) => r.id === recetaId))
     w.recetas.set(grupoId, (w.recetas.get(grupoId) ?? []).filter((r) => r.id !== recetaId))
     quitarRecetaDeLosDias(w, grupoId, recetaId)
+    reconciliarTildes(w, grupoId)
     v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
     v.recetaId = null
     v.formulario = null
@@ -549,6 +553,7 @@ export function mensajeVisto(w: World, persona: string): string | null {
   if (pantalla === 'dia' && v.buscadorDia && v.dia) {
     return mensajeDelBuscador(recetasDeLaPersona(w, persona), diaDeLaPersona(w, persona, v.dia)[v.buscadorDia.comida], v.buscadorDia.texto)
   }
+  if (pantalla === 'compras') return mensajeDeCompras(w, persona)
   if (pantalla !== 'recetas') return null
   return mensajeDeLista(recetasDeLaPersona(w, persona), v.buscador)
 }

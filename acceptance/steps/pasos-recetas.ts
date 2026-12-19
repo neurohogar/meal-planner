@@ -1,4 +1,5 @@
 import * as r from './recetas'
+import { tenerAbiertaLaPestanaCompras } from './compras'
 import { abrirElGrupo } from './repositorio'
 import type { StepDefinition, World } from './world'
 
@@ -12,6 +13,7 @@ function entreComillas(valor: string, forma: RegExp): string {
 
 function tenerAbierta(w: World, persona: string, pantalla: string): void {
   if (pantalla === 'la pestaña Recetas') return r.tenerAbiertaLaPestana(w, persona)
+  if (pantalla === 'la pestaña Compras') return tenerAbiertaLaPestanaCompras(w, persona)
   if (pantalla.startsWith('la receta ')) return r.tocarReceta(w, persona, entreComillas(pantalla, /^la receta "([^"]+)"$/))
   const conCambios = pantalla.endsWith(' con cambios sin guardar')
   const nombre = entreComillas(pantalla, /^la edición de "([^"]+)"(?: con cambios sin guardar)?$/)

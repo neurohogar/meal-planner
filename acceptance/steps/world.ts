@@ -2,10 +2,19 @@ import type { Dia, NombreDeComida } from '../../src/core/dia'
 import type { Formulario } from '../../src/core/formulario'
 import type { Grupo, Persona } from '../../src/core/grupo'
 import type { Fecha, Mes } from '../../src/core/mes'
+import type { TildeDeCompras } from '../../src/core/compras'
+import type { Rango, OpcionDeRango } from '../../src/core/rango'
 import type { ErroresDeReceta, Receta } from '../../src/core/receta'
 
 /** Dónde está la persona con grupo; sin valor, en la pantalla del grupo. */
-export type Destino = 'grupo' | 'calendario' | 'dia' | 'recetas' | 'receta' | 'formulario'
+export type Destino = 'grupo' | 'calendario' | 'dia' | 'recetas' | 'receta' | 'formulario' | 'compras'
+
+/** El rango elegido en la pestaña Compras: las fechas solo cuentan con «Elegir fechas»; con el fin antes del inicio, el error y ningún rango. */
+export interface EleccionDeRango {
+  opcion: OpcionDeRango
+  fechas: Rango | null
+  error: string | null
+}
 
 /** El formulario de agregar o editar que una persona tiene abierto. */
 export interface FormularioAbierto {
@@ -48,6 +57,8 @@ export interface Vista {
   origen: 'lista' | 'dia'
   /** El error que se ve en Personas de cada comida. */
   errorPersonas: Partial<Record<NombreDeComida, string>>
+  /** El rango de Compras: se recuerda mientras la app sigue abierta. */
+  compras: EleccionDeRango
 }
 
 export type Pendiente =
@@ -78,6 +89,8 @@ export interface World {
   hoy: Fecha
   /** El calendario de cada grupo, por id de grupo: cada día por su fecha «AAAA-MM-DD». */
   calendarios: Map<string, Map<string, Dia>>
+  /** Los tildes de cada grupo, por id de grupo. */
+  tildes: Map<string, TildeDeCompras[]>
   conexion: boolean
   contador: number
 }
@@ -96,6 +109,7 @@ export function createWorld(): World {
     borrados: [],
     hoy: { anio: 2026, mes: 12, dia: 17 },
     calendarios: new Map(),
+    tildes: new Map(),
     conexion: true,
     contador: 0,
   }

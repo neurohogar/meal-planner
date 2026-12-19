@@ -33,7 +33,8 @@ import {
 import { PESTANAS } from '../../src/core/pantalla'
 import type { Receta } from '../../src/core/receta'
 import { ACCION_FALLIDA, crearReceta } from '../../src/core/textos'
-import { diaDeLaPersona, diaDelGrupo, guardarDia } from './diario'
+import { diaDeLaPersona, diaDelGrupo, fechaEscrita, guardarDia } from './diario'
+import { tocarLaPestanaCompras } from './compras'
 import { borrarLaReceta, escrito, recetasDeLaPersona, tenerAbiertaLaPestana, tocarBorrarLaAbierta, tocarEditarLaAbierta, tocarGuardar } from './recetas'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { StepDefinition, Vista, World } from './world'
@@ -48,18 +49,7 @@ function unir(piezas: (string | undefined)[]): string {
   return piezas.map((pieza) => pieza ?? '').join('')
 }
 
-// Fechas, meses y comidas escritos en el spec
-
-const NOMBRES_DE_MES = Array.from({ length: 12 }, (_, i) => tituloDelMes({ anio: 2000, mes: i + 1 }).split(' ')[0].toLowerCase())
-
-/** «17 de diciembre de 2026». */
-function fechaEscrita(texto: string): Fecha {
-  const m = /^(\d+) de (\S+) de (\d+)$/.exec(texto)
-  if (!m) throw new Error(`Fecha ilegible: "${texto}"`)
-  const mes = NOMBRES_DE_MES.indexOf(m[2])
-  if (mes < 0) throw new Error(`Mes desconocido: "${m[2]}"`)
-  return { anio: Number(m[3]), mes: mes + 1, dia: Number(m[1]) }
-}
+// Comidas escritas en el spec
 
 function comidaEscrita(texto: string): NombreDeComida {
   if (/^((el|del) )?almuerzo$/.test(texto)) return 'almuerzo'
@@ -125,6 +115,7 @@ function mesVisto(w: World, v: Vista): Mes {
 
 function tocarLaPestana(w: World, persona: string, pestana: string): void {
   if (pestana === 'Recetas') return tenerAbiertaLaPestana(w, persona)
+  if (pestana === 'Compras') return tocarLaPestanaCompras(w, persona)
   assert.equal(pestana, 'Calendario')
   const v = limpiar(w, persona)
   v.mes = mesVisto(w, v)
@@ -472,7 +463,7 @@ export const pasosDeCalendario: StepDefinition[] = [
     },
   },
   // Acciones
-  { pattern: /^(\S+) toca la pestaña (Calendario|Recetas)$/, run: (w, p, pestana) => tocarLaPestana(w, p, pestana) },
+  { pattern: /^(\S+) toca la pestaña (Calendario|Recetas|Compras)$/, run: (w, p, pestana) => tocarLaPestana(w, p, pestana) },
   { pattern: /^(\S+) toca "([^"]+)" (\S+) veces$/, run: (w, p, flecha, veces) => tocarFlecha(w, p, flecha, veces) },
   { pattern: /^(\S+) abre el día (.+)$/, run: (w, p, f) => abrirElDia(w, p, f) },
   { pattern: /^(\S+) vuelve atrás$/, run: (w, p) => volverAtras(w, p) },

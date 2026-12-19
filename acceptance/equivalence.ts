@@ -280,8 +280,76 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
   return VALORES_LIBRES[escenario ?? '']?.[key]?.(ejemplo, mutated) ?? false
 }
 
+
+const MIEMBROS_DE_CASA = ['Ana', 'Beto']
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+/** «17 de diciembre de 2026» como días desde 1970, o null si no se lee. */
+function diasDeLaFecha(texto: string): number | null {
+  const m = /^(\d+) de (\S+) de (\d+)$/.exec(texto)
+  if (!m || !MESES.includes(m[2])) return null
+  const fecha = new Date(Date.UTC(Number(m[3]), MESES.indexOf(m[2]), Number(m[1])))
+  return fecha.getUTCDate() === Number(m[1]) ? Math.floor(fecha.getTime() / 86_400_000) : null
+}
+
+/** S9: la semana va de domingo a sábado; el 1/1/1970 fue jueves. */
+function semanaDe(dias: number): number {
+  return Math.floor((dias + 4) / 7)
+}
+
+function mesDe(texto: string): string | null {
+  return /^\d+ de (\S+ de \d+)$/.exec(texto)?.[1] ?? null
+}
+
+/** Las celdas de Compras: lo que sigue dando el mismo resultado según el spec. */
+function esEquivalenteDeCompras(feature: Feature, candidate: Candidato): boolean {
+  const escenario = escenarioDe(feature, candidate)
+  const ejemplo = ejemploDe(feature, candidate)
+  const { key, mutated } = candidate
+  const numero = escenario?.split(' ')[1] ?? ''
+  switch (feature.name) {
+    case 'tildes':
+      // S4, S26: tildan y cambian el calendario o las recetas todos los miembros por igual.
+      if (key === 'quien') return ['4', '5', '6', '7', '8', '10'].includes(numero) && MIEMBROS_DE_CASA.includes(mutated)
+      if (escenario === 'tildes 3' && key === 'nuevo_hoy') {
+        // S9, S25: mientras «hoy» siga en la misma semana, «Esta semana» es el mismo rango.
+        const antes = diasDeLaFecha(ejemplo.nuevo_hoy ?? '')
+        const despues = diasDeLaFecha(mutated)
+        return antes !== null && despues !== null && semanaDe(antes) === semanaDe(despues)
+      }
+      return false
+    case 'compras-del-grupo':
+      // S4: la regla es la misma para todos los miembros; quien no es del grupo (Caro, Dani) tampoco ve nada.
+      if (escenario === 'compras-del-grupo 1') return MIEMBROS_DE_CASA.includes(mutated) && (key === 'primero' || key === 'segundo')
+      if (escenario === 'compras-del-grupo 2') return key === 'persona' && ['Caro', 'Dani'].includes(mutated)
+      // S8: salir del grupo o pasarse a otro deja los tildes y, si era la última persona, borra el grupo.
+      if (escenario === 'compras-del-grupo 3' && key === 'se_va') return ['sale del grupo', 'se pasa a "Oficina"'].includes(mutated)
+      if (escenario === 'compras-del-grupo 4' && key === 'se_va') return ['sale del grupo', 'se pasa a "Casa"'].includes(mutated)
+      return false
+    case 'rango':
+      if (escenario === 'rango 4' && (key === 'inicio' || key === 'fin')) {
+        // S12: con el fin antes del inicio se avisa y no hay lista.
+        const inicio = diasDeLaFecha(key === 'inicio' ? mutated : (ejemplo.inicio ?? ''))
+        const fin = diasDeLaFecha(key === 'fin' ? mutated : (ejemplo.fin ?? ''))
+        return inicio !== null && fin !== null && fin < inicio
+      }
+      if (escenario === 'rango 5' && key === 'despues') {
+        // S9, S10: mientras el rango sea el mismo (la misma semana o el mismo mes que hoy), la lista no cambia.
+        const hoy = diasDeLaFecha(ejemplo.hoy ?? '')
+        const despues = diasDeLaFecha(mutated)
+        if (hoy === null || despues === null) return false
+        return ejemplo.rango === 'Este mes' ? mesDe(ejemplo.hoy ?? '') === mesDe(mutated) : semanaDe(hoy) === semanaDe(despues)
+      }
+      return false
+    default:
+      return false
+  }
+}
+
 export function isEquivalent(feature: Feature, candidate: Candidato): boolean {
   if (esEquivalenteDeRecetas(feature, candidate)) return true
+  if (esEquivalenteDeCompras(feature, candidate)) return true
   if (candidate.key === 'miembros') {
     const escenario = feature.scenarios[candidate.scenario]?.name
     if ((feature.name === 'entrar' && escenario === 'entrar 4') || (feature.name === 'salir' && escenario === 'salir 2')) {

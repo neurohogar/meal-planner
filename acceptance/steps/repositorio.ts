@@ -4,9 +4,15 @@ import { validarNombreDeGrupo } from '../../src/core/nombre-grupo'
 import { mesDe } from '../../src/core/mes'
 import { pantallaAlAbrir, pantallaDe, type Pantalla } from '../../src/core/pantalla'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, avisoDeSacado } from '../../src/core/textos'
-import type { Vista, World } from './world'
+import { RANGO_AL_ABRIR } from '../../src/core/rango'
+import type { EleccionDeRango, Vista, World } from './world'
 
 const LINK_INEXISTENTE = 'link-que-nunca-existio'
+
+/** S11: al abrir la app, Compras muestra «Esta semana». */
+function rangoAlAbrir(): EleccionDeRango {
+  return { opcion: RANGO_AL_ABRIR, fechas: null, error: null }
+}
 
 function vistaVacia(): Vista {
   return { appAbierta: true, pregunta: null, avisoDeBorrado: null, mensaje: null, aviso: null, errorNombre: null,
@@ -22,6 +28,7 @@ function vistaVacia(): Vista {
     buscadorDia: null,
     origen: 'lista',
     errorPersonas: {},
+    compras: rangoAlAbrir(),
   }
 }
 
@@ -130,6 +137,7 @@ function alAbrir(w: World, nombre: string): void {
   v.buscadorDia = null
   v.origen = 'lista'
   v.errorPersonas = {}
+  v.compras = rangoAlAbrir()
   v.recetaId = null
   v.formulario = null
   v.buscador = ''
@@ -182,6 +190,7 @@ function borrar(w: World, g: Grupo): void {
   w.grupos.delete(g.id)
   w.recetas.delete(g.id)
   w.calendarios.delete(g.id)
+  w.tildes.delete(g.id)
   w.borrados.push({ id: g.id, nombre: g.nombre, codigo: g.codigo })
 }
 

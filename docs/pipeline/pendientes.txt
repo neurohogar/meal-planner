@@ -1,6 +1,0 @@
-rango
-lista-de-compras
-cantidades
-tildes
-compras-del-grupo
-recetas-del-grupo

@@ -19,6 +19,7 @@ import {
   tocarSalir,
 } from './repositorio'
 import { fallandoEnElDetalle } from './calendario'
+import { fallandoEnCompras } from './compras'
 import { agregarLaReceta, borrarLaReceta, confirmarDeRecetas, editarLaReceta } from './recetas'
 import type { StepDefinition, World } from './world'
 
@@ -53,6 +54,7 @@ function seVa(w: World, persona: string, accion: string): void {
 
 function fallando(w: World, persona: string, accion: string): void {
   if (fallandoEnElDetalle(w, persona, accion, (hacer) => conConexionCortada(w, hacer))) return
+  if (fallandoEnCompras(w, persona, accion, (hacer) => conConexionCortada(w, hacer))) return
   let m = /^agregar la receta "(.*)"$/.exec(accion)
   if (m) return conConexionCortada(w, () => agregarLaReceta(w, persona, m![1]))
   m = /^cambiar el nombre de "([^"]+)" a "(.*)"$/.exec(accion)
