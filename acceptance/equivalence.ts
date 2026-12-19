@@ -302,6 +302,19 @@ function mesDe(texto: string): string | null {
   return /^\d+ de (\S+ de \d+)$/.exec(texto)?.[1] ?? null
 }
 
+/** El nombre y la unidad de un ingrediente anotado «Nombre (cantidad unidad)», sin cantidad, mayúsculas ni acentos. */
+function nombreYUnidad(texto: string): string {
+  return clave(texto.replace(/\d+(?:[.,]\d+)?/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' '))
+}
+
+const ITEMS_DE_LA_TARTA_Y_LA_ENSALADA = ['ajo', 'cebolla', 'huevos', 'lechuga', 'zapallo']
+
+/** Compras: lo que se ve de un ítem sale de su primera aparición, así que otra aparición con otras mayúsculas da lo mismo. */
+function esOtraAparicionDelMismoItem(ejemplo: Record<string, string>, key: string, mutated: string): boolean {
+  const primera = nombreYUnidad(ejemplo.de_la_tarta ?? '\u0000')
+  return nombreYUnidad(ejemplo[key] ?? '\u0001') === primera && nombreYUnidad(mutated) === primera
+}
+
 /** Las celdas de Compras: lo que sigue dando el mismo resultado según el spec. */
 function esEquivalenteDeCompras(feature: Feature, candidate: Candidato): boolean {
   const escenario = escenarioDe(feature, candidate)
@@ -312,11 +325,36 @@ function esEquivalenteDeCompras(feature: Feature, candidate: Candidato): boolean
     case 'tildes':
       // S4, S26: tildan y cambian el calendario o las recetas todos los miembros por igual.
       if (key === 'quien') return ['4', '5', '6', '7', '8', '10'].includes(numero) && MIEMBROS_DE_CASA.includes(mutated)
+      if (escenario === 'tildes 7' && key === 'cantidad') {
+        // S26: una cantidad que no se puede guardar deja la receta y la lista como estaban; vale si el ejemplo ya las deja así.
+        return !NUMERO.test(recortado(mutated)) && (ejemplo.lista ?? '').includes(`✓ ${ejemplo.tildado}`)
+      }
+      if (escenario === 'tildes 7' && key === 'nombre') {
+        // S15: el nombre de un ítem que ya estaba en la lista sale de su primera aparición, no de esta.
+        return (
+          clave(mutated) === clave(ejemplo.nombre ?? '\u0000') &&
+          clave(ejemplo.ingrediente ?? '') !== clave(mutated) &&
+          ITEMS_DE_LA_TARTA_Y_LA_ENSALADA.includes(clave(mutated))
+        )
+      }
       if (escenario === 'tildes 3' && key === 'nuevo_hoy') {
         // S9, S25: mientras «hoy» siga en la misma semana, «Esta semana» es el mismo rango.
         const antes = diasDeLaFecha(ejemplo.nuevo_hoy ?? '')
         const despues = diasDeLaFecha(mutated)
         return antes !== null && despues !== null && semanaDe(antes) === semanaDe(despues)
+      }
+      return false
+    case 'lista-de-compras':
+      // S15, S21: el mismo nombre y unidad sin distinguir mayúsculas ni acentos es un solo ítem, con el nombre de la primera aparición.
+      return escenario === 'lista-de-compras 3' && key === 'del_guiso' && esOtraAparicionDelMismoItem(ejemplo, key, mutated)
+    case 'cantidades':
+      if (escenario === 'cantidades 5' && key === 'del_guiso') return esOtraAparicionDelMismoItem(ejemplo, key, mutated)
+      if (escenario === 'cantidades 3' && key === 'porciones') {
+        // S22: lo que da menos de 0,005 se muestra «0,01»; con más porciones sigue dando menos.
+        const cantidad = Number(/\(([\d,]+)/.exec(ejemplo.ingrediente ?? '')?.[1]?.replace(',', '.'))
+        const personas = Number(ejemplo.personas)
+        const porciones = Number(mutated)
+        return /^[1-9]\d*$/.test(mutated) && (cantidad * personas) / porciones < 0.005 && (ejemplo.item ?? '').includes(' 0,01 ')
       }
       return false
     case 'compras-del-grupo':

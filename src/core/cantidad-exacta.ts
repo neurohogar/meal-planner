@@ -12,13 +12,13 @@ export const CERO: CantidadExacta = { numerador: 0n, denominador: 1n }
 const NUMERO_DECIMAL = /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/
 
 function mcd(a: bigint, b: bigint): bigint {
-  let [x, y] = [a < 0n ? -a : a, b]
+  let [x, y] = [a, b]
   while (y !== 0n) [x, y] = [y, x % y]
   return x
 }
 
 function fraccion(numerador: bigint, denominador: bigint): CantidadExacta {
-  const divisor = mcd(numerador, denominador) || 1n
+  const divisor = mcd(numerador, denominador)
   return { numerador: numerador / divisor, denominador: denominador / divisor }
 }
 
@@ -29,7 +29,7 @@ export function cantidadExacta(cantidad: number): CantidadExacta {
   const [, entera, decimales = '', exponente = '0'] = partes
   const corrimiento = Number(exponente) - decimales.length
   const digitos = BigInt(entera + decimales)
-  return corrimiento >= 0 ? fraccion(digitos * 10n ** BigInt(corrimiento), 1n) : fraccion(digitos, 10n ** BigInt(-corrimiento))
+  return fraccion(digitos * 10n ** BigInt(Math.max(corrimiento, 0)), 10n ** BigInt(Math.max(-corrimiento, 0)))
 }
 
 /** S17: la cantidad × personas ÷ porciones. */

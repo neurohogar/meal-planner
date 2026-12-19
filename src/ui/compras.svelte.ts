@@ -38,7 +38,6 @@ export const comprasEstado = $state({
   diasDe: null as string | null,
   /** Los tildes de todos los rangos del grupo. */
   tildes: [] as TildeDeCompras[],
-  tildesLeidos: false,
   aviso: null as string | null,
 })
 
@@ -60,7 +59,7 @@ export function rangoElegido(): RangoElegido {
 export function listaDeCompras(): { rango: Rango; lineas: LineaDeCompras[]; mensaje: string | null } | null {
   const elegido = rangoElegido()
   const e = comprasEstado
-  if (elegido.tipo !== 'rango' || e.diasDe !== claveDelRango(elegido.rango) || !e.tildesLeidos || !recetasEstado.leidas) return null
+  if (elegido.tipo !== 'rango' || e.diasDe !== claveDelRango(elegido.rango) || !recetasEstado.leidas) return null
   const items = itemsDelRango(elegido.rango, Object.entries(e.dias), recetasEstado.recetas)
   return { rango: elegido.rango, lineas: lineasDeLaLista(items, elegido.rango, e.tildes), mensaje: mensajeDeLaLista(items) }
 }
@@ -70,23 +69,21 @@ let grupoActual: string | null = null
 let generacion = 0
 let ultimaLectura = 0
 
+async function leerLosDiasDe(rango: Rango): Promise<{ rango: Rango; dias: DiasLeidos }> {
+  return { rango, dias: await leerLosDias(fechaISO(rango.inicio), fechaISO(rango.fin)) }
+}
+
 async function leer(): Promise<void> {
   const numero = ++ultimaLectura
   const de = generacion
   const elegido = rangoElegido()
-  const [tildes, dias] = await Promise.all([
-    leerTildes(),
-    elegido.tipo === 'rango'
-      ? leerLosDias(fechaISO(elegido.rango.inicio), fechaISO(elegido.rango.fin))
-      : Promise.resolve(null),
-  ])
+  const [tildes, delRango] = await Promise.all([leerTildes(), elegido.tipo === 'rango' ? leerLosDiasDe(elegido.rango) : null])
   // Una respuesta de otro grupo o más vieja que la última no cuenta.
   if (de !== generacion || numero !== ultimaLectura) return
   comprasEstado.tildes = tildes
-  comprasEstado.tildesLeidos = true
-  if (elegido.tipo === 'rango' && dias) {
-    comprasEstado.dias = dias
-    comprasEstado.diasDe = claveDelRango(elegido.rango)
+  if (delRango) {
+    comprasEstado.dias = delRango.dias
+    comprasEstado.diasDe = claveDelRango(delRango.rango)
   }
 }
 
@@ -110,7 +107,6 @@ function reiniciar() {
   e.dias = {}
   e.diasDe = null
   e.tildes = []
-  e.tildesLeidos = false
   e.aviso = null
 }
 
@@ -119,7 +115,7 @@ export function usarElGrupoDeLasCompras(grupoId: string | null): void {
   if (grupoId === grupoActual) return
   grupoActual = grupoId
   reiniciar()
-  if (grupoId !== null) void releerLasCompras()
+  void releerLasCompras()
 }
 
 let dejarDeEscuchar: (() => void) | null = null
@@ -147,7 +143,7 @@ export function abrirLasCompras(): void {
 
 export function elegirElRango(opcion: OpcionDeRango): void {
   const e = comprasEstado
-  if (opcion === 'elegir-fechas' && e.opcion !== 'elegir-fechas' && e.inicio === '' && e.fin === '') {
+  if (opcion === 'elegir-fechas' && e.inicio === '' && e.fin === '') {
     // «Elegir fechas» arranca con el rango que se estaba viendo.
     const actual = rangoElegido()
     if (actual.tipo === 'rango') {

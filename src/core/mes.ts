@@ -126,7 +126,7 @@ export function nombreDelMesEnMinuscula(mes: number): string {
 export function sumarDias(fecha: Fecha, dias: number): Fecha {
   let { anio, mes, dia } = fecha
   dia += dias
-  while (dia < 1) {
+  while (dia <= 0) {
     ;({ anio, mes } = mesAnterior({ anio, mes }))
     dia += cantidadDeDias({ anio, mes })
   }

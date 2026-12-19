@@ -71,7 +71,7 @@ function cantidadEnLaComida(cantidad: number, comida: Comida, receta: RecetaDeCo
 
 /** S14, S21: cada aparición de un ingrediente en el rango, por fecha, almuerzo antes que cena y orden en la comida. */
 function* aparicionesDelRango(rango: Rango, dias: DiasDelCalendario, recetas: readonly RecetaDeCompras[]) {
-  const delRango = [...dias].filter(([fecha]) => estaEnElRango(fechaDeISO(fecha), rango)).sort(([a], [b]) => (a < b ? -1 : 1))
+  const delRango = [...dias].filter(([fecha]) => estaEnElRango(fechaDeISO(fecha), rango)).sort(([a], [b]) => a.localeCompare(b))
   for (const [, dia] of delRango) {
     for (const nombreDeComida of COMIDAS) {
       const comida = dia[nombreDeComida]
@@ -165,9 +165,9 @@ const rangoDelTilde = (tilde: TildeDeCompras): Rango => ({ inicio: fechaDeISO(ti
 /** Desde el primer inicio hasta el último fin de los rangos con tildes, o null si no hay ninguno: las fechas a leer para revisarlos. */
 export function periodoDeLosTildes(tildes: readonly TildeDeCompras[]): Rango | null {
   if (tildes.length === 0) return null
-  const inicio = tildes.reduce((a, t) => (t.inicio < a ? t.inicio : a), tildes[0]!.inicio)
-  const fin = tildes.reduce((a, t) => (t.fin > a ? t.fin : a), tildes[0]!.fin)
-  return { inicio: fechaDeISO(inicio), fin: fechaDeISO(fin) }
+  const inicios = tildes.map((t) => t.inicio).sort()
+  const fines = tildes.map((t) => t.fin).sort()
+  return { inicio: fechaDeISO(inicios[0]!), fin: fechaDeISO(fines.at(-1)!) }
 }
 
 /** S27: `tildesQueQuedan` aplicado a cada rango que tiene tildes, con los días y recetas actuales del grupo. */
