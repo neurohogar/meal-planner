@@ -33,10 +33,9 @@ test('Flujo 1: al abrir la app se ve la pestaña Calendario', async ({ browser }
   await verMarcado(ana.page, 17)
 
   // 3
-  await expect(barra(ana.page).getByRole('button')).toHaveText(['Calendario', 'Recetas'])
+  await expect(barra(ana.page).getByRole('button')).toHaveText(['Calendario', 'Recetas', 'Compras'])
   await expect(barra(ana.page).getByRole('button', { name: 'Calendario' })).toHaveAttribute('aria-current', 'page')
   await expect(barra(ana.page).getByRole('button', { name: 'Recetas' })).not.toHaveAttribute('aria-current', 'page')
-  await expect(ana.page.getByRole('button', { name: 'Compras' })).toHaveCount(0)
   const caja = (await barra(ana.page).boundingBox())!
   expect(caja.y + caja.height).toBeGreaterThanOrEqual(ANGOSTA.height - 2)
   expect(caja.y).toBeGreaterThan(ANGOSTA.height / 2)
@@ -84,7 +83,7 @@ test('Flujo 1: al abrir la app se ve la pestaña Calendario', async ({ browser }
   // 10
   await otra.setViewportSize(ANCHA)
   const arriba = otra.locator('header.encabezado').getByRole('navigation', { name: 'Pestañas' })
-  await expect(arriba.getByRole('button')).toHaveText(['Calendario', 'Recetas'])
+  await expect(arriba.getByRole('button')).toHaveText(['Calendario', 'Recetas', 'Compras'])
   const cajaArriba = (await arriba.boundingBox())!
   expect(cajaArriba.y).toBeLessThan(120)
   await expect(otra.locator('nav[aria-label="Pestañas"]')).toHaveCount(1)

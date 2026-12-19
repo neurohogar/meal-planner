@@ -63,7 +63,11 @@ export async function llenaFila(p: Page, i: number, f: Fila): Promise<void> {
   await aseguraFilas(p, i + 1)
   if (f.nombre !== undefined) await ingNombre(p, i).fill(f.nombre)
   if (f.cantidad !== undefined) await ingCantidad(p, i).fill(f.cantidad)
-  if (f.unidad !== undefined) await ingUnidad(p, i).fill(f.unidad)
+  if (f.unidad !== undefined) {
+    await ingUnidad(p, i).fill(f.unidad)
+    // Se toca fuera del campo: las sugerencias de unidades no tapan el botón «Agregar ingrediente».
+    await p.getByRole('heading', { name: 'Ingredientes', level: 3 }).click()
+  }
 }
 
 export async function completa(p: Page, d: Datos): Promise<void> {
@@ -179,7 +183,7 @@ export async function verSugerencias(p: Page, esperadas: string[]): Promise<void
 export interface Equipo { ana: Celular; beto: Celular; link: string }
 
 /** Toca una pestaña en la barra de navegación. */
-export async function tocaPestana(p: Page, nombre: 'Calendario' | 'Recetas'): Promise<void> {
+export async function tocaPestana(p: Page, nombre: 'Calendario' | 'Recetas' | 'Compras'): Promise<void> {
   await p.getByRole('navigation', { name: 'Pestañas' }).getByRole('button', { name: nombre, exact: true }).click()
 }
 

@@ -27,8 +27,7 @@ test('Flujo 1: la pestaña Recetas y el encabezado', async ({ browser }) => {
 
   // 3
   const barra = ana.page.getByRole('navigation', { name: 'Pestañas' })
-  await expect(barra.getByRole('button')).toHaveText(['Calendario', 'Recetas'])
-  await expect(ana.page.getByRole('button', { name: 'Compras' })).toHaveCount(0)
+  await expect(barra.getByRole('button')).toHaveText(['Calendario', 'Recetas', 'Compras'])
 
   // 4
   await tocaPestana(ana.page, 'Recetas')
