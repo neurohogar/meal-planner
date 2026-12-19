@@ -20,6 +20,6 @@ test('al abrir la app sin sesión o sin grupo se ve lo mismo que siempre', () =>
   expect(pantallaAlAbrir({ conSesion: true, tieneGrupo: false })).toBe('sin-grupo')
 })
 
-test('la barra de navegación muestra Calendario y después Recetas', () => {
-  expect(PESTANAS).toEqual(['calendario', 'recetas'])
+test('la barra de navegación muestra Calendario, Recetas y Compras, en ese orden', () => {
+  expect(PESTANAS).toEqual(['calendario', 'recetas', 'compras'])
 })

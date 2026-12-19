@@ -111,3 +111,12 @@ export const ERROR_PERSONAS = 'Las personas tienen que ser un número entero de 
 export function crearReceta(buscado: string): string {
   return `Crear «${buscado}»`
 }
+
+/** S12 (§9): «Elegir fechas» con la fecha de fin anterior a la de inicio. */
+export const ERROR_FECHAS_AL_REVES = 'La fecha de fin no puede ser anterior a la de inicio.'
+
+/** S18 (§9): el rango no tiene ningún ítem para comprar. */
+export const NADA_PARA_COMPRAR = 'No hay nada para comprar en estas fechas.'
+
+/** S23 (§9): va después de la cantidad cuando el ítem también aparece sin cantidad. */
+export const Y_MAS = 'y más'

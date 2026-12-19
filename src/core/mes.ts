@@ -38,7 +38,8 @@ function esBisiesto(anio: number): boolean {
   return (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0
 }
 
-function cantidadDeDias({ anio, mes }: Mes): number {
+/** Cuántos días tiene el mes: su último día. */
+export function cantidadDeDias({ anio, mes }: Mes): number {
   return mes === 2 && esBisiesto(anio) ? 29 : DIAS_POR_MES[mes - 1]
 }
 
@@ -46,7 +47,7 @@ function cantidadDeDias({ anio, mes }: Mes): number {
 const DESPLAZAMIENTO_DEL_MES = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
 
 /** 0 es domingo y 6 es sábado, en el calendario gregoriano (método de Sakamoto). */
-function diaDeLaSemana({ anio, mes, dia }: Fecha): number {
+export function diaDeLaSemana({ anio, mes, dia }: Fecha): number {
   const y = mes < 3 ? anio - 1 : anio
   const suma = y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + DESPLAZAMIENTO_DEL_MES[mes - 1] + dia
   return ((suma % 7) + 7) % 7
@@ -116,9 +117,29 @@ export function diaDondeArrancaLaLista(mes: Mes, hoy: Fecha): number | null {
   return diaMarcado(mes, hoy)
 }
 
+/** El nombre del mes en minúscula, como va dentro de una fecha: «diciembre». */
+export function nombreDelMesEnMinuscula(mes: number): string {
+  return MESES[mes - 1].toLocaleLowerCase('es')
+}
+
+/** La fecha `dias` días después (o antes, si es negativo), pasando de mes y de año. */
+export function sumarDias(fecha: Fecha, dias: number): Fecha {
+  let { anio, mes, dia } = fecha
+  dia += dias
+  while (dia < 1) {
+    ;({ anio, mes } = mesAnterior({ anio, mes }))
+    dia += cantidadDeDias({ anio, mes })
+  }
+  while (dia > cantidadDeDias({ anio, mes })) {
+    dia -= cantidadDeDias({ anio, mes })
+    ;({ anio, mes } = mesSiguiente({ anio, mes }))
+  }
+  return { anio, mes, dia }
+}
+
 /** S20: la fecha completa del detalle del día: «Jueves 17 de diciembre». */
 export function fechaCompleta(fecha: Fecha): string {
-  return `${nombreDelDiaEnLaLista(fecha)} de ${MESES[fecha.mes - 1].toLocaleLowerCase('es')}`
+  return `${nombreDelDiaEnLaLista(fecha)} de ${nombreDelMesEnMinuscula(fecha.mes)}`
 }
 
 const dosCifras = (numero: number): string => String(numero).padStart(2, '0')

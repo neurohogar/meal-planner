@@ -11,6 +11,7 @@ import {
   mesSiguiente,
   nombreDelDiaEnLaLista,
   semanasDelMes,
+  sumarDias,
   tituloDelMes,
   type Fecha,
 } from './mes'
@@ -153,4 +154,11 @@ describe('la fecha como texto ISO, para guardarla', () => {
     expect(fechaISO(fecha(2026, 12, 17))).toBe('2026-12-17')
     expect(fechaDeISO('2027-01-05')).toEqual(fecha(2027, 1, 5))
   })
+})
+
+test('sumar días pasa de mes y de año, y respeta los bisiestos', () => {
+  expect(sumarDias({ anio: 2026, mes: 12, dia: 29 }, 5)).toEqual({ anio: 2027, mes: 1, dia: 3 })
+  expect(sumarDias({ anio: 2026, mes: 12, dia: 1 }, -2)).toEqual({ anio: 2026, mes: 11, dia: 29 })
+  expect(sumarDias({ anio: 2028, mes: 2, dia: 28 }, 1)).toEqual({ anio: 2028, mes: 2, dia: 29 })
+  expect(sumarDias({ anio: 2027, mes: 2, dia: 28 }, 1)).toEqual({ anio: 2027, mes: 3, dia: 1 })
 })

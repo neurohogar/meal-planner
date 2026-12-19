@@ -1,9 +1,9 @@
-export type Pantalla = 'entrada' | 'sin-grupo' | 'grupo' | 'calendario' | 'recetas'
+export type Pantalla = 'entrada' | 'sin-grupo' | 'grupo' | 'calendario' | 'recetas' | 'compras'
 
-export type Pestana = 'calendario' | 'recetas'
+export type Pestana = 'calendario' | 'recetas' | 'compras'
 
-/** S1: la barra de navegación muestra solo las pestañas que ya existen, con Calendario a la izquierda de Recetas. */
-export const PESTANAS: readonly Pestana[] = ['calendario', 'recetas']
+/** S1, S5: la barra de navegación muestra Calendario, Recetas y Compras, en ese orden, de izquierda a derecha. */
+export const PESTANAS: readonly Pestana[] = ['calendario', 'recetas', 'compras']
 
 interface SituacionDeLaPersona {
   conSesion: boolean

@@ -8,7 +8,7 @@
   import SinGrupo from './ui/SinGrupo.svelte'
   import { estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
 
-  const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas' }
+  const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas', compras: 'Compras' }
 
   onMount(() => {
     void iniciar()
