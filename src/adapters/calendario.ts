@@ -15,18 +15,9 @@ interface FilaDeComida {
   comida_recetas: { receta_id: string; orden: number }[]
 }
 
-/** Los días de ese mes que guarda el grupo. La base solo deja leer los del propio grupo. */
-export async function leerElMes(mes: Mes): Promise<DiasLeidos> {
-  const dias = diasDelMes(mes)
-  const { data, error } = await supabase
-    .from('comidas')
-    .select('fecha, comida, personas, comida_recetas(receta_id, orden)')
-    .gte('fecha', fechaISO(dias[0]))
-    .lte('fecha', fechaISO(dias[dias.length - 1]))
-    .order('orden', { referencedTable: 'comida_recetas', ascending: true })
-  if (error) throw new Error(error.message)
+function aDias(filas: readonly FilaDeComida[]): DiasLeidos {
   const leidos: DiasLeidos = {}
-  for (const fila of data as unknown as FilaDeComida[]) {
+  for (const fila of filas) {
     const dia = leidos[fila.fecha] ?? DIA_VACIO
     leidos[fila.fecha] = {
       ...dia,
@@ -37,6 +28,41 @@ export async function leerElMes(mes: Mes): Promise<DiasLeidos> {
     }
   }
   return leidos
+}
+
+/** Los días de ese mes que guarda el grupo. La base solo deja leer los del propio grupo. */
+export async function leerElMes(mes: Mes): Promise<DiasLeidos> {
+  const dias = diasDelMes(mes)
+  const { data, error } = await supabase
+    .from('comidas')
+    .select('fecha, comida, personas, comida_recetas(receta_id, orden)')
+    .gte('fecha', fechaISO(dias[0]))
+    .lte('fecha', fechaISO(dias[dias.length - 1]))
+    .order('orden', { referencedTable: 'comida_recetas', ascending: true })
+  if (error) throw new Error(error.message)
+  return aDias(data as unknown as FilaDeComida[])
+}
+
+const FILAS_POR_PAGINA = 500
+
+/** Los días que guarda el grupo entre dos fechas «AAAA-MM-DD», incluidas, de a páginas (un rango puede ser larguísimo). */
+export async function leerLosDias(desde: string, hasta: string): Promise<DiasLeidos> {
+  const filas: FilaDeComida[] = []
+  for (let primera = 0; ; primera += FILAS_POR_PAGINA) {
+    const { data, error } = await supabase
+      .from('comidas')
+      .select('fecha, comida, personas, comida_recetas(receta_id, orden)')
+      .gte('fecha', desde)
+      .lte('fecha', hasta)
+      .order('fecha', { ascending: true })
+      .order('comida', { ascending: true })
+      .order('orden', { referencedTable: 'comida_recetas', ascending: true })
+      .range(primera, primera + FILAS_POR_PAGINA - 1)
+    if (error) throw new Error(error.message)
+    filas.push(...(data as unknown as FilaDeComida[]))
+    if (data.length < FILAS_POR_PAGINA) break
+  }
+  return aDias(filas)
 }
 
 async function llamar(nombre: string, argumentos: Record<string, unknown>): Promise<unknown> {

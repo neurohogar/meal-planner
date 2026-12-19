@@ -28,6 +28,7 @@ import {
 import { descartarInvitacion, guardarInvitacionDeLaUrl, invitacionPendiente, linkDeInvitacion } from '../adapters/invitacion'
 import { alVolverALaApp, copiarAlPortapapeles } from '../adapters/navegador'
 import { escucharElCalendario, olvidarElCalendario, releerElCalendario, usarElGrupoDelCalendario } from './calendario.svelte'
+import { abrirLasCompras, escucharLasCompras, olvidarLasCompras, releerLasCompras, usarElGrupoDeLasCompras } from './compras.svelte'
 import { escucharLasRecetas, olvidarLasRecetas, releerLasRecetas, usarElGrupo } from './recetas.svelte'
 
 /** Pregunta en pantalla: qué se va a hacer si la persona confirma. */
@@ -75,9 +76,15 @@ export function verElCalendario() {
   estado.vista = 'calendario'
 }
 
+export function verLasCompras() {
+  estado.vista = 'compras'
+  abrirLasCompras()
+}
+
 /** La barra de navegación: abre la pestaña que se toca. */
 export function verLaPestana(pestana: Pestana) {
   if (pestana === 'calendario') verElCalendario()
+  else if (pestana === 'compras') verLasCompras()
   else verLasRecetas()
 }
 
@@ -118,6 +125,7 @@ function aplicarGrupoLeido(grupo: Grupo | null) {
   estado.grupo = grupo
   usarElGrupo(grupo?.id ?? null)
   usarElGrupoDelCalendario(grupo?.id ?? null)
+  usarElGrupoDeLasCompras(grupo?.id ?? null)
   if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
 }
 
@@ -142,6 +150,7 @@ async function refrescar(conAvisoDeSacado: boolean): Promise<void> {
   }
   void releerLasRecetas()
   void releerElCalendario()
+  void releerLasCompras()
 }
 
 let dejarDeEscuchar: (() => void) | null = null
@@ -204,6 +213,7 @@ function olvidarLoDeLaSesion() {
   dejarDeEscuchar = null
   olvidarLasRecetas()
   olvidarElCalendario()
+  olvidarLasCompras()
   estado.grupo = null
   estado.vista = 'calendario'
   estado.pendiente = null
@@ -235,12 +245,14 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     estado.vista = 'calendario'
     usarElGrupo(grupo?.id ?? null)
     usarElGrupoDelCalendario(grupo?.id ?? null)
+    usarElGrupoDeLasCompras(grupo?.id ?? null)
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
     if (generacion !== generacionDeSesion) return
     escuchar()
     escucharLasRecetas()
     escucharElCalendario()
+    escucharLasCompras()
     await resolverInvitacion()
   } catch {
     if (generacion === generacionDeSesion) estado.aviso = ACCION_FALLIDA

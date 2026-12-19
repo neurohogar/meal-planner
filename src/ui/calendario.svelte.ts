@@ -10,6 +10,7 @@ import { hoy } from '../adapters/reloj'
 import { DIA_VACIO, validarPersonas, type Dia, type NombreDeComida } from '../core/dia'
 import { fechaISO, mesAnterior, mesDe, mesSiguiente, type Fecha, type Mes } from '../core/mes'
 import { ACCION_FALLIDA } from '../core/textos'
+import { avisarQueCambioLaLista } from './cambios-de-la-lista'
 import { alAgregarDesdeElDia, nuevaRecetaDesdeElDia, recetasEstado } from './recetas.svelte'
 
 const sinBorrador = (): Record<NombreDeComida, string | null> => ({ almuerzo: null, cena: null })
@@ -172,6 +173,8 @@ async function actuar(accion: () => Promise<void>, alFallar?: () => void): Promi
     await releerElCalendario()
     return
   }
+  // S27: lo que cambió puede dejar un ítem de Compras con otra cantidad.
+  avisarQueCambioLaLista()
   await releerElCalendario()
 }
 

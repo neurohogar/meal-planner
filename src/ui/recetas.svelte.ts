@@ -21,6 +21,7 @@ import {
 import type { Fecha } from '../core/mes'
 import { errorDeNombreRepetido, validarReceta, type CampoDeFila, type CampoDeReceta, type ErroresDeReceta, type Receta } from '../core/receta'
 import { ACCION_FALLIDA, RECETA_BORRADA, preguntaDeBorrarReceta, yaHayUnaReceta } from '../core/textos'
+import { avisarQueCambioLaLista } from './cambios-de-la-lista'
 
 export type VistaDeRecetas = 'lista' | 'receta' | 'formulario'
 
@@ -317,6 +318,8 @@ async function borrar(): Promise<void> {
   const de = generacion
   try {
     const estabaEnLaBase = await borrarEnLaBase(id)
+    // S27: borrar la receta la quita de sus días, y eso puede cambiar la lista de Compras.
+    avisarQueCambioLaLista()
     if (de !== generacion) return
     await leerLasRecetas().catch(() => {})
     if (de !== generacion) return
@@ -359,6 +362,7 @@ export async function guardar(): Promise<void> {
     const resultado = creandoEnElDia
       ? await crearYAgregarEnLaBase(creandoEnElDia.fecha, creandoEnElDia.comida, validada.receta)
       : await guardarEnLaBase(id, validada.receta)
+    if (resultado.tipo !== 'repetido') avisarQueCambioLaLista()
     if (de !== generacion) return
     if (resultado.tipo === 'repetido') {
       e.errorDeNombre = yaHayUnaReceta(resultado.nombre)

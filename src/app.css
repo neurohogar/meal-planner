@@ -244,3 +244,19 @@ label.personas input { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+/* Compras */
+.compras { display: flex; flex-direction: column; gap: 0.75rem; }
+.rangos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rangos button { flex: 1 1 auto; }
+.rangos button[aria-pressed='true'] { background: var(--superficie-activa); border-color: var(--marca); color: var(--marca); font-weight: 600; }
+.fechas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.fechas label { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 10rem; color: var(--suave); font-size: 0.85rem; }
+.fechas input { width: 100%; }
+.fechas-del-rango { margin: 0; font-size: 1.05rem; }
+.lista-de-compras { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.lista-de-compras li { border: 1px solid var(--borde); border-radius: 0.6rem; background: var(--superficie); }
+.lista-de-compras label { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.8rem; cursor: pointer; }
+.lista-de-compras input[type='checkbox'] { padding: 0; width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--marca); }
+.texto-del-item { overflow-wrap: anywhere; }
+.lista-de-compras li.tildado .texto-del-item { text-decoration: line-through; color: var(--suave); }

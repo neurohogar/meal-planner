@@ -4,6 +4,7 @@
   import Entrada from './ui/Entrada.svelte'
   import PantallaDelGrupo from './ui/PantallaDelGrupo.svelte'
   import PestanaCalendario from './ui/PestanaCalendario.svelte'
+  import PestanaCompras from './ui/PestanaCompras.svelte'
   import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
   import { estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
@@ -62,6 +63,8 @@
     <PestanaCalendario />
   {:else if pantalla() === 'recetas'}
     <PestanaRecetas />
+  {:else if pantalla() === 'compras'}
+    <PestanaCompras />
   {:else}
     <PantallaDelGrupo />
   {/if}

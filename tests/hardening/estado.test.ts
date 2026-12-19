@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Grupo, Persona } from '../../src/core/grupo'
+import { DIA_VACIO } from '../../src/core/dia'
 import { ACCION_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 
 const m = vi.hoisted(() => ({
@@ -50,9 +51,25 @@ vi.mock('../../src/adapters/recetas', () => ({
   guardarReceta: vi.fn(),
   leerRecetas: m.leerRecetas,
 }))
+const c = vi.hoisted(() => ({
+  leerTildes: vi.fn(),
+  guardarTilde: vi.fn(),
+  borrarTilde: vi.fn(),
+  borrarTildesViejos: vi.fn(),
+  leerLosDias: vi.fn(),
+}))
+vi.mock('../../src/adapters/compras', () => ({
+  alCambiarLaLista: vi.fn(() => () => {}),
+  leerTildes: c.leerTildes,
+  guardarTilde: c.guardarTilde,
+  borrarTilde: c.borrarTilde,
+  borrarTildesViejos: c.borrarTildesViejos,
+}))
+vi.mock('../../src/adapters/reloj', () => ({ hoy: () => ({ anio: 2026, mes: 12, dia: 17 }) }))
 vi.mock('../../src/adapters/calendario', () => ({
   alCambiarElCalendario: vi.fn(() => () => {}),
   leerElMes: vi.fn(async () => ({})),
+  leerLosDias: c.leerLosDias,
   agregarALaComida: vi.fn(),
   quitarDeLaComida: vi.fn(),
   cambiarPersonas: vi.fn(),
@@ -523,7 +540,18 @@ describe('ui/estado: valores iniciales y derivados', () => {
   })
 })
 
-describe('ui/estado: pestañas Calendario y Recetas y pantalla del grupo (S1)', () => {
+describe('ui/estado: pestañas Calendario, Recetas y Compras y pantalla del grupo (S1)', () => {
+  it('la pestaña Compras se abre desde la barra y se sigue viendo Calendario al abrir la app', async () => {
+    await iniciarCon(grupo('0', [ana]))
+    expect(estadoApp.pantalla()).toBe('calendario')
+    estadoApp.verLaPestana('compras')
+    expect(estadoApp.pantalla()).toBe('compras')
+    estadoApp.verElGrupo()
+    expect(estadoApp.pantalla()).toBe('grupo')
+    estadoApp.verLaPestana('compras')
+    expect(estadoApp.pantalla()).toBe('compras')
+  })
+
   it('la pantalla del grupo se abre desde el encabezado y se vuelve a una pestaña desde la barra', async () => {
     await iniciarCon(grupo('0', [ana]))
     expect(estadoApp.pantalla()).toBe('calendario')
@@ -905,4 +933,112 @@ describe('ui/estado: acciones', () => {
       vi.useRealTimers()
     }
   })
+})
+
+describe('ui/compras', () => {
+const tarta = {
+  id: 'r1',
+  nombre: 'Tarta',
+  porciones: null,
+  carbohidratosPorPorcion: null,
+  nota: null,
+  ingredientes: [
+    { id: 'i1', nombre: 'Ajo', cantidad: null, unidad: null },
+    { id: 'i2', nombre: 'Cebolla', cantidad: 300, unidad: 'g' },
+  ],
+}
+const dias = { '2026-12-17': { ...DIA_VACIO, almuerzo: { recetas: ['r1'], personas: null } } }
+const tildeDeAjo = { inicio: '2026-12-13', fin: '2026-12-19', item: '["ajo",""]', cantidad: '' }
+const tildeDeCebolla = { inicio: '2026-12-13', fin: '2026-12-19', item: '["cebolla","g"]', cantidad: '300' }
+
+let compras: typeof import('../../src/ui/compras.svelte')
+let avisarQueCambioLaLista: () => void
+
+beforeEach(async () => {
+  c.leerTildes.mockReset().mockResolvedValue([])
+  c.guardarTilde.mockReset()
+  c.borrarTilde.mockReset()
+  c.borrarTildesViejos.mockReset()
+  c.leerLosDias.mockReset().mockResolvedValue(dias)
+  m.leerRecetas.mockResolvedValue([tarta])
+  compras = await import('../../src/ui/compras.svelte')
+  ;({ avisarQueCambioLaLista } = await import('../../src/ui/cambios-de-la-lista'))
+  const { recetasEstado } = await import('../../src/ui/recetas.svelte')
+  recetasEstado.recetas = [tarta]
+  recetasEstado.leidas = true
+  compras.usarElGrupoDeLasCompras('g1')
+  await compras.releerLasCompras()
+})
+
+describe('ui/compras: el rango', () => {
+  it('al abrir se ve «Esta semana» y se recuerda lo que se eligió hasta que se cambia de grupo', () => {
+    expect(compras.comprasEstado.opcion).toBe('esta-semana')
+    compras.elegirElRango('este-mes')
+    expect(compras.comprasEstado.opcion).toBe('este-mes')
+    compras.usarElGrupoDeLasCompras(null)
+    compras.usarElGrupoDeLasCompras('g2')
+    expect(compras.comprasEstado.opcion).toBe('esta-semana')
+  })
+
+  it('«Elegir fechas» arranca con el rango que se veía y pide las dos fechas', () => {
+    compras.elegirElRango('elegir-fechas')
+    expect(compras.comprasEstado.inicio).toBe('2026-12-13')
+    expect(compras.comprasEstado.fin).toBe('2026-12-19')
+    compras.escribirLaFecha('fin', '')
+    expect(compras.rangoElegido().tipo).toBe('incompleto')
+    compras.escribirLaFecha('inicio', '2026-12-18')
+    compras.escribirLaFecha('fin', '2026-12-17')
+    expect(compras.rangoElegido()).toEqual({ tipo: 'error', error: 'La fecha de fin no puede ser anterior a la de inicio.' })
+  })
+
+  it('la lista llega cuando se leyeron los días del rango', async () => {
+    compras.elegirElRango('este-mes')
+    expect(compras.listaDeCompras()).toBeNull()
+    await compras.releerLasCompras()
+    expect(c.leerLosDias).toHaveBeenLastCalledWith('2026-12-01', '2026-12-31')
+  })
+})
+
+describe('ui/compras: tildar y destildar', () => {
+  it('guarda al tocar y si falla avisa y no cambia nada', async () => {
+    const { rango, lineas } = compras.listaDeCompras() ?? (() => { throw new Error('sin lista') })()
+    const ajo = lineas.find((l) => l.item.nombre === 'Ajo')!.item
+    await compras.cambiarElTilde(rango, ajo, true)
+    expect(c.guardarTilde).toHaveBeenCalledWith(tildeDeAjo)
+    c.borrarTilde.mockRejectedValueOnce(new Error('sin conexión'))
+    await compras.cambiarElTilde(rango, ajo, false)
+    expect(compras.comprasEstado.aviso).toBe(ACCION_FALLIDA)
+    expect(compras.comprasEstado.tildes).toEqual([])
+  })
+})
+
+describe('ui/compras: un cambio en los días o las recetas revisa los tildes (S27)', () => {
+  it('borra el tilde de un ítem que se ve con otra cantidad, aunque nadie mire la lista', async () => {
+    c.leerTildes.mockResolvedValue([tildeDeAjo, tildeDeCebolla])
+    m.leerRecetas.mockResolvedValue([{ ...tarta, ingredientes: [{ id: 'i1', nombre: 'Ajo', cantidad: 1, unidad: null }, tarta.ingredientes[1]!] }])
+    avisarQueCambioLaLista()
+    await vi.waitFor(() => expect(c.borrarTildesViejos).toHaveBeenCalledTimes(1))
+    expect(c.borrarTildesViejos).toHaveBeenCalledWith([tildeDeAjo])
+  })
+
+  it('un ítem que ya no está en la lista conserva el tilde', async () => {
+    c.leerTildes.mockResolvedValue([tildeDeCebolla])
+    c.leerLosDias.mockResolvedValue({})
+    avisarQueCambioLaLista()
+    await vi.waitFor(() => expect(c.borrarTildesViejos).toHaveBeenCalledWith([]))
+  })
+
+  it('si no cambia nada visible no borra nada', async () => {
+    c.leerTildes.mockResolvedValue([tildeDeAjo, tildeDeCebolla])
+    avisarQueCambioLaLista()
+    await vi.waitFor(() => expect(c.borrarTildesViejos).toHaveBeenCalledWith([]))
+  })
+
+  it('si la revisión falla no rompe nada', async () => {
+    c.leerTildes.mockRejectedValue(new Error('sin conexión'))
+    avisarQueCambioLaLista()
+    await vi.waitFor(() => expect(c.leerTildes).toHaveBeenCalled())
+    expect(c.borrarTildesViejos).not.toHaveBeenCalled()
+  })
+})
 })
