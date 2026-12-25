@@ -45,14 +45,14 @@
 
 <section class="mes" class:con-pista={pista !== null}>
   <div class="mes-cabecera">
-  <div class="mes-encabezado">
-    <button type="button" class="chico" onclick={irAlMesAnterior}>◀</button>
-    <h2>{tituloDelMes(mes)}</h2>
-    <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
-  </div>
-  {#if pista}
-    <p class="pista-del-calendario">{pista}</p>
-  {/if}
+    <div class="mes-encabezado">
+      <button type="button" class="chico" onclick={irAlMesAnterior}>◀</button>
+      <h2>{tituloDelMes(mes)}</h2>
+      <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
+    </div>
+    {#if pista}
+      <p class="pista-del-calendario">{pista}</p>
+    {/if}
   </div>
 
   {#if sinGuardar}
