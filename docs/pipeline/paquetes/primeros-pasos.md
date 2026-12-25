@@ -150,3 +150,4 @@ Resultados.
 - L1 (2026-12-25): «que alguien que no conoce la app la entienda sin ayuda desde que llega hasta que carga su primera comida». Contexto: `.flawless-ui-ux/product.md`.
 - L2 (2026-12-25): «aprobado», aceptando los textos y comportamientos de D1–D9; D10 quedó afuera.
 - L3 (2026-12-25): respuestas del usuario a P1 y P2 del analyst: D21 y D22.
+- L4 (2026-12-25): el usuario aprobó los escenarios y el procedimiento QA: «si».
