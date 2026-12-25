@@ -9,6 +9,8 @@ import {
   notaVista, preguntaBorrar, quitaFila, sugerenciasDe, tocaEditar, verFilasEscritas, verLaLista, verReceta, verSugerencias, volver, yaHay,
 } from './recetas-ayuda'
 
+import { conConexion, corteSinAviso, sinConexion, verApagado, verPrendido, vuelveLaSenal } from './sin-conexion-ayuda'
+
 test.beforeEach(limpiarLaBase)
 test.setTimeout(300_000)
 
@@ -654,7 +656,7 @@ test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
   // 2
   await mas(p).click()
   await campoNombre(p).fill('Tarta de zapallo')
-  await ana.contexto.setOffline(true)
+  await corteSinAviso(ana)
   await guardar(p).click()
   await expect(aviso).toBeVisible()
 
@@ -672,13 +674,26 @@ test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
   await expect(aviso).toBeVisible()
 
   // 4
-  await ana.contexto.setOffline(false)
+  await vuelveLaSenal(ana)
   await p.reload()
   await tocaPestana(p, 'Recetas')
   await verLaLista(p, ['Limonada'])
   await abre(p, 'Limonada')
   await verReceta(p, { nombre: 'Limonada', ingredientes: [], rinde: null, carbos: null, nota: null })
   await verLaLista(beto.page, ['Limonada'])
+
+  // 5
+  await volver(p)
+  await sinConexion(ana)
+  await verApagado(mas(p))
+  await abre(p, 'Limonada')
+  await verApagado(p.getByRole('button', { name: 'Editar', exact: true }))
+  await verApagado(p.getByRole('button', { name: 'Borrar', exact: true }))
+  await conConexion(ana)
+  await verPrendido(p.getByRole('button', { name: 'Editar', exact: true }))
+  await verPrendido(p.getByRole('button', { name: 'Borrar', exact: true }))
+  await volver(p)
+  await verPrendido(mas(p))
 
   await cierra(ana, beto)
 })

@@ -8,6 +8,8 @@ import { abreLaListaDeRecetas, celularConReloj, tituloDelMes, verMes } from './c
 import { barraDePestanas } from './ayuda'
 import { borra, abre, guardaYVe, indiceDeFila, ingCantidad, ingNombre, ingUnidad, quitaFila, campoPorciones, tocaPestana } from './recetas-ayuda'
 
+import { rechazoDeTildes, terminaElRechazo } from './sin-conexion-ayuda'
+
 test.beforeEach(limpiarLaBase)
 test.setTimeout(300_000)
 
@@ -668,7 +670,7 @@ test('Flujo 10: quien no es del grupo, salir y borrar el grupo', async ({ browse
   await cierra(ana, beto, caro, dani)
 })
 
-test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
+test('Flujo 11: si el tilde es rechazado, no cambia nada', async ({ browser }) => {
   const { ana, beto } = await anaYBetoEnCasa(browser)
   const p = ana.page
 
@@ -680,7 +682,7 @@ test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
   await verLista(p, ['Cebolla 300 g', 'Zapallo 1 kg', '✓ Ajo'])
 
   // 2
-  await ana.contexto.setOffline(true)
+  await rechazoDeTildes(ana)
   await seccion(p).locator('li', { hasText: 'Cebolla 300 g' }).getByRole('checkbox').click()
   await expect(p.getByRole('alert')).toHaveText(ACCION_FALLIDA)
   await verLista(p, ['Cebolla 300 g', 'Zapallo 1 kg', '✓ Ajo'])
@@ -691,7 +693,7 @@ test('Flujo 11: si falla, no cambia nada', async ({ browser }) => {
   await verLista(p, ['Cebolla 300 g', 'Zapallo 1 kg', '✓ Ajo'])
 
   // 4
-  await ana.contexto.setOffline(false)
+  await terminaElRechazo(ana)
   await p.reload()
   await abreCompras(p)
   await verLista(p, ['Cebolla 300 g', 'Zapallo 1 kg', '✓ Ajo'])

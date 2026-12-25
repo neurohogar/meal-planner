@@ -11,6 +11,8 @@ import {
   noHayCon, preguntaBorrar, verLaLista, yaHay, abre, tocaEditar, guardaYVe,
 } from './recetas-ayuda'
 
+import { conConexion, corteSinAviso, sinConexion, verApagado, verPrendido, vuelveLaSenal } from './sin-conexion-ayuda'
+
 test.beforeEach(limpiarLaBase)
 test.setTimeout(300_000)
 
@@ -876,7 +878,7 @@ test('Flujo 14: si falla, no cambia nada', async ({ browser }) => {
   await sinAvisos(p)
 
   // 2
-  await ana.contexto.setOffline(true)
+  await corteSinAviso(ana)
   await buscadorDe(p, 'cena').click()
   await resultadosDe(p, 'cena').getByText('Ensalada', { exact: true }).click()
   await expect(fallo).toBeVisible()
@@ -899,7 +901,7 @@ test('Flujo 14: si falla, no cambia nada', async ({ browser }) => {
   await expect(fallo).toBeVisible()
 
   // 6
-  await ana.contexto.setOffline(false)
+  await vuelveLaSenal(ana)
   await p.reload()
   await verMes(p, 'Diciembre 2026')
   await beto.page.reload()
@@ -912,6 +914,21 @@ test('Flujo 14: si falla, no cambia nada', async ({ browser }) => {
     await abreLaListaDeRecetas(q)
     await verLaLista(q, ['Ensalada', 'Tarta de zapallo'])
   }
+
+  // 7
+  await abreElDia(p, D17)
+  await sinConexion(ana)
+  await verApagado(buscadorDe(p, 'almuerzo'))
+  await verApagado(buscadorDe(p, 'cena'))
+  await verApagado(cruzDe(p, 'almuerzo', 'Tarta de zapallo'))
+  await verApagado(personasDe(p, 'almuerzo'))
+  await verApagado(personasDe(p, 'cena'))
+  await conConexion(ana)
+  await verPrendido(buscadorDe(p, 'almuerzo'))
+  await verPrendido(buscadorDe(p, 'cena'))
+  await verPrendido(cruzDe(p, 'almuerzo', 'Tarta de zapallo'))
+  await verPrendido(personasDe(p, 'almuerzo'))
+  await verPrendido(personasDe(p, 'cena'))
 
   await cierra(ana, beto)
 })

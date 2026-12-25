@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { abreElGrupo, LINK_NO_SIRVE, abreElLink, abreYEntra, aviso_borrado, cancela, celular, confirma, confirmacion, copiaElLink, creaGrupo, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 
+import { corteSinAviso, vuelveLaSenal } from './sin-conexion-ayuda'
+
 test.beforeEach(limpiarLaBase)
 
 test('Flujo 4: cambiar de grupo', async ({ browser }) => {
@@ -56,12 +58,12 @@ test('Flujo 4: cambiar de grupo', async ({ browser }) => {
   // 8
   await abreElLink(ana.page, linkOficina)
   await expect(confirmacion(ana.page)).toBeVisible()
-  await ana.contexto.setOffline(true)
+  await corteSinAviso(ana)
   await confirma(ana.page)
   await expect(ana.page.getByRole('alert')).toContainText('Algo falló y no se cambió nada')
 
   // 9
-  await ana.contexto.setOffline(false)
+  await vuelveLaSenal(ana)
   await ana.page.goto('/')
   await verGrupo(ana.page, 'Casa')
   await expect(ana.page.getByTestId('link')).toHaveText(linkCasa)
