@@ -11,7 +11,9 @@ Menú es una app web instalable (PWA) para que un grupo de personas cargue recet
 - Se entra solo con el botón «Entrar con Google», y puede entrar cualquier cuenta de Google, sin aprobación previa.
 - La sesión queda abierta hasta que la persona toca «Cerrar sesión», también cuando no hay conexión (sección 10).
 - «Cerrar sesión» vale solo para ese dispositivo, no saca a la persona de su grupo y nunca borra el grupo, aunque sea la última persona. Al volver a entrar ve el mismo grupo. Lo que la app guardó en ese dispositivo se borra al cerrar sesión (sección 10).
-- Si se cancela o falla la entrada con Google, se vuelve a la pantalla de entrada con un aviso y se puede reintentar sin perder la invitación que se estaba abriendo. Si falla cualquier otra acción, se avisa y no cambia nada; la excepción son los tildes de Compras que no se pudieron guardar por falta de conexión (sección 10).
+- La pantalla de entrada muestra, arriba del botón «Entrar con Google», «Elegí qué comen en el mes y sacá la lista de compras.» (destacado) y «Compartilo con tu casa: todos ven y cambian el mismo menú.».
+- Si quien no tiene sesión abre un link de invitación, la pantalla de entrada muestra, en lugar de esos textos, «Te invitaron a un grupo de Menú.» (destacado) y «Entrá con Google para sumarte y ver las recetas, el calendario y las compras del grupo.». Se ve con cualquier link de invitación, sirva o no: el link no se revisa antes de entrar, y nunca se nombra el grupo (sección 2). Al entrar con Google se aplica la sección 4 como siempre: un link que ya no sirve muestra «Este link de invitación ya no sirve. Pedí uno nuevo.», el link del propio grupo entra normalmente y el de otro grupo muestra la pregunta de cambio de grupo.
+- Si se cancela o falla la entrada con Google, se vuelve a la pantalla de entrada con un aviso y con los mismos textos de antes (los de la invitación si se venía de un link, los otros si no), y se puede reintentar sin perder la invitación que se estaba abriendo. Si falla cualquier otra acción, se avisa y no cambia nada; la excepción son los tildes de Compras que no se pudieron guardar por falta de conexión (sección 10).
 
 Ejemplo: Ana abre el link de «Casa», todavía no entró, toca «Entrar con Google» y cancela. Ve la pantalla de entrada con un aviso; toca de nuevo «Entrar con Google», entra y queda unida a «Casa».
 
@@ -19,11 +21,13 @@ Ejemplo: Ana abre el link de «Casa», todavía no entró, toca «Entrar con Goo
 
 - Cada persona está en un solo grupo, o en ninguno.
 - Quien no pertenece a un grupo no ve su nombre, sus miembros ni sus datos. La única excepción es el nombre del grupo en la pregunta de cambio de grupo (sección 4).
-- Quien entra sin grupo y sin link ve la opción «Crear un grupo» y una línea que explica que para sumarse a un grupo existente tiene que abrir su link.
+- Quien entra sin grupo y sin link ve la opción «Crear un grupo» y una línea que explica que para sumarse a un grupo existente tiene que abrir su link. Al tocar «Crear un grupo», el foco queda en el campo del nombre.
 - El nombre del grupo es obligatorio, sin contar espacios al principio y al final, y tiene hasta 40 caracteres. Puede repetirse entre grupos. Lo que identifica al grupo es su link.
+- El error del nombre del grupo queda asociado a su campo para los lectores de pantalla.
 - El nombre del grupo no se puede cambiar.
 - Quien crea un grupo queda como su primer miembro y es quien puede sacar a otros miembros (sección 5).
 - Después de crear un grupo o unirse a uno se ve la pantalla del grupo.
+- Mientras el grupo no tiene recetas (sección 7), la pantalla del grupo muestra, arriba de los miembros, «El grupo ya está listo.» (destacado), «Empezá por elegir una comida, o pasale el link de invitación a quien quieras sumar.» y el botón «Elegir la primera comida». Lo ve cualquier miembro, también quien se sumó con el link, cada vez que abre la pantalla del grupo. El botón abre la pestaña Calendario igual que tocarla en la barra: el mes actual al abrir la app, o el que se estaba mirando si ya se había navegado (sección 8).
 
 Ejemplos: «  Casa  » se guarda como «Casa». Un nombre vacío o de solo espacios no se acepta. Un nombre de 41 caracteres no se acepta; uno de 40 sí.
 
@@ -109,7 +113,14 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 - La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
 - El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.
 - Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades, porciones ni carbohidratos por porción. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
-- Sin recetas, la lista muestra «Todavía no hay recetas.» junto al botón «+». Si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.
+- El botón «+» tiene el nombre accesible «Agregar receta».
+- Sin recetas, la pestaña Recetas muestra «Todavía no hay recetas. Tocá + para agregar la primera.», escriba o no algo en el buscador, y el botón «+». Con recetas, si la búsqueda no encuentra nada, muestra «No hay recetas con «texto».», donde texto es lo escrito en el buscador.
+
+**Grupo sin recetas**
+
+- Que el grupo no tiene recetas se sabe recién cuando las recetas se leyeron o hay recetas guardadas en el dispositivo (sección 10). Mientras se leen sin nada guardado, Recetas muestra «Cargando…», y la pantalla del grupo, el calendario y el buscador del día no muestran su pista (secciones 2 y 8).
+- Las pistas de «Grupo sin recetas» son: la de la pantalla del grupo (sección 2), la del calendario y la del buscador del día (sección 8) y la de Recetas (más arriba). Se ven solo mientras el grupo no tiene recetas: desaparecen sin recargar cuando el grupo pasa a tener una receta, también si la agregó otro miembro, y vuelven si se borran todas.
+- Sin conexión y sin recetas, Recetas muestra solo «Todavía no hay recetas.»; la pista del calendario y la de la pantalla del grupo, con su botón, no se ven, y el buscador del día muestra solo «Todavía no hay recetas.». Vuelven al volver la conexión.
 
 **Sugerencias**
 
@@ -168,6 +179,7 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 - En pantalla ancha se ve una grilla de semanas, con las columnas de domingo a sábado; los lugares de días de otros meses quedan vacíos. Cada día muestra su número y debajo el almuerzo y la cena con los nombres completos de sus recetas.
 - En pantalla angosta se ve la lista de todos los días del mes, con los vacíos incluidos, cada uno con el nombre del día de la semana y el número («Jueves 17») y sus comidas. En el mes actual la lista arranca mostrando hoy; los días anteriores quedan arriba.
 - La grilla y la lista muestran lo mismo; cuál se ve depende solo del ancho de la pantalla. En el mes no se muestra el número de personas de las comidas.
+- Mientras el grupo no tiene recetas (sección 7), el calendario muestra «Tocá un día para elegir el almuerzo y la cena.» arriba de los días: arriba de la grilla en pantalla ancha y de la lista en pantalla angosta, en cualquier mes. En un mes que muestra «Sin conexión no se puede ver este mes.» no hay días y no se ve.
 
 **El día**
 
@@ -179,12 +191,13 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 
 - El buscador de una comida sigue las reglas del buscador de Recetas (sección 7): filtra mientras se escribe, sin distinguir mayúsculas ni acentos, en cualquier parte del nombre, de los ingredientes o de la nota, y muestra los nombres en orden alfabético; vacío muestra todas.
 - No muestra las recetas que ya están en esa comida. Una receta que está en el almuerzo sí aparece en el buscador de la cena.
-- Si el grupo no tiene recetas muestra «Todavía no hay recetas.»; si la búsqueda no encuentra nada, «No hay recetas con «texto».».
+- El campo para agregar una receta a un día dice siempre «Buscar o crear receta». Sigue las reglas de la sección 10: sin conexión se ve apagado.
+- Si el grupo no tiene recetas, con el buscador vacío muestra «Todavía no hay recetas. Escribí un nombre para crear la primera.»; con texto escrito muestra «Todavía no hay recetas.» junto a «Crear «texto»» (más abajo). Si el grupo tiene recetas y la búsqueda no encuentra nada, «No hay recetas con «texto».».
 - Tocar un resultado agrega esa receta al final de esa comida y cierra el buscador. Si esa receta ya se borró, no se agrega y se avisa como cualquier falla. Si dos miembros la agregan a la vez a la misma comida, queda una sola vez, sin aviso.
 
 **Crear una receta desde el buscador**
 
-- Cuando el buscador tiene texto y no muestra ningún resultado, junto a «No hay recetas con «texto».» aparece «Crear «texto»». No aparece si en el grupo ya hay una receta con ese nombre según la regla de nombre único (sección 7), porque esa receta ya está en esa comida.
+- Cuando el buscador tiene texto y no muestra ningún resultado, junto a «No hay recetas con «texto».» (o a «Todavía no hay recetas.» si el grupo no tiene ninguna) aparece «Crear «texto»». No aparece si en el grupo ya hay una receta con ese nombre según la regla de nombre único (sección 7), porque esa receta ya está en esa comida.
 - Tocarlo abre el formulario de receta nueva (sección 7) con el nombre completo con el texto tal como se escribió en el buscador; se puede cambiar. Ese nombre no cuenta como cambio de quien edita: «Cancelar» pide «¿Descartar los cambios?» solo si se cambió algo más.
 - «Guardar» crea la receta, la agrega al final de esa comida y vuelve al detalle del día, no a la receta. «Cancelar» vuelve al detalle del día sin crear ni agregar nada.
 - Si el guardado tiene un error (nombre repetido, largos, etc.), se muestra en el formulario como siempre y no se crea ni se agrega nada. Si falla, se avisa y no cambia nada: nunca queda la receta creada sin agregar a la comida.
@@ -234,7 +247,7 @@ Las compras son del grupo. La pestaña Compras muestra la lista de lo que hay qu
 - Los ingredientes con el mismo nombre y la misma unidad forman un solo ítem y sus cantidades se suman. Nombre y unidad se comparan sin distinguir mayúsculas, acentos ni espacios de los bordes, igual que el nombre único de las recetas (sección 7). No se juntan singulares con plurales ni sinónimos («Huevo» y «Huevos», «Morrón» y «Pimiento» son ítems distintos) y no se convierten unidades («g» y «kg», «ml» y «l» son unidades distintas). Un ingrediente sin unidad es una unidad más: «Lechuga 1» y «Lechuga 1» suman 2.
 - El mismo ingrediente con unidades distintas son ítems distintos, cada uno con su tilde: «Cebolla 300 g» y «Cebolla 1» se ven como dos ítems.
 - Cantidades según las personas: cada cantidad de la receta se multiplica por las Personas de esa comida ÷ las Porciones de la receta, y después se suma con las demás. Los ingredientes sin cantidad no se ajustan. Si la comida no tiene Personas o la receta no tiene Porciones, esa receta en esa comida cuenta tal como está cargada, aunque en otras comidas sí se ajuste. La lista no indica qué se ajustó.
-- Si el rango no tiene ningún ítem (no hay comidas, o sus recetas no tienen ingredientes), se ve «No hay nada para comprar en estas fechas.».
+- Una comida cuenta como elegida cuando tiene al menos una receta; una comida con solo Personas no cuenta. Si el rango no tiene ningún ítem se ve, siempre (haya o no recetas en el grupo): sin ninguna comida elegida, «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.»; con comidas elegidas pero sin ningún ingrediente en sus recetas, «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.». Si la fecha de fin es anterior a la de inicio se ve solo el aviso de arriba, y en un rango sin guardar sin conexión, solo el de la sección 10. Mientras se lee el rango se ve «Cargando…».
 
 Ejemplo: «Pechuga de pollo 400 g» en una receta que rinde 4, en una comida de 3 personas y en otra sin Personas, da «Pechuga de pollo 700 g» (300 g + 400 g).
 
@@ -277,7 +290,7 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «De
 
 - Todo lo que es mirar funciona sobre lo guardado: cambiar de pestaña, navegar el mes con ◀ y ▶, abrir un día y una receta, el buscador de recetas y sus sugerencias, elegir el rango de Compras y copiar el link de invitación. «Hoy» sigue siendo la fecha del dispositivo (sección 8).
 - Un mes que no está disponible muestra su título con ◀ y ▶ y, en lugar de los días, «Sin conexión no se puede ver este mes.».
-- Un rango de Compras que no está disponible muestra, en lugar de la lista, «Sin conexión no se puede ver la lista de estas fechas.». Si la fecha de fin es anterior a la de inicio, se avisa lo de la sección 9 y no se muestra lista.
+- Un rango de Compras que no está disponible muestra, en lugar de la lista, «Sin conexión no se puede ver la lista de estas fechas.». Si el rango está guardado, los textos de lista vacía de la sección 9 se ven igual. Si la fecha de fin es anterior a la de inicio, se avisa lo de la sección 9 y no se muestra lista.
 - Si la foto de Google de un miembro no está disponible, se ve la inicial del nombre (sección 3).
 - Copiar un link que mientras tanto se reemplazó es inofensivo: quien lo abre ve «Este link de invitación ya no sirve. Pedí uno nuevo.» (sección 4).
 
@@ -289,7 +302,7 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «De
 
 **Qué se puede cambiar sin conexión**
 
-- Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Para quien tiene grupo, los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, «Nuevo link», «Sacar» y «Salir del grupo».
+- Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Para quien tiene grupo, los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, el campo «Buscar o crear receta», «Nuevo link», «Sacar» y «Salir del grupo».
 - Un formulario que ya estaba abierto sigue abierto y se puede seguir escribiendo; «Guardar» se prende cuando vuelve la conexión.
 - «Cerrar sesión» cierra la sesión en ese dispositivo y borra lo guardado de la persona y su grupo.
 - Abrir un link de invitación sin conexión no cambia nada: quien tiene grupo ve lo que había con el aviso, y para usar el link tiene que abrirlo de nuevo con conexión. Quien no tiene sesión ve la pantalla de entrada y, si «Entrar con Google» falla, no pierde la invitación (sección 1).
@@ -323,16 +336,16 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 
 | Pantalla | Quién la ve | Contenido |
 |---|---|---|
-| Entrada | Quien no tiene sesión | Botón «Entrar con Google»; aviso si la entrada se canceló o falló |
+| Entrada | Quien no tiene sesión | Botón «Entrar con Google» con, arriba, «Elegí qué comen en el mes y sacá la lista de compras.» y «Compartilo con tu casa: todos ven y cambian el mismo menú.»; con un link de invitación, «Te invitaron a un grupo de Menú.» y «Entrá con Google para sumarte y ver las recetas, el calendario y las compras del grupo.» en su lugar; aviso si la entrada se canceló o falló, con los mismos textos |
 | Sin grupo | Quien entró y no tiene grupo | Opción «Crear un grupo» y la línea que explica que para sumarse a uno existente hay que abrir su link; aviso «Ya no estás en el grupo «X».» si lo sacaron con la app abierta |
-| Crear un grupo | Quien no tiene grupo | Campo del nombre y botón para crear; error si el nombre no cumple las reglas del nombre |
-| Pantalla del grupo | Miembros del grupo | Nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
-| Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta; cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; se ve al abrir la app |
-| Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas.» o «No hay recetas con «texto».», y «Personas»; vuelve al mes |
-| Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay nada para comprar en estas fechas.» si no hay ítems; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app |
+| Crear un grupo | Quien no tiene grupo | Campo del nombre (con el foco al abrir) y botón para crear; error asociado al campo si el nombre no cumple las reglas del nombre |
+| Pantalla del grupo | Miembros del grupo | Mientras el grupo no tiene recetas, arriba, «El grupo ya está listo.», «Empezá por elegir una comida, o pasale el link de invitación a quien quieras sumar.» y «Elegir la primera comida»; nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
+| Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta; cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; «Tocá un día para elegir el almuerzo y la cena.» arriba de los días mientras el grupo no tiene recetas; se ve al abrir la app |
+| Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador «Buscar o crear receta» para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas. Escribí un nombre para crear la primera.» (grupo sin recetas, buscador vacío), «Todavía no hay recetas.» (grupo sin recetas, con texto) o «No hay recetas con «texto».», y «Personas»; vuelve al mes |
+| Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.» si no hay comidas elegidas, «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.» si no hay ingredientes; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app |
 | Aviso de sin conexión | Miembros del grupo | «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.», arriba, debajo del encabezado, en todas las pantallas, mientras dure la falta de conexión (sección 10) |
 | Mes o rango sin guardar | Miembros del grupo, sin conexión | En el calendario, el título del mes con ◀ y ▶ y «Sin conexión no se puede ver este mes.»; en Compras, «Sin conexión no se puede ver la lista de estas fechas.» (sección 10) |
-| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
+| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+» (nombre accesible «Agregar receta»); «Todavía no hay recetas. Tocá + para agregar la primera.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
 | Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista, o al detalle del día si se abrió desde ahí, si la borró otro miembro |
 | Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |
 
@@ -343,6 +356,7 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
 - El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).
 - La lista de compras y sus tildes se actualizan sin recargar cuando otro miembro tilda o destilda, cambia el calendario (recetas de un día o personas) o edita o borra una receta que cambia la lista (sección 9).
+- Las pistas de «Grupo sin recetas» desaparecen sin recargar cuando el grupo pasa a tener una receta, también si la agregó otro miembro, y vuelven si se borran todas (sección 7).
 - Sin conexión no hay sincronización: lo que otro miembro cambia aparece cuando vuelve la conexión, sin recargar, y se mandan los tildes pendientes (sección 10).
 
 ## Aspecto y navegación
@@ -350,3 +364,5 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 - **Tema oscuro cálido**: la app usa fondo oscuro (`#161311`), superficies oscuras cálidas y alto contraste legible (sin fondo blanco que encandile), con `color-scheme: dark` y `theme-color` acorde para la PWA.
 - **Marca e íconos**: la app se llama «Menú» y muestra su logo vectorial de campana de cocina en el encabezado (legible incluso en tamaños chicos), junto con su favicon e íconos instalables de PWA (`manifest.webmanifest`). La instalación y el uso sin conexión están en la sección 10.
 - **Navegación adaptable**: cuando la persona tiene grupo, el encabezado reúne la marca, la barra de navegación con las pestañas existentes y el botón del grupo (marcado como activo cuando se ve la pantalla del grupo). En pantalla angosta (`< 768px`) la barra de pestañas queda fija abajo; en pantalla ancha (`>= 768px`) queda integrada en el encabezado fijo arriba, sin barra inferior.
+- **Vista previa al compartir**: al compartir el link de la app (por ejemplo en WhatsApp) se ve el título «Menú», la descripción «Elegí qué comen en el mes, compartilo con tu casa y sacá la lista de compras.» y una imagen con el logo. Es la misma para cualquier link de la app, sea de invitación o no, y no muestra datos del grupo.
+- **Botón «Volver»**: el de la pantalla del día y el de la receta no tiene el texto pegado al borde izquierdo.
