@@ -120,3 +120,12 @@ export const NADA_PARA_COMPRAR = 'No hay nada para comprar en estas fechas.'
 
 /** S23 (§9): va después de la cantidad cuando el ítem también aparece sin cantidad. */
 export const Y_MAS = 'y más'
+
+/** S13 (§10): el aviso fijo de arriba, debajo del encabezado, mientras dure la falta de conexión. */
+export const AVISO_SIN_CONEXION = 'Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.'
+
+/** S9 (§10): en lugar de los días de un mes que no está guardado. */
+export const MES_SIN_GUARDAR = 'Sin conexión no se puede ver este mes.'
+
+/** S10 (§10): en lugar de la lista de un rango con algún día sin guardar. */
+export const RANGO_SIN_GUARDAR = 'Sin conexión no se puede ver la lista de estas fechas.'

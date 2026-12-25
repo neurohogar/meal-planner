@@ -9,6 +9,7 @@ import {
   RECETA_BORRADA,
   TODAVIA_NO_HAY_RECETAS,
   yaHayUnaReceta,
+  AVISO_SIN_CONEXION, MES_SIN_GUARDAR, RANGO_SIN_GUARDAR,
   avisoDeSacado, LINK_NO_SIRVE, preguntaDeCambio, preguntaDeSacar, preguntaDeSalir, avisoDeBorradoAlCambiar, avisoDeBorradoAlSalir } from './textos'
 
 test('los textos son los del spec, letra por letra', () => {
@@ -44,4 +45,10 @@ test('los textos de recetas son los del spec, letra por letra', () => {
 test('los textos del calendario son los del spec, letra por letra', () => {
   expect(crearReceta('pollo al HORNO')).toBe('Crear «pollo al HORNO»')
   expect(ERROR_PERSONAS).toBe('Las personas tienen que ser un número entero de 1 a 50.')
+})
+
+test('los textos de sin conexión son los del spec, letra por letra', () => {
+  expect(AVISO_SIN_CONEXION).toBe('Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.')
+  expect(MES_SIN_GUARDAR).toBe('Sin conexión no se puede ver este mes.')
+  expect(RANGO_SIN_GUARDAR).toBe('Sin conexión no se puede ver la lista de estas fechas.')
 })
