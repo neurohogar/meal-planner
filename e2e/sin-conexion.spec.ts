@@ -841,6 +841,8 @@ test('Flujo 12: pasar a otro grupo', async ({ browser }) => {
   await verLista(ana.page, ['Ajo', 'Cebolla 300 g', 'Zapallo 1 kg'])
   await sinConexion(ana)
   await tilda(ana.page, 'Ajo')
+  // La clase «tildado» aparece antes de que el tilde pendiente se guarde en el dispositivo: sin conexión no hay respuesta que esperar, se da una espera corta antes de cerrar.
+  await ana.page.waitForTimeout(150)
   await cierraLaApp(ana)
 
   // 3

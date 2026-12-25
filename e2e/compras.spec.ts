@@ -403,7 +403,10 @@ test('Flujo 6: tildar, destildar y para qué rango vale', async ({ browser }) =>
   // 11
   await tocaRango(p, 'Semana que viene')
   await verLista(p, ['Ajo', 'Cebolla 300 g', 'Huevos 2', 'Zapallo 1 kg'])
+  // La clase «tildado» aparece antes de que el tilde se guarde: se espera la respuesta de `tildar_item` (armada antes del click) para no recargar en el medio.
+  const guardado = p.waitForResponse((r) => r.url().includes('/rpc/tildar_item') && r.request().method() === 'POST')
   await tilda(p, 'Zapallo 1 kg')
+  await guardado
   await verLista(p, ['Ajo', 'Cebolla 300 g', 'Huevos 2', '✓ Zapallo 1 kg'])
 
   // 12
