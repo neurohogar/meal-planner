@@ -136,6 +136,7 @@ function enElMes(w: World, persona: string): Vista {
 function tocarFlecha(w: World, persona: string, flecha: string, veces: string): void {
   const v = enElMes(w, persona)
   assert.ok(flecha === '◀' || flecha === '▶', `Flecha desconocida: "${flecha}"`)
+  assert.match(veces, /^\d+$/, `Cantidad de veces desconocida: "${veces}"`)
   let mes = mesVisto(w, v)
   for (let i = 0; i < Number(veces); i++) mes = flecha === '▶' ? mesSiguiente(mes) : mesAnterior(mes)
   v.mes = mes

@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=56a9fdc472e4868ee1e8f73cc325b4cf59ec5546fd861246016d3084b6453b2a
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-25T16:21:08.009699046Z","feature_name":"borrar-lo-guardado","feature_path":"features/borrar-lo-guardado.feature","background_hash":"33ca752a7a3ac5e1c96ba9e906b564b55f874f2b099b5529a369a828d117195e","implementation_hash":"sha256:a660e634cbf9e08717720cdc9c16b783646db3951f00f608bc9206e99f222806","scenarios":[{"index":2,"name":"borrar-lo-guardado 3","scenario_hash":"338297ddc56a2fab34a9e575e26df7d20f8589a4e2ed4607628e8c47db6280dd","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:21:08.009699046Z"},{"index":5,"name":"borrar-lo-guardado 6","scenario_hash":"5cd6beabe1ff0452449a5eaf68a4cc5513292c0f9ba96a132ee5d808cb79a50b","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:21:08.009699046Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: borrar-lo-guardado
   Cuándo se borra lo guardado en el dispositivo y qué pasa con los tildes pendientes: cerrar sesión, una sesión que ya no sirve, ser sacado, pasar a otro grupo y otra cuenta en el mismo dispositivo.
   Todas las personas ya entraron con Google, cada una en su propio dispositivo. «Hoy» es la fecha del dispositivo; «Esta semana» va del 13 al 19 de diciembre.

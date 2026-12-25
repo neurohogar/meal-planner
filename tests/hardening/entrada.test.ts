@@ -198,3 +198,14 @@ describe('adapters/entrada', () => {
     })
   })
 })
+
+describe('adapters/entrada: sesionGuardada con un localStorage que no se puede leer', () => {
+  it('no es una sesión (null), no un error', () => {
+    vi.stubGlobal('localStorage', {
+      get length(): number {
+        throw new Error('bloqueado')
+      },
+    })
+    expect(sesionGuardada()).toBeNull()
+  })
+})

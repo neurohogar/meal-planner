@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=2075ffeee7c59c52aa1e7e940f1e563f4e560ea259503b9dc558ee67be678b6c
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-25T16:21:39.826334778Z","feature_name":"cambios-sin-conexion","feature_path":"features/cambios-sin-conexion.feature","background_hash":"10e20883fe2da308f0522daa2c8e22840cb8e300064012b9cd41893315671f2f","implementation_hash":"sha256:91cc81cfa8c8a51e1a8128e7fae6beeedaf64a50c6eb5e55eecd178453815cbf","scenarios":[{"index":0,"name":"cambios-sin-conexion 1","scenario_hash":"5b37b2eba3f9fe7337600735917c4d719554a83c872d97d416c73fd431b6b4fd","mutation_count":15,"result":{"Total":15,"Killed":15,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:21:39.826334778Z"},{"index":1,"name":"cambios-sin-conexion 2","scenario_hash":"f84efc3486a97ee290d1e0f56ff4ad6c85c9803d20812772d4620e9aedd0f5b2","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:21:39.826334778Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: cambios-sin-conexion
   Qué se puede cambiar sin conexión: lo que se ve apagado, el formulario que ya estaba abierto y los links de invitación.
   Tildar y destildar en Compras sin conexión está en tildes-pendientes; «Cerrar sesión», en borrar-lo-guardado.

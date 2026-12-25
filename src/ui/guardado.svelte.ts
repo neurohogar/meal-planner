@@ -160,8 +160,9 @@ async function cambiarLosPendientes(cambiar: (pendientes: readonly TildePendient
     const base = componer({ ...f, grupo }, actual)
     return { personaId: base.personaId, lo: { ...base.lo!, pendientes: cambiar(base.lo!.pendientes) } }
   })
-  if (resultado === 'rechazado' || !resultado?.lo) return
-  guardado.pendientes = [...resultado.lo.pendientes]
+  const lo = resultado === 'rechazado' ? null : resultado?.lo
+  if (!lo) return
+  guardado.pendientes = [...lo.pendientes]
   avisarQueCambiaronLosPendientes()
 }
 

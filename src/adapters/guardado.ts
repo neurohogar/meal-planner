@@ -53,12 +53,11 @@ export function epocaActual(): string {
 }
 
 function cambiarLaEpoca(): void {
-  epocaEnMemoria = String(Number(epocaEnMemoria) + 1)
-  const nueva = `${Date.now()}.${Math.random()}`
+  epocaEnMemoria = `${Date.now()}.${Math.random()}`
   try {
-    localStorage.setItem(CLAVE_DE_EPOCA, nueva)
+    localStorage.setItem(CLAVE_DE_EPOCA, epocaEnMemoria)
   } catch {
-    epocaEnMemoria = nueva
+    // Sin localStorage, la época en memoria alcanza para esta pestaña.
   }
 }
 

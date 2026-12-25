@@ -50,8 +50,10 @@ export function* fechasDelRango({ inicio, fin }: Rango): Generator<string> {
   for (let fecha = inicio; fechaISO(fecha) <= ultima; fecha = sumarDias(fecha, 1)) yield fechaISO(fecha)
 }
 
-const masTemprana = (a: Fecha, b: Fecha): Fecha => (fechaISO(a) <= fechaISO(b) ? a : b)
-const masTardia = (a: Fecha, b: Fecha): Fecha => (fechaISO(a) >= fechaISO(b) ? a : b)
+const ordenadas = (a: Fecha, b: Fecha): [Fecha, Fecha] =>
+  [a, b].sort((x, y) => fechaISO(x).localeCompare(fechaISO(y))) as [Fecha, Fecha]
+const masTemprana = (a: Fecha, b: Fecha): Fecha => ordenadas(a, b)[0]
+const masTardia = (a: Fecha, b: Fecha): Fecha => ordenadas(a, b)[1]
 const rangoDelMes = (mes: Mes): Rango => ({ inicio: { ...mes, dia: 1 }, fin: { ...mes, dia: cantidadDeDias(mes) } })
 
 /**

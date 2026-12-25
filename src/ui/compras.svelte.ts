@@ -106,7 +106,7 @@ async function leer(): Promise<void> {
   // Una respuesta de otro grupo o más vieja que la última no cuenta.
   if (de !== generacion || numero !== ultimaLectura) return
   guardarLosTildesRecibidos(tildes)
-  if (rango && dias) guardarLosDiasRecibidos(rango, dias)
+  if (rango) guardarLosDiasRecibidos(rango, dias!)
   marcarLecturaOk()
 }
 
@@ -214,7 +214,7 @@ export async function mandarLosPendientes(): Promise<void> {
         const { personaId, grupoId } = situacionDeLaSesion()
         if (personaId === null) break
         const guardados = await pendientesGuardados()
-        if (!guardados || guardados.pendientes.length === 0) break
+        if (!guardados?.pendientes.length) break
         const dueno = { personaId: guardados.personaId, grupoId: guardados.grupoId }
         if (!sePuedenMandarLosPendientes(dueno, { personaId, sesionSirve: true, grupoId })) {
           // S26: nunca se mandan a otro grupo ni con otra cuenta.

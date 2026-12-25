@@ -164,6 +164,12 @@ const VALORES_LIBRES: Record<string, Record<string, (ejemplo: Ejemplo, valor: st
     de_quien_edita: (e, v) =>
       valido(e.campo_de_quien_edita, v) && v !== BASE_DE_LA_RECETA[e.campo_de_quien_edita] && !(e.campo_de_quien_edita === 'porciones' && v === '6'),
   },
+  // S39, S40: lo que escribe Ana en el nombre y Beto en las porciones son campos distintos; vale cualquier valor válido
+  // que cambie lo guardado y no choque con la otra receta del grupo («Tarta de zapallo»).
+  'al-volver-la-conexion 5': {
+    de_ana: (_e, v) => valido('nombre', v) && clave(v) !== clave('Tarta de zapallo') && v !== 'Tortilla',
+    porciones: (_e, v) => valido('porciones', v) && v !== '4',
+  },
   // S3, S34: los carbohidratos por porción no tienen límite.
   'receta-nueva 1': { carbohidratos: (_e, v) => valido('carbohidratos por porción', v) },
   'receta-nueva 13': { carbohidratos: (_e, v) => valido('carbohidratos por porción', v) },
@@ -191,6 +197,10 @@ const BUSCAN_SIN_DISTINGUIR = new Set([
   'crear-desde-el-buscador 2',
   'crear-desde-el-buscador 4',
   'crear-desde-el-buscador 6',
+  // S12: sin conexión el buscador de Recetas encuentra igual, sin distinguir mayúsculas ni acentos.
+  'lo-guardado 9',
+  // S17: las sugerencias de un formulario abierto sin conexión tampoco distinguen mayúsculas ni acentos.
+  'cambios-sin-conexion 2',
 ])
 
 /** S31: Personas es un número entero de 1 a 50, como Porciones; lo demás (negativos, decimales, letras) es un error. */

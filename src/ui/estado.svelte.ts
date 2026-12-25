@@ -355,7 +355,7 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     const distinto = estado.grupo?.id !== grupo?.id
     aplicarGrupoLeido(grupo)
     // S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario.
-    if (!mostrando || distinto) estado.vista = 'calendario'
+    if (distinto) estado.vista = 'calendario'
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
     if (generacion !== generacionDeSesion) return

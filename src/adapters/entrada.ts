@@ -13,12 +13,9 @@ const CLAVE_DE_SESION = /^sb-.+-auth-token$/
 /** Las claves donde Supabase guarda la sesión de este dispositivo. */
 function clavesDeLaSesion(): string[] {
   try {
-    const claves: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const clave = localStorage.key(i)
-      if (clave !== null && CLAVE_DE_SESION.test(clave)) claves.push(clave)
-    }
-    return claves
+    return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(
+      (clave): clave is string => clave !== null && CLAVE_DE_SESION.test(clave),
+    )
   } catch {
     return []
   }

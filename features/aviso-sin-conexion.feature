@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=9369b29978038d2eaad4778f1d4701a27bc413270b6eb47928c11c8a3c73fa38
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-25T16:20:40.452668868Z","feature_name":"aviso-sin-conexion","feature_path":"features/aviso-sin-conexion.feature","background_hash":"a3c3c8de59e69ba44fd048eb6488ca86f5e911cdb26b89e89f8813ae2661955d","implementation_hash":"sha256:e8f03ef5604002d311f759516313f342221c61538d320b5031f9952e109597f6","scenarios":[{"index":0,"name":"aviso-sin-conexion 1","scenario_hash":"74ac3e0b4e2acdb1789671c44a5a1317c6141620ba37c9414116ab608dbb2478","mutation_count":7,"result":{"Total":7,"Killed":7,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:20:40.452668868Z"},{"index":4,"name":"aviso-sin-conexion 5","scenario_hash":"e17462086c3036b7d59a811e9124f137a87c1ed5b605a9ca69b797376324ac8d","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-25T16:20:40.452668868Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: aviso-sin-conexion
   El aviso fijo de sin conexión: quién lo ve, dónde y hasta cuándo; qué se ve sin conexión en las pantallas de entrada y sin grupo, y con una conexión lenta.
   Todas las personas ya entraron con Google, cada una en su propio dispositivo, salvo las que «todavía no entró». «Hoy» es la fecha del dispositivo.

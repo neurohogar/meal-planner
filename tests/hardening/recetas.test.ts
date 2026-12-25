@@ -866,3 +866,13 @@ describe('ui/recetas: abierta desde el detalle de un día (S21, S29, S36)', () =
     expect(m.crearYAgregarALaComida).not.toHaveBeenCalled()
   })
 })
+
+describe('ui/recetas: hidratar con lo guardado (S6)', () => {
+  it('las recetas guardadas se ven como leídas, sin esperar a la red', () => {
+    const tarta = receta('r1', 'Tarta')
+    expect(r.recetasEstado.leidas).toBe(false)
+    r.hidratarLasRecetas([tarta])
+    expect(r.recetasEstado.leidas).toBe(true)
+    expect(r.recetasEstado.recetas).toEqual([tarta])
+  })
+})

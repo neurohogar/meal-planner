@@ -270,3 +270,15 @@ describe('ui/calendario día', () => {
     expect(c.calendarioEstado.aviso).toBeNull()
   })
 })
+
+describe('ui/calendario: el mes que no está guardado (S9)', () => {
+  it('sin conexión, un mes sin guardar da el mensaje; con conexión, o guardado, no', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    const { fechasDelRango } = await import('../../src/core/sin-conexion')
+    expect(c.mensajeDelMesQueSeMira()).toBeNull()
+    conexionEstado.dispositivoSinConexion = true
+    expect(c.mensajeDelMesQueSeMira()).toBe('Sin conexión no se puede ver este mes.')
+    for (const f of fechasDelRango({ inicio: { anio: 2026, mes: 5, dia: 1 }, fin: { anio: 2026, mes: 5, dia: 31 } })) g.guardado.dias[f] = dia([])
+    expect(c.mensajeDelMesQueSeMira()).toBeNull()
+  })
+})
