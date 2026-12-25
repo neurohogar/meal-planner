@@ -56,7 +56,7 @@ export const comprasEstado = $state({
 export type RangoElegido =
   | { tipo: 'rango'; rango: Rango }
   /** S10: sin conexión, un rango con algún día sin guardar no muestra la lista. */
-  | { tipo: 'sin-guardar'; rango: Rango }
+  | { tipo: 'sin-guardar'; rango: Rango; error: string }
   /** Faltan fechas: no hay lista ni aviso. */
   | { tipo: 'incompleto' }
   | { tipo: 'error'; error: string }
@@ -70,7 +70,7 @@ export function rangoElegido(): RangoElegido {
   const mostrar = rangoParaMostrar(elegidas, guardado.dias, conConexion())
   if (mostrar.ok) return { tipo: 'rango', rango: mostrar.rango }
   // Un rango al revés da su propio error; uno bien armado que no está guardado, el de sin conexión.
-  return elegidas.ok ? { tipo: 'sin-guardar', rango: elegidas.rango } : { tipo: 'error', error: mostrar.error }
+  return elegidas.ok ? { tipo: 'sin-guardar', rango: elegidas.rango, error: mostrar.error } : { tipo: 'error', error: mostrar.error }
 }
 
 /** Los tildes que se ven: los del grupo con los pendientes de esta persona encima (S20). */

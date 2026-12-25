@@ -53,7 +53,7 @@
 
   {#if elegido.tipo === 'rango'}
     <h2 class="fechas-del-rango" data-testid="fechas-del-rango">{textoDelRango(elegido.rango)}</h2>
-  {:else if elegido.tipo === 'error'}
+  {:else if elegido.tipo === 'error' || elegido.tipo === 'sin-guardar'}
     <p class="error" role="alert">{elegido.error}</p>
   {/if}
 

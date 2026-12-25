@@ -3,7 +3,7 @@
   import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
   import { hoy as hoyDelDispositivo } from '../adapters/reloj'
   import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, titulosDeColumnas, type Fecha } from '../core/mes'
-  import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente } from './calendario.svelte'
+  import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente, mensajeDelMesQueSeMira } from './calendario.svelte'
   import ComidasDelDia from './ComidasDelDia.svelte'
 
   /** Hoy es la fecha del dispositivo en el momento de abrir la pestaña (S13). */
@@ -13,6 +13,7 @@
   onMount(() => alCambiarElAncho((esAncha) => (ancha = esAncha)))
 
   const mes = $derived(calendarioEstado.mes)
+  const sinGuardar = $derived(mensajeDelMesQueSeMira())
   const marcado = $derived(diaMarcado(mes, hoy))
   const semanas = $derived(semanasDelMes(mes))
   const dias = $derived(diasDelMes(mes))
@@ -45,7 +46,9 @@
     <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
   </div>
 
-  {#if ancha}
+  {#if sinGuardar}
+    <p class="suave" role="status" data-testid="mes-sin-guardar">{sinGuardar}</p>
+  {:else if ancha}
     <div class="grilla" role="grid" aria-label={tituloDelMes(mes)}>
       <div class="semana" role="row">
         {#each columnas as nombre, i (i)}

@@ -9,10 +9,10 @@ import { hoy } from '../adapters/reloj'
 import { DIA_VACIO, validarPersonas, type Dia, type NombreDeComida } from '../core/dia'
 import { cantidadDeDias, fechaISO, mesAnterior, mesDe, mesSiguiente, type Fecha, type Mes } from '../core/mes'
 import type { Rango } from '../core/rango'
-import { periodoParaGuardar } from '../core/sin-conexion'
+import { mensajeDelMes, periodoParaGuardar } from '../core/sin-conexion'
 import { ACCION_FALLIDA } from '../core/textos'
 import { avisarQueCambioLaLista } from './cambios-de-la-lista'
-import { marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import { conConexion, marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
 import { guardado, guardarLosDiasRecibidos } from './guardado.svelte'
 import { alAgregarDesdeElDia, nuevaRecetaDesdeElDia, recetasEstado } from './recetas.svelte'
 
@@ -43,6 +43,11 @@ let temporizador: ReturnType<typeof setTimeout> | null = null
 
 export function diaDelCalendario(fecha: Fecha): Dia {
   return guardado.dias[fechaISO(fecha)] ?? DIA_VACIO
+}
+
+/** S9: sin conexión, el mes que se mira y no está guardado muestra este mensaje en lugar de los días; si no, null. */
+export function mensajeDelMesQueSeMira(): string | null {
+  return mensajeDelMes(calendarioEstado.mes, guardado.dias, conConexion())
 }
 
 function cerrarElBuscador() {

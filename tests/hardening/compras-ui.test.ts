@@ -121,7 +121,7 @@ describe('ui/compras la lista', () => {
     await flush()
     expect(conexionEstado.lecturaFallidaPorLaRed).toBe(true)
     // Sin conexión un rango que no se guardó no muestra la lista (S10).
-    expect(c.rangoElegido()).toEqual({ tipo: 'sin-guardar', rango: expect.any(Object) })
+    expect(c.rangoElegido()).toEqual({ tipo: 'sin-guardar', rango: expect.any(Object), error: 'Sin conexión no se puede ver la lista de estas fechas.' })
     expect(c.listaDeCompras()).toBeNull()
     m.leerTildes.mockClear()
     conexionEstado.dispositivoSinConexion = true

@@ -8,12 +8,12 @@ import {
   type Almacen,
 } from '../adapters/guardado'
 import type { AccionDeCompras, ItemDeCompras, TildeDeCompras } from '../core/compras'
-import { fechaISO, sumarDias } from '../core/mes'
 import type { Grupo } from '../core/grupo'
 import type { Rango } from '../core/rango'
 import type { Receta } from '../core/receta'
 import {
   anotarPendiente,
+  fechasDelRango,
   guardarDias,
   tildesParaGuardar,
   type DiasGuardados,
@@ -75,7 +75,7 @@ export function hidratar(lo: LoGuardado): void {
 /** S3, S5: los días de `periodo` llegaron: quedan guardados, también los que no tienen comidas. */
 export function guardarLosDiasRecibidos(periodo: Rango, recibidos: DiasLeidos): void {
   guardado.dias = guardarDias(guardado.dias, periodo, Object.entries(recibidos))
-  for (let f = periodo.inicio; fechaISO(f) <= fechaISO(periodo.fin); f = sumarDias(f, 1)) recibidosSinCopiar.add(fechaISO(f))
+  for (const fecha of fechasDelRango(periodo)) recibidosSinCopiar.add(fecha)
   persistir()
 }
 

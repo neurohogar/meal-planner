@@ -44,7 +44,8 @@ export interface LoGuardado {
   pendientes: readonly TildePendiente[]
 }
 
-function* fechasDelRango({ inicio, fin }: Rango): Generator<string> {
+/** Las fechas «AAAA-MM-DD» de cada día del rango, de inicio a fin. */
+export function* fechasDelRango({ inicio, fin }: Rango): Generator<string> {
   const ultima = fechaISO(fin)
   for (let fecha = inicio; fechaISO(fecha) <= ultima; fecha = sumarDias(fecha, 1)) yield fechaISO(fecha)
 }
