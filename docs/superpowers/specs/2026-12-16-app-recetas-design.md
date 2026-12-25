@@ -49,7 +49,7 @@ Claude carga y edita recetas (y, si se le pide, el calendario) en el grupo de Re
 
 ## Sin conexión
 
-La app se instala como PWA. Sin internet muestra lo último que cargó (calendario, recetas, lista de compras) en solo lectura, con un aviso de «sin conexión». Los cambios requieren conexión.
+La app se instala como PWA. Sin internet muestra lo último que cargó (calendario, recetas, lista de compras) en solo lectura, con un aviso de «sin conexión». Los cambios requieren conexión, salvo tildar en Compras: esos tildes se mandan cuando vuelve la conexión (decisión del 2026-12-25).
 
 ## Datos (Supabase, Postgres)
 
