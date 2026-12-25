@@ -114,7 +114,7 @@ function mesVisto(w: World, v: Vista): Mes {
   return v.mes ?? mesDe(w.hoy)
 }
 
-function tocarLaPestana(w: World, persona: string, pestana: string): void {
+export function tocarLaPestana(w: World, persona: string, pestana: string): void {
   if (pestana === 'Recetas') return tenerAbiertaLaPestana(w, persona)
   if (pestana === 'Compras') return tocarLaPestanaCompras(w, persona)
   assert.equal(pestana, 'Calendario')
@@ -185,7 +185,7 @@ function enElDetalle(w: World, persona: string): { v: Vista; fecha: Fecha; dia: 
   return { v, fecha: v.dia, dia: diaDeLaPersona(w, persona, v.dia), grupoId: g.id }
 }
 
-function buscarEnLaComida(w: World, persona: string, texto: string, comida: string): void {
+export function buscarEnLaComida(w: World, persona: string, texto: string, comida: string): void {
   enElDetalle(w, persona)
   const v = limpiar(w, persona)
   v.buscadorDia = { comida: comidaEscrita(comida), texto: escrito(texto) }

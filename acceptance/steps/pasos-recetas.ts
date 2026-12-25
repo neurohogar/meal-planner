@@ -1,7 +1,7 @@
 import * as r from './recetas'
 import { tenerAbiertaLaPestanaCompras } from './compras'
 import { abrirElGrupo, abrirLaApp } from './repositorio'
-import { abrirElDia } from './calendario'
+import { abrirElDia, buscarEnLaComida } from './calendario'
 import type { StepDefinition, World } from './world'
 
 const CAMPO = '(.+)'
@@ -17,6 +17,10 @@ function tenerAbierta(w: World, persona: string, pantalla: string): void {
   if (pantalla === 'la pestaña Calendario') return
   if (pantalla === 'la pantalla del grupo') return abrirElGrupo(w, persona)
   if (pantalla.startsWith('la pestaña Calendario en el día ')) return abrirElDia(w, persona, pantalla.slice('la pestaña Calendario en el día '.length))
+  if (pantalla.startsWith('la pestaña Calendario con el buscador del almuerzo del ')) {
+    abrirElDia(w, persona, pantalla.slice('la pestaña Calendario con el buscador del almuerzo del '.length))
+    return buscarEnLaComida(w, persona, '', 'el almuerzo')
+  }
   if (pantalla === 'la pestaña Recetas') return r.tenerAbiertaLaPestana(w, persona)
   if (pantalla === 'la pestaña Compras') return tenerAbiertaLaPestanaCompras(w, persona)
   if (pantalla.startsWith('la receta ')) return r.tocarReceta(w, persona, entreComillas(pantalla, /^la receta "([^"]+)"$/))

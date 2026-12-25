@@ -33,6 +33,8 @@ function entreComillas(valor: string, forma: RegExp): string {
 }
 
 function abrirLo(w: World, persona: string, link: string): void {
+  if (link === 'la app') return abrirLaApp(w, persona)
+  if (/^el link de "/.test(link)) return abrirLinkConCodigo(w, persona, codigoVigente(w, entreComillas(link, /^el link de "([^"]+)"$/)))
   if (link === 'un link que no existe') return abrirLinkConCodigo(w, persona, codigoInexistente())
   if (link === 'el link de un grupo borrado') return abrirLinkConCodigo(w, persona, codigoDeUnGrupoBorrado(w))
   abrirLinkConCodigo(w, persona, codigoReemplazadoDe(w, entreComillas(link, /^un link reemplazado de "([^"]+)"$/)))

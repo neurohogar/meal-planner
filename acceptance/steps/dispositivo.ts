@@ -2,6 +2,7 @@ import type { TildeDeCompras } from '../../src/core/compras'
 import type { Dia } from '../../src/core/dia'
 import type { Grupo } from '../../src/core/grupo'
 import { cantidadDeDias, type Mes } from '../../src/core/mes'
+import type { RecetasConocidas } from '../../src/core/pistas'
 import type { Receta } from '../../src/core/receta'
 import { avisoDeSacado } from '../../src/core/textos'
 import {
@@ -31,7 +32,7 @@ export function dispositivo(w: World, nombre: string): Dispositivo {
   const id = idDelDispositivo(w, nombre)
   let d = w.dispositivos.get(id)
   if (!d) {
-    d = { id, conexion: 'si', envioCortado: false, sesionSirve: true, guardado: null, tieneGrupo: null, recibiendo: false }
+    d = { id, conexion: 'si', envioCortado: false, sesionSirve: true, guardado: null, tieneGrupo: null, recibiendo: false, recetasSinLeer: false }
     w.dispositivos.set(id, d)
   }
   return d
@@ -76,7 +77,7 @@ export function loVisto(w: World, nombre: string): LoVisto {
     return {
       vivo,
       grupo: g,
-      recetas: w.recetas.get(g.id) ?? [],
+      recetas: d.recetasSinLeer ? [] : (w.recetas.get(g.id) ?? []),
       dias: w.calendarios.get(g.id) ?? new Map(),
       guardados: {},
       tildes: tildesConPendientes(w.tildes.get(g.id) ?? [], pendientes),
@@ -91,6 +92,14 @@ export function loVisto(w: World, nombre: string): LoVisto {
     guardados: guardado.dias,
     tildes: tildesConPendientes(guardado.tildes, guardado.pendientes),
   }
+}
+
+/** Lo que el dispositivo sabe de las recetas: las del grupo si llegaron (o las guardadas, sin conexión), y si hay conexión. */
+export function recetasConocidas(w: World, nombre: string): RecetasConocidas<Receta> {
+  const d = dispositivo(w, nombre)
+  const lo = loVisto(w, nombre)
+  const sabidas = lo.vivo ? !d.recetasSinLeer : lo.grupo !== undefined
+  return { recetas: lo.recetas, sabidas, conConexion: conConexion(w, nombre) }
 }
 
 /** true o false si la app sabe si la persona tiene grupo; null si no sabe nada. */
@@ -112,7 +121,7 @@ const rangoDelMes = (mes: Mes) => ({ inicio: { ...mes, dia: 1 }, fin: { ...mes, 
 export function sincronizar(w: World, nombre: string): void {
   const d = dispositivo(w, nombre)
   const v = w.vistas.get(nombre)
-  if (!v || !v.appAbierta || !d.recibiendo || d.conexion !== 'si' || !w.sesiones.has(nombre) || !d.sesionSirve) return
+  if (!v || !v.appAbierta || !d.recibiendo || d.recetasSinLeer || d.conexion !== 'si' || !w.sesiones.has(nombre) || !d.sesionSirve) return
   const g = grupoVivo(w, nombre)
   if (!g) {
     d.guardado = null

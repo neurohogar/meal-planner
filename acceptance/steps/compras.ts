@@ -3,6 +3,7 @@ import {
   ACCIONES_DE_LA_LISTA,
   accionesDeLaLinea,
   destildar,
+  hayComidaElegida,
   itemsDelRango,
   lineasDeLaLista,
   mensajeDeLaLista,
@@ -70,6 +71,8 @@ interface ListaRecibida {
   tildes: TildeDeCompras[]
   /** El error o el mensaje que se ve en lugar de la lista, si hay. */
   error: string | null
+  /** Si algún día del rango tiene una comida con recetas. */
+  conComidaElegida: boolean
 }
 
 /** Lo que recibe la persona: la lista y los tildes de su grupo (o de lo guardado, sin conexión), y nada si no tiene sesión o grupo. */
@@ -77,16 +80,22 @@ function listaDeLaPersona(w: World, persona: string): ListaRecibida {
   const v = vista(w, persona)
   const lo = loVisto(w, persona)
   const mostrada = rangoParaMostrar(elegidasDe(w, v), lo.guardados, conConexion(w, persona))
-  if (!mostrada.ok) return { rango: null, lineas: [], tildes: [], error: mostrada.error }
-  if (!lo.grupo) return { rango: mostrada.rango, lineas: [], tildes: [], error: null }
+  if (!mostrada.ok) return { rango: null, lineas: [], tildes: [], error: mostrada.error, conComidaElegida: false }
+  if (!lo.grupo) return { rango: mostrada.rango, lineas: [], tildes: [], error: null, conComidaElegida: false }
   const items = itemsDelRango(mostrada.rango, lo.dias, lo.recetas)
-  return { rango: mostrada.rango, lineas: lineasDeLaLista(items, mostrada.rango, lo.tildes), tildes: lo.tildes, error: null }
+  return {
+    rango: mostrada.rango,
+    lineas: lineasDeLaLista(items, mostrada.rango, lo.tildes),
+    tildes: lo.tildes,
+    error: null,
+    conComidaElegida: hayComidaElegida(mostrada.rango, lo.dias, lo.recetas),
+  }
 }
 
 export function mensajeDeCompras(w: World, persona: string): string | null {
   const lista = listaDeLaPersona(w, persona)
   if (lista.error !== null) return lista.error
-  return mensajeDeLaLista(lista.lineas.map((l) => l.item))
+  return mensajeDeLaLista(lista.lineas.map((l) => l.item), lista.conComidaElegida)
 }
 
 // Acciones

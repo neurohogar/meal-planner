@@ -30,6 +30,18 @@ function sinNadaGuardado(w: World, persona: string): void {
   d.guardado = null
   d.tieneGrupo = null
   d.recibiendo = false
+  d.recetasSinLeer = false
+}
+
+/** P, sin nada guardado, recibe todo lo del grupo menos las recetas. */
+function lasRecetasTardan(w: World, persona: string): void {
+  sinNadaGuardado(w, persona)
+  dispositivo(w, persona).recetasSinLeer = true
+}
+
+function llegan(w: World, persona: string): void {
+  dispositivo(w, persona).recetasSinLeer = false
+  sincronizar(w, persona)
 }
 
 /** Abre el link del grupo desde otro dispositivo de P y confirma; el dispositivo de siempre queda como estaba. */
@@ -126,6 +138,8 @@ export const pasosDeConexion: StepDefinition[] = [
   { pattern: /^la conexión de (\S+) es lenta$/, run: (w, p) => void (dispositivo(w, p).conexion = 'lenta') },
   { pattern: /^a (\S+) le llegan los datos$/, run: (w, p) => llegaLaConexion(w, p, false) },
   { pattern: /^(\S+) no tiene nada guardado en el dispositivo$/, run: sinNadaGuardado },
+  { pattern: /^las recetas tardan en llegar a (\S+)$/, run: lasRecetasTardan },
+  { pattern: /^a (\S+) le llegan las recetas$/, run: llegan },
   { pattern: /^la sesión de (\S+) deja de servir$/, run: (w, p) => void (dispositivo(w, p).sesionSirve = false) },
   { pattern: /^(\S+) se pasa a "([^"]+)" desde otro dispositivo$/, run: pasarseDesdeOtroDispositivo },
   { pattern: /^(\S+) entra con Google en el dispositivo de (\S+)$/, run: entraEnElDispositivoDe },

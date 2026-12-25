@@ -30,7 +30,7 @@ import { RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
 import { diaDeLaPersona, diaDelGrupo, guardarDia, quitarRecetaDeLosDias } from './diario'
 import { mensajeDeCompras } from './compras'
 import { reconciliarTildes } from './tildes'
-import { conexionDe, loVisto, mensajeDelMesVisto } from './dispositivo'
+import { conexionDe, loVisto, mensajeDelMesVisto, recetasConocidas } from './dispositivo'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { FormularioAbierto, Vista, World } from './world'
 
@@ -569,12 +569,12 @@ export function mensajeVisto(w: World, persona: string): string | null {
   if (v.mensaje !== null) return v.mensaje
   const pantalla = recibido(w, persona).pantalla
   if (pantalla === 'dia' && v.buscadorDia && v.dia) {
-    return mensajeDelBuscador(recetasDeLaPersona(w, persona), diaDeLaPersona(w, persona, v.dia)[v.buscadorDia.comida], v.buscadorDia.texto)
+    return mensajeDelBuscador(recetasConocidas(w, persona), diaDeLaPersona(w, persona, v.dia)[v.buscadorDia.comida], v.buscadorDia.texto)
   }
   if (pantalla === 'compras') return mensajeDeCompras(w, persona)
   if (pantalla === 'calendario' && v.mes) return mensajeDelMesVisto(w, persona, v.mes)
   if (pantalla !== 'recetas') return null
-  return mensajeDeLista(recetasDeLaPersona(w, persona), v.buscador)
+  return mensajeDeLista(recetasConocidas(w, persona), v.buscador)
 }
 
 export function veUnErrorEnElCampo(w: World, persona: string, campo: string): void {

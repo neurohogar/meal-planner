@@ -85,6 +85,8 @@ export interface Dispositivo {
   tieneGrupo: boolean | null
   /** La app se abrió con conexión en el escenario: desde ahí guarda lo que recibe. */
   recibiendo: boolean
+  /** Las recetas del grupo todavía no llegaron al dispositivo: lo demás sí, pero nada se guarda hasta que lleguen. */
+  recetasSinLeer: boolean
 }
 
 /** Repositorio en memoria: personas, sesiones, grupos, links y lo que ve cada persona. */
