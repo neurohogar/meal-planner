@@ -78,6 +78,7 @@ input, textarea {
   color: var(--tinta);
 }
 input::placeholder, textarea::placeholder { color: var(--suave); opacity: 0.75; }
+input:disabled, textarea:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 
 .botones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
