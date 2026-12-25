@@ -182,9 +182,21 @@ function aplicarGrupoLeido(grupo: Grupo | null) {
   if (sesion) void mandarLosPendientes()
 }
 
+/**
+ * El grupo y los avisos de sacado se piden por separado, y una sacada puede caer entre los dos pedidos. Cuando no
+ * coinciden se vuelve a leer lo que quedó viejo: si no, el aviso se descartaría sin haberse mostrado.
+ */
+async function leerGrupoYAvisos(): Promise<[Grupo | null, string[]]> {
+  const teniaGrupo = estado.grupo !== null
+  const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
+  if (grupo !== null && avisos.length > 0) return [await leerMiGrupo(), avisos]
+  if (grupo === null && avisos.length === 0 && teniaGrupo) return [grupo, await leerAvisosDeSacado()]
+  return [grupo, avisos]
+}
+
 async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
   const generacion = generacionDeSesion
-  const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()]).catch((error) => {
+  const [grupo, avisos] = await leerGrupoYAvisos().catch((error) => {
     marcarFalloDeLaRed(error)
     throw error
   })

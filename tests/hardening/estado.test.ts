@@ -664,11 +664,48 @@ describe('ui/estado: relectura y preguntas en pantalla', () => {
 
   it('el aviso de sacado solo se muestra si no queda grupo y se pidió mostrarlo', async () => {
     await iniciarCon(grupo('0', [ana, beto]))
-    await refrescarCon(grupo('1', [ana]), ['Grupo 0'])
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('1', [ana])).mockResolvedValueOnce(grupo('1', [ana]))
+    m.leerAvisosDeSacado.mockResolvedValueOnce(['Grupo 0'])
+    cuandoCambiaElGrupo()
+    await vaciar()
+    expect(estadoApp.estado.grupo?.id).toBe('1')
     expect(estadoApp.estado.aviso).toBeNull()
     expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
     await refrescarCon(null, ['Grupo 1'])
     expect(estadoApp.estado.aviso).toBe(avisoDeSacado('Grupo 1'))
+  })
+
+  it('si la sacada cae entre las dos lecturas y llega el aviso con el grupo de antes, se relee el grupo y el aviso se muestra', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('0', [ana, beto])).mockResolvedValueOnce(null)
+    m.leerAvisosDeSacado.mockResolvedValueOnce(['Grupo 0'])
+    cuandoCambiaElGrupo()
+    await vaciar()
+    expect(estadoApp.estado.aviso).toBe(avisoDeSacado('Grupo 0'))
+    expect(estadoApp.estado.grupo).toBeNull()
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+  })
+
+  it('si la sacada cae entre las dos lecturas y ya no hay grupo pero falta el aviso, se releen los avisos y se muestra', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    m.leerMiGrupo.mockResolvedValueOnce(null)
+    m.leerAvisosDeSacado.mockResolvedValueOnce([]).mockResolvedValueOnce(['Grupo 0'])
+    cuandoCambiaElGrupo()
+    await vaciar()
+    expect(estadoApp.estado.aviso).toBe(avisoDeSacado('Grupo 0'))
+    expect(estadoApp.estado.grupo).toBeNull()
+    expect(m.descartarAvisos).toHaveBeenCalledTimes(2)
+  })
+
+  it('sin sacada de por medio no se lee nada dos veces', async () => {
+    await iniciarCon(grupo('0', [ana, beto]))
+    m.leerMiGrupo.mockClear()
+    m.leerAvisosDeSacado.mockClear()
+    await refrescarCon(grupo('0', [ana, beto]))
+    await refrescarCon(null, ['Grupo 0'])
+    await refrescarCon(null)
+    expect(m.leerMiGrupo).toHaveBeenCalledTimes(3)
+    expect(m.leerAvisosDeSacado).toHaveBeenCalledTimes(3)
   })
 
   it('se muestra el aviso del último de varios', async () => {
@@ -714,6 +751,7 @@ describe('ui/estado: las acciones no muestran el aviso de sacado', () => {
     await iniciarCon(grupo('0', [ana, beto]))
     estadoApp.pedirSalir()
     relecturaCon(grupo('0', [ana, beto]), ['Otro'])
+    m.leerMiGrupo.mockResolvedValueOnce(grupo('0', [ana, beto])) // con grupo y aviso, el grupo se relee
     conAviso()
     m.salirDelGrupo.mockResolvedValue('salio')
     await estadoApp.confirmar()
