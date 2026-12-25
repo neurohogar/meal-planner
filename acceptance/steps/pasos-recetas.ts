@@ -1,6 +1,7 @@
 import * as r from './recetas'
 import { tenerAbiertaLaPestanaCompras } from './compras'
-import { abrirElGrupo } from './repositorio'
+import { abrirElGrupo, abrirLaApp } from './repositorio'
+import { abrirElDia } from './calendario'
 import type { StepDefinition, World } from './world'
 
 const CAMPO = '(.+)'
@@ -12,6 +13,10 @@ function entreComillas(valor: string, forma: RegExp): string {
 }
 
 function tenerAbierta(w: World, persona: string, pantalla: string): void {
+  abrirLaApp(w, persona)
+  if (pantalla === 'la pestaña Calendario') return
+  if (pantalla === 'la pantalla del grupo') return abrirElGrupo(w, persona)
+  if (pantalla.startsWith('la pestaña Calendario en el día ')) return abrirElDia(w, persona, pantalla.slice('la pestaña Calendario en el día '.length))
   if (pantalla === 'la pestaña Recetas') return r.tenerAbiertaLaPestana(w, persona)
   if (pantalla === 'la pestaña Compras') return tenerAbiertaLaPestanaCompras(w, persona)
   if (pantalla.startsWith('la receta ')) return r.tocarReceta(w, persona, entreComillas(pantalla, /^la receta "([^"]+)"$/))
@@ -67,7 +72,11 @@ export const pasosDeRecetas: StepDefinition[] = [
     pattern: /^(\S+) ve el ingrediente "(.*)" con cantidad "(.*)" y unidad "(.*)"$/,
     run: (w, p, n, c, u) => r.veElIngrediente(w, p, n, c, u),
   },
-  { pattern: /^(\S+) ve las porciones: (.+)$/, run: (w, p, t) => r.veLasPorciones(w, p, t) },
+  {
+    // El texto puede traer un valor de `Examples` en el medio: el runtime solo reemplaza capturas enteras.
+    pattern: /^(\S+) ve las porciones: ([^<]*)(<[A-Za-z0-9_]+>)?([^<]*)$/,
+    run: (w, p, antes, valor, despues) => r.veLasPorciones(w, p, `${antes}${valor ?? ''}${despues}`),
+  },
   { pattern: /^(\S+) ve los carbohidratos por porción: (.+)$/, run: (w, p, t) => r.veLosCarbohidratos(w, p, t) },
   { pattern: /^(\S+) ve la nota: (.+)$/, run: (w, p, t) => r.veLaNota(w, p, t) },
   { pattern: /^(\S+) ve una nota de (.+) caracteres$/, run: (w, p, n) => r.veUnaNotaDe(w, p, n) },

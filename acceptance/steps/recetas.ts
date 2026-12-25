@@ -30,6 +30,7 @@ import { RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
 import { diaDeLaPersona, diaDelGrupo, guardarDia, quitarRecetaDeLosDias } from './diario'
 import { mensajeDeCompras } from './compras'
 import { reconciliarTildes } from './tildes'
+import { conexionDe, loVisto, mensajeDelMesVisto } from './dispositivo'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { FormularioAbierto, Vista, World } from './world'
 
@@ -65,9 +66,7 @@ function grupoDeLaPersona(w: World, persona: string): string {
 }
 
 export function recetasDeLaPersona(w: World, persona: string): Receta[] {
-  if (!w.sesiones.has(persona)) return []
-  const g = grupoDe(w, persona)
-  return g ? (w.recetas.get(g.id) ?? []) : []
+  return [...loVisto(w, persona).recetas]
 }
 
 function recetaDeLaPersona(w: World, persona: string, nombre: string): Receta {
@@ -324,8 +323,9 @@ export function tocarCancelar(w: World, persona: string): void {
   v.pendiente = { tipo: 'descartar' }
 }
 
+/** Las personas del grupo a las que les llega lo que cambia al momento: sin conexión o con una conexión lenta, llega después. */
 function delGrupo(w: World, grupoId: string): string[] {
-  return [...w.vistas.keys()].filter((persona) => grupoDe(w, persona)?.id === grupoId)
+  return [...w.vistas.keys()].filter((persona) => grupoDe(w, persona)?.id === grupoId && conexionDe(w, persona) === 'si')
 }
 
 /** S21, S27, S38 a S49: lo que guarda una persona llega al momento a lo que ven las demás del grupo. */
@@ -342,15 +342,33 @@ function repartirLoGuardado(w: World, autora: string, grupoId: string, guardada:
 /** S22, S2: si desaparece la receta que se ve o se edita, se vuelve a la lista (o al detalle del día) con un aviso. */
 function repartirElBorrado(w: World, autora: string, grupoId: string, recetaId: string): void {
   for (const persona of delGrupo(w, grupoId)) {
-    const v = vista(w, persona)
-    if (persona === autora || v.recetaId !== recetaId) continue
-    v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
-    v.recetaId = null
-    v.formulario = null
-    v.pregunta = null
-    v.pendiente = null
-    v.mensaje = RECETA_BORRADA
+    if (persona === autora || vista(w, persona).recetaId !== recetaId) continue
+    verQueSeBorro(w, persona)
   }
+}
+
+function verQueSeBorro(w: World, persona: string): void {
+  const v = vista(w, persona)
+  v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
+  v.recetaId = null
+  v.formulario = null
+  v.pregunta = null
+  v.pendiente = null
+  v.mensaje = RECETA_BORRADA
+}
+
+/** S27: al llegar los datos, la receta que se ve o se edita se actualiza con lo que guardó otro miembro, o se vuelve a la lista si se borró. */
+export function alLlegarLosDatos(w: World, persona: string): void {
+  const v = vista(w, persona)
+  if (!v.appAbierta || v.recetaId === null || conexionDe(w, persona) !== 'si') return
+  const g = grupoDe(w, persona)
+  const guardada = (g ? (w.recetas.get(g.id) ?? []) : []).find((r) => r.id === v.recetaId)
+  if (!guardada) return verQueSeBorro(w, persona)
+  const abierto = v.formulario
+  if (!abierto || JSON.stringify(abierto.formulario.base) === JSON.stringify(guardada)) return
+  const { formulario, aviso } = actualizarConLoGuardado(abierto.formulario, guardada)
+  abierto.formulario = formulario
+  abierto.aviso = aviso ?? abierto.aviso
 }
 
 function recordarComoEstaba(w: World, receta: Receta | undefined): void {
@@ -554,6 +572,7 @@ export function mensajeVisto(w: World, persona: string): string | null {
     return mensajeDelBuscador(recetasDeLaPersona(w, persona), diaDeLaPersona(w, persona, v.dia)[v.buscadorDia.comida], v.buscadorDia.texto)
   }
   if (pantalla === 'compras') return mensajeDeCompras(w, persona)
+  if (pantalla === 'calendario' && v.mes) return mensajeDelMesVisto(w, persona, v.mes)
   if (pantalla !== 'recetas') return null
   return mensajeDeLista(recetasDeLaPersona(w, persona), v.buscador)
 }

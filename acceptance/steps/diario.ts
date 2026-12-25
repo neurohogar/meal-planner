@@ -1,6 +1,6 @@
 import { DIA_VACIO, quitarRecetaDelDia, type Dia } from '../../src/core/dia'
 import { fechaISO, tituloDelMes, type Fecha } from '../../src/core/mes'
-import { grupoDe } from './repositorio'
+import { loVisto } from './dispositivo'
 import { reconciliarTildes } from './tildes'
 import type { World } from './world'
 
@@ -22,11 +22,9 @@ export function quitarRecetaDeLosDias(w: World, grupoId: string, recetaId: strin
   reconciliarTildes(w, grupoId)
 }
 
-/** El día que recibe la persona: el de su grupo, y nada si no tiene sesión o grupo. */
+/** El día que recibe la persona: el de su grupo, o el guardado sin conexión; y nada si no tiene sesión o grupo. */
 export function diaDeLaPersona(w: World, persona: string, fecha: Fecha): Dia {
-  if (!w.sesiones.has(persona)) return DIA_VACIO
-  const g = grupoDe(w, persona)
-  return g ? diaDelGrupo(w, g.id, fecha) : DIA_VACIO
+  return loVisto(w, persona).dias.get(fechaISO(fecha)) ?? DIA_VACIO
 }
 
 const NOMBRES_DE_MES = Array.from({ length: 12 }, (_, i) => tituloDelMes({ anio: 2000, mes: i + 1 }).split(' ')[0].toLowerCase())

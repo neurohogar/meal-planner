@@ -1,8 +1,0 @@
-lo-guardado
-aviso-sin-conexion
-cambios-sin-conexion
-tildes-pendientes
-borrar-lo-guardado
-al-volver-la-conexion
-compras-del-grupo
-invitacion

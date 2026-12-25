@@ -2,9 +2,20 @@ import { aQuienesPuedeSacar, quitarMiembro, sacarMiembro, sumarMiembro, type Gru
 import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarSalida, type Confirmacion } from '../../src/core/decisiones'
 import { validarNombreDeGrupo } from '../../src/core/nombre-grupo'
 import { mesDe } from '../../src/core/mes'
-import { pantallaAlAbrir, pantallaDe, type Pantalla } from '../../src/core/pantalla'
+import { pantallaDe, type Pantalla } from '../../src/core/pantalla'
+import { pantallaAlAbrirSinConexion } from '../../src/core/sin-conexion'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 import { RANGO_AL_ABRIR } from '../../src/core/rango'
+import {
+  conexionDe,
+  descartarSiNoSigue,
+  dispositivo,
+  loVisto,
+  ponerseAlDia,
+  sincronizar,
+  sincronizarTodos,
+  tieneGrupoSabido,
+} from './dispositivo'
 import type { EleccionDeRango, Vista, World } from './world'
 
 const LINK_INEXISTENTE = 'link-que-nunca-existio'
@@ -90,13 +101,18 @@ function registrar(w: World, g: Grupo): void {
 
 /** Lo que la pantalla le muestra a la persona. */
 export interface Recibido {
-  pantalla: Pantalla | 'dia' | 'receta' | 'formulario'
+  pantalla: Pantalla | 'dia' | 'receta' | 'formulario' | 'solo-aviso'
   grupo: { id: string; nombre: string; codigo: string; miembros: string[] } | null
 }
 
 export function recibido(w: World, nombre: string): Recibido {
-  const g = grupoDe(w, nombre)
-  const pantalla = pantallaDe({ conSesion: w.sesiones.has(nombre), tieneGrupo: g !== undefined })
+  const lo = loVisto(w, nombre)
+  const conSesion = w.sesiones.has(nombre)
+  if (!lo.vivo && pantallaAlAbrirSinConexion({ conSesion, tieneGrupo: tieneGrupoSabido(w, nombre) }) === 'solo-aviso') {
+    return { pantalla: 'solo-aviso', grupo: null }
+  }
+  const g = lo.grupo
+  const pantalla = pantallaDe({ conSesion, tieneGrupo: g !== undefined })
   if (pantalla !== 'grupo' || !g) return { pantalla, grupo: null }
   return { pantalla: vista(w, nombre).destino ?? 'grupo', grupo: { id: g.id, nombre: g.nombre, codigo: g.codigo, miembros: g.miembros.map((m) => m.nombre) } }
 }
@@ -127,10 +143,10 @@ export function noEntro(w: World, nombre: string): void {
   w.sesiones.delete(nombre)
 }
 
-/** S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario en el mes actual. */
-function alAbrir(w: World, nombre: string): void {
+/** S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario en el mes actual; sin conexión y sin nada guardado, solo el aviso. */
+export function reiniciarVista(w: World, nombre: string): void {
   const v = vista(w, nombre)
-  const pantalla = pantallaAlAbrir({ conSesion: w.sesiones.has(nombre), tieneGrupo: grupoDe(w, nombre) !== undefined })
+  const pantalla = pantallaAlAbrirSinConexion({ conSesion: w.sesiones.has(nombre), tieneGrupo: tieneGrupoSabido(w, nombre) })
   v.destino = pantalla === 'calendario' ? 'calendario' : null
   v.mes = pantalla === 'calendario' ? mesDe(w.hoy) : null
   v.dia = null
@@ -144,6 +160,12 @@ function alAbrir(w: World, nombre: string): void {
   v.sugiriendo = null
 }
 
+function alAbrir(w: World, nombre: string): void {
+  ponerseAlDia(w, nombre, { conAviso: false })
+  reiniciarVista(w, nombre)
+  sincronizar(w, nombre)
+}
+
 export function abrirLaApp(w: World, nombre: string): void {
   declarada(w, nombre)
   const v = vista(w, nombre)
@@ -155,6 +177,7 @@ export function abrirLaApp(w: World, nombre: string): void {
 }
 
 export function cerrarYReabrir(w: World, nombre: string): void {
+  sincronizar(w, nombre)
   limpiar(w, nombre)
   vista(w, nombre).appAbierta = true
   alAbrir(w, nombre)
@@ -167,6 +190,7 @@ export function abrirElGrupo(w: World, nombre: string): void {
 }
 
 export function cerrarLaApp(w: World, nombre: string): void {
+  sincronizar(w, nombre)
   vista(w, nombre).appAbierta = false
 }
 
@@ -174,11 +198,13 @@ export function cerrarLaApp(w: World, nombre: string): void {
 
 /** Hace el cambio solo si el repositorio responde; si no, avisa y no cambia nada. */
 export function aplicar(w: World, nombre: string, cambio: () => void): void {
-  if (!w.conexion) {
+  const d = dispositivo(w, nombre)
+  if (d.conexion === 'no' || d.envioCortado) {
     vista(w, nombre).aviso = ACCION_FALLIDA
     return
   }
   cambio()
+  sincronizarTodos(w)
 }
 
 function mostrar(v: Vista, c: Confirmacion): void {
@@ -202,21 +228,30 @@ function sacarDelGrupo(w: World, g: Grupo, nombre: string, borra: boolean): void
 export function entrar(w: World, nombre: string, resultado: string): void {
   persona(w, nombre)
   const v = limpiar(w, nombre)
-  if (resultado === 'cancela' || resultado === 'Google falla') {
+  if (resultado === 'cancela' || resultado === 'Google falla' || conexionDe(w, nombre) === 'no') {
     v.aviso = ENTRADA_FALLIDA
     return
   }
   if (resultado !== 'elige su cuenta') throw new Error(`Resultado de Google desconocido: "${resultado}"`)
   w.sesiones.add(nombre)
+  dispositivo(w, nombre).sesionSirve = true
   alAbrir(w, nombre)
   const invitacion = w.invitaciones.get(nombre)
   w.invitaciones.delete(nombre)
   if (invitacion !== undefined) abrirLinkConCodigo(w, nombre, invitacion)
 }
 
+/** «P toca "Entrar con Google"» sin elegir cuenta: sin conexión falla con el aviso de siempre. */
+export function tocarEntrar(w: World, nombre: string): void {
+  persona(w, nombre)
+  const v = limpiar(w, nombre)
+  if (conexionDe(w, nombre) === 'no') v.aviso = ENTRADA_FALLIDA
+}
+
 export function cerrarSesion(w: World, nombre: string): void {
   limpiar(w, nombre)
   w.sesiones.delete(nombre)
+  descartarSiNoSigue(w, nombre, undefined)
 }
 
 export function crearGrupo(w: World, nombre: string, escrito: string): void {
@@ -241,6 +276,8 @@ export function abrirLinkConCodigo(w: World, nombre: string, codigo: string): vo
   const p = persona(w, nombre)
   const v = limpiar(w, nombre)
   const conSesion = w.sesiones.has(nombre)
+  // S19: sin conexión no se llega al repositorio; quien tiene sesión ve lo que había.
+  if (conSesion && conexionDe(w, nombre) === 'no') return
   const resultado = abrirLink({
     personaId: conSesion ? p.id : null,
     grupoActual: conSesion ? (grupoDe(w, nombre) ?? null) : null,
@@ -363,7 +400,7 @@ export function confirmar(w: World, nombre: string): void {
         registrar(w, sacarMiembro(g, pendiente.personaId, nuevoCodigo(w)))
         w.reemplazados.set(g.id, [...(w.reemplazados.get(g.id) ?? []), g.codigo])
         const sacado = vista(w, pendiente.personaId)
-        if (sacado.appAbierta) {
+        if (sacado.appAbierta && conexionDe(w, pendiente.personaId) === 'si') {
           limpiar(w, pendiente.personaId)
           sacado.mensaje = avisoDeSacado(g.nombre)
         }
@@ -407,11 +444,13 @@ function confirmarElCambio(w: World, nombre: string, v: Vista, g: Grupo | undefi
   }
 }
 
-export function conConexionCortada(w: World, accion: () => void): void {
-  w.conexion = false
+/** Lo que la persona manda no llega aunque la app crea tener conexión. */
+export function conConexionCortada(w: World, nombre: string, accion: () => void): void {
+  const d = dispositivo(w, nombre)
+  d.envioCortado = true
   try {
     accion()
   } finally {
-    w.conexion = true
+    d.envioCortado = false
   }
 }

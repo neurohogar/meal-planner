@@ -10,7 +10,9 @@ import {
   type LineaDeCompras,
   type TildeDeCompras,
 } from '../../src/core/compras'
-import { elegirFechas, NOMBRE_DE_RANGO, OPCIONES_DE_RANGO, rangoDe, textoDelRango, type OpcionDeRango, type Rango } from '../../src/core/rango'
+import { elegirFechas, NOMBRE_DE_RANGO, OPCIONES_DE_RANGO, rangoDe, textoDelRango, type FechasElegidas, type OpcionDeRango, type Rango } from '../../src/core/rango'
+import { anotarPendiente, rangoParaMostrar, siFallaElEnvio } from '../../src/core/sin-conexion'
+import { conConexion, conexionDe, dispositivo, loVisto, sincronizar } from './dispositivo'
 import { fechaEscrita } from './diario'
 import { abrirLaApp, aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { StepDefinition, Vista, World } from './world'
@@ -50,32 +52,41 @@ function enCompras(w: World, persona: string): Vista {
 
 // Lo que cada persona recibe
 
+/** Lo que eligió la persona: «Elegir fechas» al revés es un error y ningún rango. */
+function elegidasDe(w: World, v: Vista): FechasElegidas {
+  if (v.compras.opcion !== 'elegir-fechas') return { ok: true, rango: rangoDe(v.compras.opcion, w.hoy) }
+  return v.compras.fechas ? { ok: true, rango: v.compras.fechas } : { ok: false, error: v.compras.error ?? '' }
+}
+
 /** El rango que ve la persona, o null si «Elegir fechas» está al revés. */
 function rangoVisto(w: World, v: Vista): Rango | null {
-  return v.compras.opcion === 'elegir-fechas' ? v.compras.fechas : rangoDe(v.compras.opcion, w.hoy)
+  const elegidas = elegidasDe(w, v)
+  return elegidas.ok ? elegidas.rango : null
 }
 
 interface ListaRecibida {
   rango: Rango | null
   lineas: LineaDeCompras[]
   tildes: TildeDeCompras[]
+  /** El error o el mensaje que se ve en lugar de la lista, si hay. */
+  error: string | null
 }
 
-/** Lo que recibe la persona: la lista y los tildes de su grupo, y nada si no tiene sesión o grupo. */
+/** Lo que recibe la persona: la lista y los tildes de su grupo (o de lo guardado, sin conexión), y nada si no tiene sesión o grupo. */
 function listaDeLaPersona(w: World, persona: string): ListaRecibida {
   const v = vista(w, persona)
-  const rango = rangoVisto(w, v)
-  const g = w.sesiones.has(persona) ? grupoDe(w, persona) : undefined
-  if (!g || !rango) return { rango, lineas: [], tildes: [] }
-  const tildes = w.tildes.get(g.id) ?? []
-  const items = itemsDelRango(rango, w.calendarios.get(g.id) ?? [], w.recetas.get(g.id) ?? [])
-  return { rango, lineas: lineasDeLaLista(items, rango, tildes), tildes }
+  const lo = loVisto(w, persona)
+  const mostrada = rangoParaMostrar(elegidasDe(w, v), lo.guardados, conConexion(w, persona))
+  if (!mostrada.ok) return { rango: null, lineas: [], tildes: [], error: mostrada.error }
+  if (!lo.grupo) return { rango: mostrada.rango, lineas: [], tildes: [], error: null }
+  const items = itemsDelRango(mostrada.rango, lo.dias, lo.recetas)
+  return { rango: mostrada.rango, lineas: lineasDeLaLista(items, mostrada.rango, lo.tildes), tildes: lo.tildes, error: null }
 }
 
 export function mensajeDeCompras(w: World, persona: string): string | null {
-  const v = vista(w, persona)
-  if (v.compras.error !== null) return v.compras.error
-  return mensajeDeLaLista(listaDeLaPersona(w, persona).lineas.map((l) => l.item))
+  const lista = listaDeLaPersona(w, persona)
+  if (lista.error !== null) return lista.error
+  return mensajeDeLaLista(lista.lineas.map((l) => l.item))
 }
 
 // Acciones
@@ -103,28 +114,45 @@ function elegir(w: World, persona: string, columna: string): void {
   throw new Error(`Valor desconocido: "${columna}"`)
 }
 
-function cambiarTilde(w: World, persona: string, texto: string, accion: 'tildar' | 'destildar'): void {
+type Llegada = 'normal' | 'sin-llegar' | 'rechazado'
+
+/** P tilda o destilda en Compras: sin conexión queda pendiente; con conexión, llega al grupo salvo que no llegue o lo rechacen. */
+function cambiarTilde(w: World, persona: string, texto: string, accion: 'tildar' | 'destildar', llegada: Llegada = 'normal'): void {
   enCompras(w, persona)
   const { rango, lineas } = listaDeLaPersona(w, persona)
   assert.ok(rango, `${persona} no ve ninguna lista`)
   const linea = lineas.find((l) => l.item.texto === texto && l.tildado === (accion === 'destildar'))
   assert.ok(linea, `${persona} no ve el ítem "${texto}" para ${accion}`)
   assert.ok(accionesDeLaLinea(linea).includes(accion), `${persona} no puede ${accion} "${texto}"`)
+  const d = dispositivo(w, persona)
+  const v = limpiar(w, persona)
+  const pendiente = (): void => {
+    assert.ok(d.guardado, `${persona} no tiene nada guardado donde anotar el tilde`)
+    d.guardado = { ...d.guardado, pendientes: anotarPendiente(d.guardado.pendientes, accion, rango, linea.item) }
+  }
+  if (llegada === 'sin-llegar') {
+    pendiente()
+    v.aviso = siFallaElEnvio('sin-conexion', d.guardado?.pendientes ?? []).aviso
+    return
+  }
+  if (llegada === 'rechazado') {
+    v.aviso = siFallaElEnvio('rechazado', []).aviso
+    return
+  }
+  if (conexionDe(w, persona) === 'no') return pendiente()
   const g = grupoDe(w, persona)
   assert.ok(g, `${persona} no tiene grupo`)
-  limpiar(w, persona)
   aplicar(w, persona, () => {
     const tildes = w.tildes.get(g.id) ?? []
     w.tildes.set(g.id, accion === 'tildar' ? tildar(tildes, rango, linea.item) : destildar(tildes, rango, linea.item))
   })
 }
 
-/** «P quiere tildar "X" y la acción falla», «… destildar "X" …». */
-export function fallandoEnCompras(w: World, persona: string, accion: string, cortar: (hacer: () => void) => void): boolean {
+function quiere(w: World, persona: string, accion: string, llegada: Llegada): void {
   const m = /^(tildar|destildar) "(.+)"$/.exec(accion)
-  if (!m) return false
-  cortar(() => cambiarTilde(w, persona, m[2], m[1] as 'tildar' | 'destildar'))
-  return true
+  if (!m) throw new Error(`Acción desconocida: "${accion}"`)
+  cambiarTilde(w, persona, m[2], m[1] as 'tildar' | 'destildar', llegada)
+  if (llegada === 'sin-llegar') sincronizar(w, persona)
 }
 
 // Resultados
@@ -172,16 +200,19 @@ function noVeComoCambiarLaLista(w: World, persona: string): void {
 
 function noVeLaListaDe(w: World, persona: string, nombreDelGrupo: string): void {
   const ajeno = grupoNombrado(w, nombreDelGrupo)
-  const propio = w.sesiones.has(persona) ? grupoDe(w, persona) : undefined
+  const propio = loVisto(w, persona).grupo
   assert.notEqual(propio?.id, ajeno.id, `${persona} es de "${nombreDelGrupo}"`)
   const recibida = listaDeLaPersona(w, persona)
   for (const tilde of w.tildes.get(ajeno.id) ?? []) {
     assert.equal(recibida.tildes.some((t) => JSON.stringify(t) === JSON.stringify(tilde)), false)
   }
-  if (!recibida.rango) return
-  const textos = new Set(recibida.lineas.map((l) => l.item.texto))
-  const delAjeno = itemsDelRango(recibida.rango, w.calendarios.get(ajeno.id) ?? [], w.recetas.get(ajeno.id) ?? [])
-  for (const item of delAjeno) assert.equal(textos.has(item.texto), false, `${persona} ve "${item.texto}", de "${nombreDelGrupo}"`)
+  // Los ítems salen de las recetas y los días que la persona recibe: ninguno puede ser del grupo ajeno.
+  const lo = loVisto(w, persona)
+  const recetasAjenas = new Set((w.recetas.get(ajeno.id) ?? []).map((r) => r.id))
+  assert.deepEqual(lo.recetas.filter((r) => recetasAjenas.has(r.id)), [], `${persona} recibe recetas de "${nombreDelGrupo}"`)
+  for (const [fecha, dia] of w.calendarios.get(ajeno.id) ?? []) {
+    if (recibida.rango && lo.dias.has(fecha)) assert.notDeepEqual(lo.dias.get(fecha), dia, `${persona} recibe el ${fecha} de "${nombreDelGrupo}"`)
+  }
 }
 
 function noQuedaNingunTilde(w: World, nombreDelGrupo: string): void {
@@ -195,6 +226,8 @@ export const pasosDeCompras: StepDefinition[] = [
   { pattern: new RegExp(`^(\\S+) elige (${COLUMNA})$`), run: elegir },
   { pattern: /^(\S+) elige el rango "([^"]+)"$/, run: elegirElRango },
   { pattern: /^(\S+) elige las fechas del (.+) al (.+)$/, run: elegirLasFechas },
+  { pattern: /^(\S+) quiere (.+) y no llega por falta de conexión$/, run: (w, p, a) => quiere(w, p, a, 'sin-llegar') },
+  { pattern: /^(\S+) quiere (.+) y es rechazado$/, run: (w, p, a) => quiere(w, p, a, 'rechazado') },
   { pattern: /^(\S+) tilda "([^"]+)"$/, run: (w, p, x) => cambiarTilde(w, p, x, 'tildar') },
   { pattern: /^(\S+) destilda "([^"]+)"$/, run: (w, p, x) => cambiarTilde(w, p, x, 'destildar') },
   // Resultados

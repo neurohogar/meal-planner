@@ -3,6 +3,7 @@ import type { Formulario } from '../../src/core/formulario'
 import type { Grupo, Persona } from '../../src/core/grupo'
 import type { Fecha, Mes } from '../../src/core/mes'
 import type { TildeDeCompras } from '../../src/core/compras'
+import type { LoGuardado } from '../../src/core/sin-conexion'
 import type { Rango, OpcionDeRango } from '../../src/core/rango'
 import type { ErroresDeReceta, Receta } from '../../src/core/receta'
 
@@ -68,6 +69,24 @@ export type Pendiente =
   | { tipo: 'descartar' }
   | { tipo: 'borrar-receta'; recetaId: string }
 
+/** La conexión de un dispositivo: con ella llega todo al momento; lenta, lo que se pide tarda y se ve lo guardado. */
+export type Conexion = 'si' | 'no' | 'lenta'
+
+/** Lo que cada dispositivo sabe y guarda: es de quien tiene la sesión en él. */
+export interface Dispositivo {
+  id: string
+  conexion: Conexion
+  /** La app cree tener conexión pero lo que manda no llega. */
+  envioCortado: boolean
+  /** false cuando Supabase ya no acepta la sesión del dispositivo; la persona se entera al tener conexión. */
+  sesionSirve: boolean
+  guardado: LoGuardado | null
+  /** Si la app sabe que su persona tiene grupo (true), no tiene (false) o no sabe nada (null). */
+  tieneGrupo: boolean | null
+  /** La app se abrió con conexión en el escenario: desde ahí guarda lo que recibe. */
+  recibiendo: boolean
+}
+
 /** Repositorio en memoria: personas, sesiones, grupos, links y lo que ve cada persona. */
 export interface World {
   personas: Map<string, Persona>
@@ -91,7 +110,10 @@ export interface World {
   calendarios: Map<string, Map<string, Dia>>
   /** Los tildes de cada grupo, por id de grupo. */
   tildes: Map<string, TildeDeCompras[]>
-  conexion: boolean
+  /** Un dispositivo por persona, por el nombre de su dueña. */
+  dispositivos: Map<string, Dispositivo>
+  /** El dispositivo que usa cada persona, cuando no es el propio. */
+  dispositivoDe: Map<string, string>
   contador: number
 }
 
@@ -110,7 +132,8 @@ export function createWorld(): World {
     hoy: { anio: 2026, mes: 12, dia: 17 },
     calendarios: new Map(),
     tildes: new Map(),
-    conexion: true,
+    dispositivos: new Map(),
+    dispositivoDe: new Map(),
     contador: 0,
   }
 }

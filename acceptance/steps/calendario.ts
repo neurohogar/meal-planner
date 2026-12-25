@@ -34,6 +34,7 @@ import { PESTANAS } from '../../src/core/pantalla'
 import type { Receta } from '../../src/core/receta'
 import { ACCION_FALLIDA, crearReceta } from '../../src/core/textos'
 import { diaDeLaPersona, diaDelGrupo, fechaEscrita, guardarDia } from './diario'
+import { loVisto, mensajeDelMesVisto, sincronizar } from './dispositivo'
 import { tocarLaPestanaCompras } from './compras'
 import { borrarLaReceta, escrito, recetasDeLaPersona, tenerAbiertaLaPestana, tocarBorrarLaAbierta, tocarEditarLaAbierta, tocarGuardar } from './recetas'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
@@ -138,6 +139,8 @@ function tocarFlecha(w: World, persona: string, flecha: string, veces: string): 
   let mes = mesVisto(w, v)
   for (let i = 0; i < Number(veces); i++) mes = flecha === '▶' ? mesSiguiente(mes) : mesAnterior(mes)
   v.mes = mes
+  // Con conexión, el mes que se mira queda guardado como se recibió.
+  sincronizar(w, persona)
 }
 
 function mesNumero({ anio, mes }: Mes): number {
@@ -145,7 +148,7 @@ function mesNumero({ anio, mes }: Mes): number {
 }
 
 /** Va con ◀ y ▶ al mes de la fecha y toca el día. */
-function abrirElDia(w: World, persona: string, texto: string): void {
+export function abrirElDia(w: World, persona: string, texto: string): void {
   const fecha = fechaEscrita(texto)
   tocarLaPestana(w, persona, 'Calendario')
   const v = vista(w, persona)
@@ -153,6 +156,7 @@ function abrirElDia(w: World, persona: string, texto: string): void {
   const destino = mesDe(fecha)
   while (mesNumero(mes) !== mesNumero(destino)) mes = mesNumero(mes) < mesNumero(destino) ? mesSiguiente(mes) : mesAnterior(mes)
   v.mes = mes
+  sincronizar(w, persona)
   v.dia = fecha
   v.destino = 'dia'
   v.errorPersonas = {}
@@ -375,7 +379,13 @@ function veEnElMes(w: World, persona: string, texto: string, notacion: string): 
       ? semanasDelMes(mes).some((semana) => semana.includes(fecha.dia))
       : diasDelMes(mes).some((d) => d.dia === fecha.dia)
   assert.ok(hay, `${persona} no ve el ${texto} en el mes`)
+  assert.equal(mensajeDelMesVisto(w, persona, mes), null, `${persona} no ve los días de ${tituloDelMes(mes)}`)
   assert.equal(anotar(diaDeLaPersona(w, persona, fecha), recetasDeLaPersona(w, persona)), notacion)
+}
+
+function noVeLosDias(w: World, persona: string): void {
+  const v = enElMes(w, persona)
+  assert.notEqual(mensajeDelMesVisto(w, persona, mesVisto(w, v)), null, `${persona} ve los días del mes`)
 }
 
 function veElDetalleDelDia(w: World, persona: string, titulo: string): void {
@@ -426,7 +436,7 @@ function enElGrupoPersonasEs(w: World, grupo: string, comida: string, fecha: str
 
 function noVeDiasDe(w: World, persona: string, grupo: string): void {
   const ajeno = grupoNombrado(w, grupo)
-  const propio = w.sesiones.has(persona) ? grupoDe(w, persona) : undefined
+  const propio = loVisto(w, persona).grupo
   assert.notEqual(propio?.id, ajeno.id, `${persona} es de "${grupo}"`)
   for (const [iso, dia] of w.calendarios.get(ajeno.id) ?? []) {
     assert.notDeepEqual(diaDeLaPersona(w, persona, fechaDeISO(iso)), dia, `${persona} ve el ${iso} de "${grupo}"`)
@@ -488,6 +498,7 @@ export const pasosDeCalendario: StepDefinition[] = [
   { pattern: /^(\S+) ve la pestaña Calendario en el mes actual$/, run: (w, p) => veElMes(w, p, tituloDelMes(mesDe(w.hoy))) },
   { pattern: /^(\S+) ve en la barra de navegación las pestañas: (.+)$/, run: (w, p, l) => veLasPestanas(w, p, l) },
   { pattern: /^(\S+) ve el mes "(.+)"$/, run: (w, p, t) => veElMes(w, p, t) },
+  { pattern: /^(\S+) no ve los días del mes$/, run: noVeLosDias },
   { pattern: /^(\S+) ve marcado como hoy: (.+)$/, run: (w, p, d) => veMarcado(w, p, d) },
   {
     pattern: /^(\S+) no ve ningún botón para volver al mes actual$/,

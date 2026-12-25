@@ -385,7 +385,24 @@ function esEquivalenteDeCompras(feature: Feature, candidate: Candidato): boolean
   }
 }
 
+/** Las pantallas que una persona con grupo puede tener abiertas en `aviso-sin-conexion 1`. */
+const PANTALLAS_CON_GRUPO = [
+  'la pestaña Calendario',
+  'la pestaña Calendario en el día 17 de diciembre de 2026',
+  'la pestaña Recetas',
+  'la receta "Tortilla"',
+  'la edición de "Tortilla"',
+  'la pestaña Compras',
+  'la pantalla del grupo',
+]
+
+/** S13: el aviso de sin conexión es el mismo en todas las pantallas de quien tiene grupo. */
+function esEquivalenteDeSinConexion(feature: Feature, candidate: Candidato): boolean {
+  return feature.name === 'aviso-sin-conexion' && candidate.key === 'pantalla' && PANTALLAS_CON_GRUPO.includes(candidate.mutated)
+}
+
 export function isEquivalent(feature: Feature, candidate: Candidato): boolean {
+  if (esEquivalenteDeSinConexion(feature, candidate)) return true
   if (esEquivalenteDeRecetas(feature, candidate)) return true
   if (esEquivalenteDeCompras(feature, candidate)) return true
   if (candidate.key === 'miembros') {

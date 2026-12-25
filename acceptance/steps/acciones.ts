@@ -16,10 +16,11 @@ import {
   grupoDe,
   nuevoLink,
   tocarSacar,
+  tocarEntrar,
   tocarSalir,
 } from './repositorio'
 import { fallandoEnElDetalle } from './calendario'
-import { fallandoEnCompras } from './compras'
+import { dispositivo } from './dispositivo'
 import { agregarLaReceta, borrarLaReceta, confirmarDeRecetas, editarLaReceta } from './recetas'
 import type { StepDefinition, World } from './world'
 
@@ -53,27 +54,27 @@ function seVa(w: World, persona: string, accion: string): void {
 }
 
 function fallando(w: World, persona: string, accion: string): void {
-  if (fallandoEnElDetalle(w, persona, accion, (hacer) => conConexionCortada(w, hacer))) return
-  if (fallandoEnCompras(w, persona, accion, (hacer) => conConexionCortada(w, hacer))) return
+  const cortar = (hacer: () => void): void => conConexionCortada(w, persona, hacer)
+  if (fallandoEnElDetalle(w, persona, accion, cortar)) return
   let m = /^agregar la receta "(.*)"$/.exec(accion)
-  if (m) return conConexionCortada(w, () => agregarLaReceta(w, persona, m![1]))
+  if (m) return cortar(() => agregarLaReceta(w, persona, m![1]))
   m = /^cambiar el nombre de "([^"]+)" a "(.*)"$/.exec(accion)
-  if (m) return conConexionCortada(w, () => editarLaReceta(w, persona, m![1], m![2], 'nombre'))
+  if (m) return cortar(() => editarLaReceta(w, persona, m![1], m![2], 'nombre'))
   m = /^borrar la receta "([^"]+)"$/.exec(accion)
-  if (m) return conConexionCortada(w, () => borrarLaReceta(w, persona, m![1]))
-  if (accion === 'generar un link nuevo') return conConexionCortada(w, () => nuevoLink(w, persona))
+  if (m) return cortar(() => borrarLaReceta(w, persona, m![1]))
+  if (accion === 'generar un link nuevo') return cortar(() => nuevoLink(w, persona))
   if (accion === 'salir del grupo') {
     tocarSalir(w, persona)
-    return conConexionCortada(w, () => confirmar(w, persona))
+    return cortar(() => confirmar(w, persona))
   }
   const objetivo = entreComillas(accion, /^sacar a (\S+)$/)
   tocarSacar(w, persona, objetivo)
-  conConexionCortada(w, () => confirmar(w, persona))
+  cortar(() => confirmar(w, persona))
 }
 
-function antesDeConfirmar(w: World, problema: string): void {
-  if (problema === 'se corta la conexión') {
-    w.conexion = false
+function antesDeConfirmar(w: World, problema: string, persona: string): void {
+  if (problema === 'la conexión se corta sin que la app lo note') {
+    dispositivo(w, persona).envioCortado = true
     return
   }
   let m = /^(\S+) genera un link nuevo$/.exec(problema)
@@ -92,6 +93,7 @@ export const pasosDeAcciones: StepDefinition[] = [
   { pattern: /^(\S+) abre la app$/, run: (w, p) => abrirLaApp(w, p) },
   { pattern: /^(\S+) cierra la app y la vuelve a abrir$/, run: (w, p) => cerrarYReabrir(w, p) },
   { pattern: /^(\S+) toca "Entrar con Google" y (.+)$/, run: (w, p, resultado) => entrar(w, p, resultado) },
+  { pattern: /^(\S+) toca "Entrar con Google"$/, run: (w, p) => tocarEntrar(w, p) },
   { pattern: /^(\S+) crea un grupo con el nombre "(.*)"$/, run: (w, p, escrito) => crearGrupo(w, p, escrito) },
   { pattern: /^(\S+) abre el link de "([^"]+)"$/, run: (w, p, g) => abrirLinkConCodigo(w, p, codigoVigente(w, g)) },
   { pattern: /^(\S+) abre el link nuevo de "([^"]+)"$/, run: (w, p, g) => abrirLinkConCodigo(w, p, codigoVigente(w, g)) },
@@ -112,6 +114,6 @@ export const pasosDeAcciones: StepDefinition[] = [
   },
   { pattern: new RegExp(`^(\\S+) (${COLUMNA}|sale del grupo|se pasa a "[^"]+")$`), run: seVa },
   { pattern: /^(\S+) quiere (.+) y la acción falla$/, run: fallando },
-  { pattern: /^(.+) antes de que (\S+) confirme$/, run: (w, problema) => antesDeConfirmar(w, problema) },
+  { pattern: /^(.+) antes de que (\S+) confirme$/, run: antesDeConfirmar },
 ]
 
