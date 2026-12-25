@@ -289,7 +289,7 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «De
 
 **Qué se puede cambiar sin conexión**
 
-- Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, crear un grupo, «Nuevo link», «Sacar» y «Salir del grupo».
+- Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Para quien tiene grupo, los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, «Nuevo link», «Sacar» y «Salir del grupo».
 - Un formulario que ya estaba abierto sigue abierto y se puede seguir escribiendo; «Guardar» se prende cuando vuelve la conexión.
 - «Cerrar sesión» cierra la sesión en ese dispositivo y borra lo guardado de la persona y su grupo.
 - Abrir un link de invitación sin conexión no cambia nada: quien tiene grupo ve lo que había con el aviso, y para usar el link tiene que abrirlo de nuevo con conexión. Quien no tiene sesión ve la pantalla de entrada y, si «Entrar con Google» falla, no pierde la invitación (sección 1).
@@ -343,7 +343,6 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 - Quien es sacado con la app abierta pasa sin recargar a la pantalla «Sin grupo» (sección 5).
 - El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).
 - La lista de compras y sus tildes se actualizan sin recargar cuando otro miembro tilda o destilda, cambia el calendario (recetas de un día o personas) o edita o borra una receta que cambia la lista (sección 9).
-
 - Sin conexión no hay sincronización: lo que otro miembro cambia aparece cuando vuelve la conexión, sin recargar, y se mandan los tildes pendientes (sección 10).
 
 ## Aspecto y navegación

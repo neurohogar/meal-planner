@@ -17,7 +17,7 @@
 - **S13** (§10): «Quien tiene grupo ve arriba, debajo del encabezado, en todas las pantallas y mientras dure la falta de conexión: «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.». No dice de cuándo es lo que se ve.»
 - **S14** (§10): «En las pantallas de entrada y sin grupo no hay aviso fijo: lo que se intente sin conexión falla con el aviso de siempre («No se pudo entrar. Probá de nuevo.» o «Algo falló y no se cambió nada. Probá de nuevo.»).»
 - **S15** (§10): «Si al abrir sin conexión no hay nada guardado de la persona, se ve solo el aviso hasta que vuelva la conexión. Si nunca entró en ese dispositivo, se ve la pantalla de entrada.»
-- **S16** (§10): «Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, crear un grupo, «Nuevo link», «Sacar» y «Salir del grupo».»
+- **S16** (§10): «Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Para quien tiene grupo, los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, «Nuevo link», «Sacar» y «Salir del grupo».»
 - **S17** (§10): «Un formulario que ya estaba abierto sigue abierto y se puede seguir escribiendo; «Guardar» se prende cuando vuelve la conexión.»
 - **S18** (§10): ««Cerrar sesión» cierra la sesión en ese dispositivo y borra lo guardado de la persona y su grupo.»
 - **S19** (§10): «Abrir un link de invitación sin conexión no cambia nada: quien tiene grupo ve lo que había con el aviso, y para usar el link tiene que abrirlo de nuevo con conexión. Quien no tiene sesión ve la pantalla de entrada y, si «Entrar con Google» falla, no pierde la invitación (sección 1).»
@@ -76,6 +76,7 @@
 - D26 (2026-12-25, orquestador): al mandarlos valen las reglas de siempre (§9): si otro miembro tocó el mismo ítem mientras tanto, queda el último que se guardó, o sea el que se manda; el tilde confirma la cantidad que se veía al tocar, así que si cambió, el ítem aparece sin tildar con la cantidad nueva. Porque no hace falta una regla nueva y el usuario lo aceptó en P1.
 - D27 (2026-12-25, orquestador): si un tilde no se pudo guardar por falta de conexión, aunque la app creyera tenerla, no sale el aviso de falla: queda para mandarse como en D25. El aviso «Algo falló y no se cambió nada. Probá de nuevo.» queda para cuando el tilde llega y es rechazado; ahí el ítem vuelve a como estaba. Cambia compras S26 y su flujo 11. Porque con señal que va y viene, perder el tilde según el instante en que se tocó sería justo lo que se quiso evitar.
 - D28 (2026-12-25, orquestador): los tildes sin mandar se descartan sin aviso cuando se borra lo guardado (D13): al cerrar sesión, cambiar de grupo o ser sacado. Nunca se mandan a otro grupo ni con otra cuenta. Porque son del grupo y de la persona que los hizo.
+- D29 (2026-12-25, orquestador): crear un grupo no se apaga sin conexión: como dice D9, en las pantallas sin grupo lo que se intente falla con el aviso de siempre. Corrige D5. Porque ahí no hay aviso fijo que explique un botón apagado.
 
 ## Artifacts
 

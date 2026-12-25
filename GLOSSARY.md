@@ -49,3 +49,15 @@ _Avoid_: Check, marca
 **Rango**:
 Las fechas, de inicio a fin e incluidas, para las que se arma la lista de compras.
 _Avoid_: Período, intervalo
+
+**Sin conexión**:
+Cuando el dispositivo no tiene internet o la app no puede leer los datos. Una conexión lenta no cuenta.
+_Avoid_: Offline, desconectado
+
+**Lo guardado**:
+La copia de los datos del grupo que queda en el dispositivo para verla sin conexión.
+_Avoid_: Caché, copia local
+
+**Tilde pendiente**:
+Un tilde, o un destilde, hecho en el dispositivo que todavía no se mandó al grupo.
+_Avoid_: Tilde offline, cola
