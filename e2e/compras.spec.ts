@@ -367,6 +367,11 @@ test('Flujo 6: tildar, destildar y para qué rango vale', async ({ browser }) =>
     await verLista(q, ['Ajo', 'Cebolla 300 g', 'Huevos 2 y más', 'Lechuga 1', 'Zapallo 1 kg'], q === beto.page ? FRIO : undefined)
     await expect(seccion(q).getByRole('checkbox')).toHaveCount(5)
   }
+  // La casilla va a la izquierda del texto, en la misma línea.
+  const casilla = (await seccion(p).getByRole('checkbox').first().boundingBox())!
+  const texto = (await seccion(p).locator('.texto-del-item').first().boundingBox())!
+  expect(casilla.x + casilla.width).toBeLessThan(texto.x)
+  expect(Math.abs(casilla.y + casilla.height / 2 - (texto.y + texto.height / 2))).toBeLessThan(4)
 
   // 4
   await tilda(p, 'Zapallo 1 kg')
