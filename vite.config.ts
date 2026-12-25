@@ -5,8 +5,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-/** Lo que el service worker no guarda: no es parte de la app (el servicio mismo, la configuración del hosting, fotos de prueba). */
-const NO_SE_GUARDA = [/^sw\.js$/, /^_headers$/, /^avatars\//, /\.map$/, /^index\.html$/]
+/** Lo que el service worker no guarda: no es parte de la app (el servicio mismo, la configuración del hosting, fotos de prueba, la imagen para compartir). */
+const NO_SE_GUARDA = [/^sw\.js$/, /^_headers$/, /^avatars\//, /^vista-previa\.png$/, /\.map$/, /^index\.html$/]
 
 function archivosDe(carpeta: string, base = carpeta): string[] {
   return readdirSync(carpeta, { withFileTypes: true }).flatMap((entrada) =>
