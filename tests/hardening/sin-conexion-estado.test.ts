@@ -206,6 +206,59 @@ describe('ui/estado sin conexión: al abrir', () => {
   })
 })
 
+describe('ui/estado sin conexión: sesión vencida e invitación', () => {
+  it('con el token vencido y su refresco sin llegar (401 en las lecturas) se ve lo guardado con el aviso, sin «Algo falló»', async () => {
+    const { errorDeLaRespuesta } = await import('../../src/adapters/errores')
+    await conGuardado(guardadoDeAna())
+    for (const lectura of [m.leerMiGrupo, m.leerRecetas, m.leerTildes, m.leerLosDias]) {
+      lectura.mockRejectedValue(errorDeLaRespuesta({ error: { message: 'JWT' }, status: 401 }))
+    }
+    await app.iniciar()
+    await vaciar()
+    expect(app.estado.aviso).toBeNull()
+    expect(app.estado.grupo?.nombre).toBe('Casa')
+    expect(app.avisoSinConexion()).toBe(AVISO_SIN_CONEXION)
+  })
+
+  it('una sesión que Supabase rechaza termina en la pantalla de entrada también mientras se reintenta', async () => {
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    await conGuardado(guardadoDeAna())
+    for (const lectura of [m.leerMiGrupo, m.leerRecetas, m.leerTildes, m.leerLosDias]) lectura.mockRejectedValue(new ErrorDeRed('sin red'))
+    await app.iniciar()
+    await vaciar()
+    expect(app.avisoSinConexion()).toBe(AVISO_SIN_CONEXION)
+    m.sesionGuardada.mockReturnValue(null)
+    cuandoCambiaLaSesion(null)
+    await vi.waitFor(async () => expect(await almacen.leerAlmacen()).toBeNull())
+    expect(app.pantalla()).toBe('entrada')
+    expect(app.avisoSinConexion()).toBeNull()
+  })
+
+  it('si la lectura falla por la red con grupo guardado, la invitación pendiente se descarta (S19)', async () => {
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    await conGuardado(guardadoDeAna())
+    m.invitacionPendiente.mockReturnValue('codigo')
+    m.leerMiGrupo.mockRejectedValue(new ErrorDeRed('sin red'))
+    await app.iniciar()
+    expect(m.descartarInvitacion).toHaveBeenCalled()
+  })
+
+  it('si no se sabe el grupo o no tiene, la invitación no se pierde (S1)', async () => {
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    m.sesionGuardada.mockReturnValue({ personaId: 'ana' })
+    m.invitacionPendiente.mockReturnValue('codigo')
+    m.leerMiGrupo.mockRejectedValue(new ErrorDeRed('sin red'))
+    await app.iniciar()
+    expect(m.descartarInvitacion).not.toHaveBeenCalled()
+    await app.cerrarSesion()
+    m.leerMiGrupo.mockReset()
+    await conGuardado(null)
+    conexion.conexionEstado.dispositivoSinConexion = true
+    await app.iniciar()
+    expect(m.descartarInvitacion).not.toHaveBeenCalled()
+  })
+})
+
 describe('ui/estado sin conexión: se borra lo guardado (S18, S25, S26, S28, S29)', () => {
   it('«Cerrar sesión» sin conexión borra lo guardado y los tildes pendientes', async () => {
     await conGuardado(guardadoDeAna())

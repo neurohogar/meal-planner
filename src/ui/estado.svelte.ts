@@ -179,7 +179,7 @@ function aplicarGrupoLeido(grupo: Grupo | null) {
   if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
   persistir()
   // S21: con el grupo confirmado, se mandan los tildes pendientes.
-  if (sesion) void mandarLosPendientes(sesion.personaId, grupo?.id ?? null)
+  if (sesion) void mandarLosPendientes()
 }
 
 async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
@@ -342,9 +342,10 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     }
     // S6: con algo guardado no hay «Cargando…».
     if (mostrando) estado.cargando = false
-    // S19, D16: abrir un link sin conexión no cambia nada y no queda esperando a que vuelva.
+    // S19, D16: abrir un link sin conexión no cambia nada y no queda esperando a que vuelva. Quien no tiene grupo, o no se
+    // sabe, conserva la invitación (S1): no hay pregunta de cambio que pueda aparecer sola.
     if (!puedeLeer()) {
-      descartarInvitacion()
+      if (estado.grupo !== null) descartarInvitacion()
       empezarAEscuchar()
       return
     }
@@ -364,6 +365,8 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
     if (generacion !== generacionDeSesion) return
     // Sin red no es una falla: queda lo guardado, con el aviso de arriba, y se reintenta solo.
     if (!marcarFalloDeLaRed(error)) estado.aviso = ACCION_FALLIDA
+    // Lo mismo si la señal falla con la app abierta: con grupo, el link no se usa solo al volver (S19).
+    else if (estado.grupo !== null) descartarInvitacion()
     empezarAEscuchar()
   } finally {
     if (generacion === generacionDeSesion) {

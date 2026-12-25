@@ -1048,7 +1048,7 @@ describe('ui/compras: tildar y destildar', () => {
     expect(conexionEstado.lecturaFallidaPorLaRed).toBe(false)
     // Vuelve la conexión: se manda lo pendiente, una sola vez.
     c.leerTildes.mockResolvedValue([tildeDeAjo])
-    await compras.mandarLosPendientes('ana', 'g1')
+    await compras.mandarLosPendientes()
     expect(c.guardarTilde).toHaveBeenCalledTimes(2)
     const { guardado } = await import('../../src/ui/guardado.svelte')
     expect(guardado.pendientes).toEqual([])
@@ -1102,6 +1102,55 @@ describe('ui/compras: tildar y destildar', () => {
     expect(tildadoEnPantalla()).toBe(true)
   })
 
+  it('un tilde rechazado se descarta con el aviso y los demás pendientes se siguen mandando', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    conexionEstado.dispositivoSinConexion = true
+    const { rango, lineas } = compras.listaDeCompras()!
+    for (const nombre of ['Ajo', 'Cebolla']) await compras.cambiarElTilde(rango, lineas.find((l) => l.item.nombre === nombre)!.item, true)
+    expect(guardado.pendientes).toHaveLength(2)
+    conexionEstado.dispositivoSinConexion = false
+    c.guardarTilde.mockRejectedValueOnce(new Error('rechazado'))
+    await compras.mandarLosPendientes()
+    expect(c.guardarTilde).toHaveBeenCalledTimes(2)
+    expect(c.guardarTilde).toHaveBeenLastCalledWith(tildeDeCebolla, 'g1')
+    expect(compras.comprasEstado.aviso).toBe(ACCION_FALLIDA)
+    expect(guardado.pendientes).toEqual([])
+  })
+
+  it('varios rechazados seguidos dan el mismo aviso', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    conexionEstado.dispositivoSinConexion = true
+    const { rango, lineas } = compras.listaDeCompras()!
+    for (const nombre of ['Ajo', 'Cebolla']) await compras.cambiarElTilde(rango, lineas.find((l) => l.item.nombre === nombre)!.item, true)
+    conexionEstado.dispositivoSinConexion = false
+    c.guardarTilde.mockRejectedValue(new Error('rechazado'))
+    await compras.mandarLosPendientes()
+    expect(c.guardarTilde).toHaveBeenCalledTimes(2)
+    expect(compras.comprasEstado.aviso).toBe(ACCION_FALLIDA)
+  })
+
+  it('si cambia el grupo mientras se manda, lo que sigue se decide con la situación de ahora y no con la del primer llamado', async () => {
+    const { guardado, registrarLaFuente, anotarElTilde } = await import('../../src/ui/guardado.svelte')
+    const { rango, lineas } = compras.listaDeCompras()!
+    const item = (n: string) => lineas.find((l) => l.item.nombre === n)!.item
+    const enVuelo = diferido<void>()
+    c.guardarTilde.mockImplementationOnce(() => enVuelo.promesa)
+    const primero = compras.cambiarElTilde(rango, item('Ajo'), true)
+    await vaciar()
+    // Mientras se manda el de «g1», la persona pasa a «g2» y hace otro tilde ahí.
+    const g2 = grupo('g2', [ana])
+    registrarLaFuente(() => ({ personaId: 'ana', grupo: g2, recetas: [tarta], recetasLeidas: true }))
+    compras.registrarLaSituacionDeLaSesion(() => ({ personaId: 'ana', grupoId: 'g2' }))
+    await anotarElTilde('tildar', rango, item('Cebolla'))
+    void compras.mandarLosPendientes()
+    enVuelo.resolver()
+    await primero
+    await vi.waitFor(() => expect(c.guardarTilde).toHaveBeenCalledWith(tildeDeCebolla, 'g2'))
+    expect(compras.comprasEstado.aviso).toBeNull()
+    expect(guardado.pendientes).toEqual([])
+  })
+
   it('los pendientes de otro grupo o de otra persona se descartan sin mandarse ni avisar', async () => {
     const { conexionEstado } = await import('../../src/ui/conexion.svelte')
     const { guardado } = await import('../../src/ui/guardado.svelte')
@@ -1110,14 +1159,16 @@ describe('ui/compras: tildar y destildar', () => {
     await compras.cambiarElTilde(rango, item, true)
     expect(guardado.pendientes).toHaveLength(1)
     conexionEstado.dispositivoSinConexion = false
-    await compras.mandarLosPendientes('ana', 'g2')
+    compras.registrarLaSituacionDeLaSesion(() => ({ personaId: 'ana', grupoId: 'g2' }))
+    await compras.mandarLosPendientes()
     expect(c.guardarTilde).not.toHaveBeenCalled()
     expect(compras.comprasEstado.aviso).toBeNull()
     expect(guardado.pendientes).toEqual([])
     conexionEstado.dispositivoSinConexion = true
     await compras.cambiarElTilde(rango, item, true)
     conexionEstado.dispositivoSinConexion = false
-    await compras.mandarLosPendientes('beto', 'g1')
+    compras.registrarLaSituacionDeLaSesion(() => ({ personaId: 'beto', grupoId: 'g1' }))
+    await compras.mandarLosPendientes()
     expect(c.guardarTilde).not.toHaveBeenCalled()
     expect(guardado.pendientes).toEqual([])
   })
@@ -1128,7 +1179,7 @@ describe('ui/compras: tildar y destildar', () => {
     const { rango, ajo: item } = await ajo()
     await compras.cambiarElTilde(rango, item, true)
     conexionEstado.dispositivoSinConexion = false
-    await Promise.all([compras.mandarLosPendientes('ana', 'g1'), compras.mandarLosPendientes('ana', 'g1')])
+    await Promise.all([compras.mandarLosPendientes(), compras.mandarLosPendientes()])
     expect(c.guardarTilde).toHaveBeenCalledTimes(1)
   })
 })

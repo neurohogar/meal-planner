@@ -196,12 +196,12 @@ async function conElCerrojo(trabajo: () => Promise<void>): Promise<void> {
 
 /**
  * S21 a S26: manda los tildes pendientes, de a uno y en el orden en que se hicieron, de lo que quedó guardado en el
- * dispositivo (de todas las pestañas). Si la persona o el grupo ya no son los de los pendientes, se descartan sin aviso.
- * Un envío que no llega por la red no avisa y queda pendiente; uno rechazado avisa y el ítem vuelve a como está en el
- * grupo. `persona` y `grupoId` son los que la app sabe ahora.
+ * dispositivo (de todas las pestañas). Antes de cada uno se mira la persona y el grupo de ahora: si ya no son los de los
+ * pendientes, se descartan sin aviso. Uno que no llega (sin red o sin sesión que valga) no avisa y queda pendiente, y
+ * los demás esperan; uno rechazado se descarta con el aviso y los demás se siguen mandando.
  */
-export async function mandarLosPendientes(persona: string | null, grupoId: string | null): Promise<void> {
-  if (!puedeLeer() || persona === null) return
+export async function mandarLosPendientes(): Promise<void> {
+  if (!puedeLeer()) return
   if (mandando) {
     volverAMandar = true
     return
@@ -211,11 +211,12 @@ export async function mandarLosPendientes(persona: string | null, grupoId: strin
     await conElCerrojo(async () => {
       let mandados = 0
       for (;;) {
+        const { personaId, grupoId } = situacionDeLaSesion()
+        if (personaId === null) break
         const guardados = await pendientesGuardados()
         if (!guardados || guardados.pendientes.length === 0) break
         const dueno = { personaId: guardados.personaId, grupoId: guardados.grupoId }
-        const situacion = { personaId: persona, sesionSirve: true, grupoId }
-        if (!sePuedenMandarLosPendientes(dueno, situacion)) {
+        if (!sePuedenMandarLosPendientes(dueno, { personaId, sesionSirve: true, grupoId })) {
           // S26: nunca se mandan a otro grupo ni con otra cuenta.
           await quitarLosPendientes(guardados.pendientes)
           break
@@ -227,15 +228,15 @@ export async function mandarLosPendientes(persona: string | null, grupoId: strin
           await mandarUno(siguiente, dueno.grupoId)
         } catch (error) {
           if (error instanceof ErrorDeRed) {
-            // S23: no llegó por la red; queda pendiente y se manda cuando vuelva (la lectura de abajo lo detecta).
+            // S23: no llegó; queda pendiente y se manda cuando vuelva (la lectura que reintenta lo detecta).
             marcarFalloDeLaRed(error)
             break
           }
-          const { pendientes, aviso } = siFallaElEnvio('rechazado', guardados.pendientes)
-          if (pendientes.length === 0) await quitarLosPendientes(guardados.pendientes)
+          // Solo se descarta el que se mandó y fue rechazado; los demás se siguen mandando.
+          const { pendientes, aviso } = siFallaElEnvio('rechazado', [siguiente])
+          if (pendientes.length === 0) await quitarLosPendientes([siguiente])
           if (de === generacion) comprasEstado.aviso = aviso
-          mandados++
-          break
+          continue
         }
         // El tilde ya está en el grupo: se ve como tal antes de dejar de ser pendiente, sin parpadear.
         ultimaLectura++
@@ -251,7 +252,8 @@ export async function mandarLosPendientes(persona: string | null, grupoId: strin
     mandando = false
     if (volverAMandar) {
       volverAMandar = false
-      void mandarLosPendientes(persona, grupoId)
+      // Con la situación de ese momento, que `mandarLosPendientes` vuelve a leer.
+      void mandarLosPendientes()
     }
   }
 }
@@ -261,7 +263,7 @@ function mandarUno(pendiente: TildePendiente, grupoId: string): Promise<void> {
   return accion === 'tildar' ? guardarTilde(tilde, grupoId) : borrarTilde(tilde, grupoId)
 }
 
-/** Quien llama sabe la persona y el grupo de la sesión: la pantalla se los da a `mandarLosPendientes`. */
+/** La persona y el grupo de la sesión de ahora: `estado` los registra y `mandarLosPendientes` los lee cada vez. */
 let situacionDeLaSesion: () => { personaId: string | null; grupoId: string | null } = () => ({ personaId: null, grupoId: null })
 export function registrarLaSituacionDeLaSesion(situacion: typeof situacionDeLaSesion): void {
   situacionDeLaSesion = situacion
@@ -271,8 +273,7 @@ export function registrarLaSituacionDeLaSesion(situacion: typeof situacionDeLaSe
 export async function cambiarElTilde(rango: Rango, item: ItemDeCompras, tildar: boolean): Promise<void> {
   comprasEstado.aviso = null
   await anotarElTilde(tildar ? 'tildar' : 'destildar', rango, item)
-  const { personaId, grupoId } = situacionDeLaSesion()
-  await mandarLosPendientes(personaId, grupoId)
+  await mandarLosPendientes()
   await releerLasCompras()
 }
 
