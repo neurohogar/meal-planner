@@ -2,6 +2,7 @@ import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { abreElLink, abreYEntra, celular, copiaElLink, creaGrupo, verGrupo, type Celular } from './ayuda'
 import { agregaReceta, buscador, tocaPestana, type Datos } from './recetas-ayuda'
 
+import { vigila } from './sin-conexion-ayuda'
 export { tocaPestana }
 
 /** Hoy es el jueves 17 de diciembre de 2026 a las 12:00, hora local (Buenos Aires). */
@@ -32,6 +33,7 @@ export const tituloDelDia = (f: Dia) => {
 /** Un celular con el reloj simulado fijo (por defecto, el jueves 17 de diciembre de 2026). */
 export async function celularConReloj(browser: Browser, cuando: string = JUEVES_17): Promise<Celular> {
   const c = await celular(browser)
+  vigila(c.page)
   await c.contexto.clock.setFixedTime(new Date(cuando))
   return c
 }

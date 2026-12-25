@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Route } from '@playwright/test'
+import { expect, type Locator, type Page, type Request, type Route } from '@playwright/test'
 import type { Celular } from './ayuda'
 import { tituloDelMes } from './calendario-ayuda'
 
@@ -66,6 +66,30 @@ export async function conexionNormal(c: Celular): Promise<void> {
 
 // ---------- abrir, cerrar, recargar ----------
 
+// Los pedidos a Supabase que la página hizo y todavía no terminaron (ni respondieron ni fallaron).
+const enCurso = new WeakMap<Page, Set<Request>>()
+
+/** Empieza a contar los pedidos a Supabase de la página; hay que llamarla antes de que cargue. */
+export function vigila(p: Page): void {
+  if (enCurso.has(p)) return
+  const set = new Set<Request>()
+  enCurso.set(p, set)
+  const esDeSupabase = (r: Request) => r.url().startsWith('http://127.0.0.1:54321/')
+  p.on('request', (r) => { if (esDeSupabase(r)) set.add(r) })
+  const termino = (r: Request) => void set.delete(r)
+  p.on('requestfinished', termino)
+  p.on('requestfailed', termino)
+}
+
+/** Espera a que lleguen los datos del grupo: ningún pedido a Supabase en curso, varias veces seguidas (entre una lectura y la siguiente hay un instante sin pedidos). */
+export async function esperaLosDatos(p: Page): Promise<void> {
+  vigila(p)
+  const set = enCurso.get(p)!
+  await p.waitForLoadState('networkidle')
+  let seguidas = 0
+  await expect.poll(() => { seguidas = set.size === 0 ? seguidas + 1 : 0; return seguidas }, { intervals: [100], timeout: 30_000 }).toBeGreaterThanOrEqual(5)
+}
+
 /** Espera a que el navegador termine de dejar la app lista para abrir sin conexión. */
 export async function appLista(p: Page): Promise<void> {
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
@@ -76,11 +100,13 @@ export async function recargaConConexion(p: Page): Promise<void> {
   await p.reload()
   await expect(tituloDelMes(p)).toBeVisible()
   await appLista(p)
+  await esperaLosDatos(p)
 }
 
 /** «Abre la app con conexión»: pestaña nueva, pestaña Calendario y la app lista. */
 export async function abreLaApp(c: Celular): Promise<Page> {
   c.page = await c.contexto.newPage()
+  vigila(c.page)
   await c.page.goto('/')
   return c.page
 }
@@ -88,6 +114,7 @@ export async function abreLaAppConConexion(c: Celular): Promise<Page> {
   const p = await abreLaApp(c)
   await expect(tituloDelMes(p)).toBeVisible()
   await appLista(p)
+  await esperaLosDatos(p)
   return p
 }
 

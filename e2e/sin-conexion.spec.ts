@@ -17,7 +17,7 @@ RECETA_BORRADA, abre, avisoOtroMiembro, borra, buscador, campoNombre, campoPorci
 } from './recetas-ayuda'
 import {
   ENTRADA_FALLIDA, MES_SIN_GUARDAR, RANGO_SIN_GUARDAR, abreLaApp, abreLaAppConConexion, appLista, aviso, cierraLaApp, conConexion, conexionLenta, corteSinAviso,
-  avisoSeLee, recargaConConexion, sinAviso, sinConexion, vuelveLaSenal, verAviso, verAvisoEntero, verApagado, verPrendido,
+  avisoSeLee, esperaLosDatos, recargaConConexion, sinAviso, sinConexion, vuelveLaSenal, verAviso, verAvisoEntero, verApagado, verPrendido,
 } from './sin-conexion-ayuda'
 
 test.beforeEach(limpiarLaBase)
@@ -883,6 +883,9 @@ test('Flujo 12: pasar a otro grupo', async ({ browser }) => {
   await expect(confirmacion(beto.page)).toContainText(aviso_borrado('Casa', 'pasás a «Oficina»'))
   await confirma(beto.page)
   await verGrupo(beto.page, 'Oficina')
+  await tocaPestana(beto.page, 'Calendario')
+  await verDiaEnElMes(beto.page, 17, { almuerzo: ['Pan de ajo'] })
+  await esperaLosDatos(beto.page)
   await sinConexion(beto)
   await beto.page.reload()
   await verMes(beto.page, 'Diciembre 2026')
