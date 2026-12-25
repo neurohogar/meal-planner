@@ -147,6 +147,8 @@ Feature: lo-guardado
     And Ana se queda sin conexión
     And Ana abre la app
     Then Ana ve en el mes el 18 de diciembre de 2026: Almuerzo: <primera>
+    When Ana vuelve a tener conexión
+    Then Ana ve en el mes el 18 de diciembre de 2026: Almuerzo: <primera> / Cena: <segunda>
 
     Examples:
       | primera  | segunda          |
