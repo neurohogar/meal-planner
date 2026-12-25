@@ -5,6 +5,7 @@ import { ACCION_FALLIDA, avisoDeSacado } from '../../src/core/textos'
 
 const m = vi.hoisted(() => ({
   sesionActual: vi.fn(),
+  sesionGuardada: vi.fn(() => null),
   alCambiarLaSesion: vi.fn(),
   cerrarSesion: vi.fn(),
   leerMiGrupo: vi.fn(),
@@ -27,6 +28,7 @@ const m = vi.hoisted(() => ({
 
 vi.mock('../../src/adapters/entrada', () => ({
   sesionActual: m.sesionActual,
+  sesionGuardada: m.sesionGuardada,
   alCambiarLaSesion: m.alCambiarLaSesion,
   cerrarSesion: m.cerrarSesion,
   entrarConClave: vi.fn(),
@@ -966,6 +968,11 @@ beforeEach(async () => {
   const { recetasEstado } = await import('../../src/ui/recetas.svelte')
   recetasEstado.recetas = [tarta]
   recetasEstado.leidas = true
+  // Lo que `estado` registra al iniciar: de quién es lo que se ve y en qué grupo está.
+  m.sesionGuardada.mockReturnValue(sesionAna)
+  const guardadoUi = await import('../../src/ui/guardado.svelte')
+  guardadoUi.registrarLaFuente(() => ({ personaId: 'ana', grupo: grupo('g1', [ana]), recetas: [tarta], recetasLeidas: true }))
+  compras.registrarLaSituacionDeLaSesion(() => ({ personaId: 'ana', grupoId: 'g1' }))
   compras.usarElGrupoDeLasCompras('g1')
   await compras.releerLasCompras()
 })
@@ -1000,15 +1007,129 @@ describe('ui/compras: el rango', () => {
 })
 
 describe('ui/compras: tildar y destildar', () => {
-  it('guarda al tocar y si falla avisa y no cambia nada', async () => {
+  async function ajo() {
     const { rango, lineas } = compras.listaDeCompras() ?? (() => { throw new Error('sin lista') })()
-    const ajo = lineas.find((l) => l.item.nombre === 'Ajo')!.item
-    await compras.cambiarElTilde(rango, ajo, true)
-    expect(c.guardarTilde).toHaveBeenCalledWith(tildeDeAjo)
-    c.borrarTilde.mockRejectedValueOnce(new Error('sin conexión'))
-    await compras.cambiarElTilde(rango, ajo, false)
+    return { rango, ajo: lineas.find((l) => l.item.nombre === 'Ajo')!.item }
+  }
+  const tildadoEnPantalla = () => compras.listaDeCompras()!.lineas.find((l) => l.item.nombre === 'Ajo')!.tildado
+
+  it('se ve enseguida, se manda con el grupo en el que se hizo y no queda pendiente', async () => {
+    const { rango, ajo: item } = await ajo()
+    c.leerTildes.mockResolvedValue([tildeDeAjo])
+    await compras.cambiarElTilde(rango, item, true)
+    expect(c.guardarTilde).toHaveBeenCalledWith(tildeDeAjo, 'g1')
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    expect(guardado.pendientes).toEqual([])
+    expect(tildadoEnPantalla()).toBe(true)
+    c.leerTildes.mockResolvedValue([])
+    await compras.cambiarElTilde(rango, item, false)
+    expect(c.borrarTilde).toHaveBeenCalledWith({ inicio: tildeDeAjo.inicio, fin: tildeDeAjo.fin, item: tildeDeAjo.item, cantidad: '' }, 'g1')
+    expect(tildadoEnPantalla()).toBe(false)
+  })
+
+  it('si el tilde llega y es rechazado, avisa y el ítem vuelve a como estaba', async () => {
+    const { rango, ajo: item } = await ajo()
+    c.guardarTilde.mockRejectedValueOnce(new Error('rechazado'))
+    await compras.cambiarElTilde(rango, item, true)
     expect(compras.comprasEstado.aviso).toBe(ACCION_FALLIDA)
-    expect(compras.comprasEstado.tildes).toEqual([])
+    expect(tildadoEnPantalla()).toBe(false)
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    expect(guardado.pendientes).toEqual([])
+  })
+
+  it('si no llegó por la red no avisa, se ve tildado y queda pendiente hasta que se pueda mandar', async () => {
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    const { rango, ajo: item } = await ajo()
+    c.guardarTilde.mockRejectedValueOnce(new ErrorDeRed('sin red'))
+    await compras.cambiarElTilde(rango, item, true)
+    expect(compras.comprasEstado.aviso).toBeNull()
+    expect(tildadoEnPantalla()).toBe(true)
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    expect(conexionEstado.lecturaFallidaPorLaRed).toBe(false)
+    // Vuelve la conexión: se manda lo pendiente, una sola vez.
+    c.leerTildes.mockResolvedValue([tildeDeAjo])
+    await compras.mandarLosPendientes('ana', 'g1')
+    expect(c.guardarTilde).toHaveBeenCalledTimes(2)
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    expect(guardado.pendientes).toEqual([])
+    expect(tildadoEnPantalla()).toBe(true)
+  })
+
+  it('sin conexión se tilda y se destilda sin mandar nada, y de cada ítem solo queda lo último', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    conexionEstado.dispositivoSinConexion = true
+    const { rango, ajo: item } = await ajo()
+    await compras.cambiarElTilde(rango, item, true)
+    expect(tildadoEnPantalla()).toBe(true)
+    await compras.cambiarElTilde(rango, item, false)
+    expect(tildadoEnPantalla()).toBe(false)
+    expect(guardado.pendientes).toEqual([{ accion: 'destildar', ...tildeDeAjo }])
+    expect(c.guardarTilde).not.toHaveBeenCalled()
+    expect(c.borrarTilde).not.toHaveBeenCalled()
+  })
+
+  it('un tilde que se toca mientras se mandan otros no se pierde', async () => {
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    const { rango, lineas } = compras.listaDeCompras()!
+    const [ajoItem, cebolla] = [lineas.find((l) => l.item.nombre === 'Ajo')!.item, lineas.find((l) => l.item.nombre === 'Cebolla')!.item]
+    const enVuelo = diferido<void>()
+    c.guardarTilde.mockImplementationOnce(() => enVuelo.promesa)
+    const primero = compras.cambiarElTilde(rango, ajoItem, true)
+    await vaciar()
+    // Mientras el de Ajo está en vuelo, se toca Cebolla.
+    await compras.cambiarElTilde(rango, cebolla, true)
+    expect(guardado.pendientes.map((p) => p.item)).toEqual([tildeDeAjo.item, tildeDeCebolla.item])
+    enVuelo.resolver()
+    await primero
+    await vi.waitFor(() => expect(c.guardarTilde).toHaveBeenCalledTimes(2))
+    expect(c.guardarTilde).toHaveBeenLastCalledWith(tildeDeCebolla, 'g1')
+    await vi.waitFor(() => expect(guardado.pendientes).toEqual([]))
+  })
+
+  it('un envío en vuelo no deja que una lectura lo haga parpadear', async () => {
+    const { rango, ajo: item } = await ajo()
+    const enVuelo = diferido<void>()
+    c.guardarTilde.mockImplementationOnce(() => enVuelo.promesa)
+    const tocar = compras.cambiarElTilde(rango, item, true)
+    await vaciar()
+    c.leerTildes.mockResolvedValue([])
+    await compras.releerLasCompras()
+    expect(tildadoEnPantalla()).toBe(true)
+    c.leerTildes.mockResolvedValue([tildeDeAjo])
+    enVuelo.resolver()
+    await tocar
+    expect(tildadoEnPantalla()).toBe(true)
+  })
+
+  it('los pendientes de otro grupo o de otra persona se descartan sin mandarse ni avisar', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    const { guardado } = await import('../../src/ui/guardado.svelte')
+    conexionEstado.dispositivoSinConexion = true
+    const { rango, ajo: item } = await ajo()
+    await compras.cambiarElTilde(rango, item, true)
+    expect(guardado.pendientes).toHaveLength(1)
+    conexionEstado.dispositivoSinConexion = false
+    await compras.mandarLosPendientes('ana', 'g2')
+    expect(c.guardarTilde).not.toHaveBeenCalled()
+    expect(compras.comprasEstado.aviso).toBeNull()
+    expect(guardado.pendientes).toEqual([])
+    conexionEstado.dispositivoSinConexion = true
+    await compras.cambiarElTilde(rango, item, true)
+    conexionEstado.dispositivoSinConexion = false
+    await compras.mandarLosPendientes('beto', 'g1')
+    expect(c.guardarTilde).not.toHaveBeenCalled()
+    expect(guardado.pendientes).toEqual([])
+  })
+
+  it('dos envíos a la vez mandan cada tilde una sola vez', async () => {
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    conexionEstado.dispositivoSinConexion = true
+    const { rango, ajo: item } = await ajo()
+    await compras.cambiarElTilde(rango, item, true)
+    conexionEstado.dispositivoSinConexion = false
+    await Promise.all([compras.mandarLosPendientes('ana', 'g1'), compras.mandarLosPendientes('ana', 'g1')])
+    expect(c.guardarTilde).toHaveBeenCalledTimes(1)
   })
 })
 

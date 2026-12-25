@@ -21,6 +21,7 @@
     guardarPersonas,
     quitarReceta,
   } from './calendario.svelte'
+  import { prendido } from './conexion.svelte'
   import { abrirReceta, recetasEstado } from './recetas.svelte'
 
   const { comida, fecha }: { comida: NombreDeComida; fecha: Fecha } = $props()
@@ -57,7 +58,7 @@
       {#each recetas as receta (receta.id)}
         <li>
           <button type="button" class="receta" onclick={() => abrirReceta(receta.id, { fecha, crearEn: null })}>{receta.nombre}</button>
-          <button type="button" class="cruz" aria-label="Quitar {receta.nombre}" title="Quitar" onclick={() => quitarReceta(comida, receta.id)}>✕</button>
+          <button type="button" class="cruz" aria-label="Quitar {receta.nombre}" title="Quitar" disabled={!prendido('quitar-de-comida')} onclick={() => quitarReceta(comida, receta.id)}>✕</button>
         </li>
       {/each}
     </ul>
@@ -78,6 +79,7 @@
       aria-label="Buscador {DE[comida]}"
       placeholder="Agregar receta"
       autocomplete="off"
+      disabled={!prendido('buscador-de-comida')}
       value={buscado}
       onfocus={() => abrirElBuscador(comida)}
       onclick={() => abrirElBuscador(comida)}
@@ -86,13 +88,13 @@
         escribirEnElBuscador(evento.currentTarget.value)
       }}
     />
-    {#if abierto}
+    {#if abierto && prendido('buscador-de-comida')}
       <div class="resultados">
         {#if mensaje}
           <p class="suave">{mensaje}</p>
         {/if}
         {#if crear}
-          <button type="button" class="crear" onmousedown={conservarElFoco} onclick={() => crearDesdeElBuscador(comida, buscado)}>{crear}</button>
+          <button type="button" class="crear" disabled={!prendido('crear-receta')} onmousedown={conservarElFoco} onclick={() => crearDesdeElBuscador(comida, buscado)}>{crear}</button>
         {/if}
         {#if resultados.length > 0}
           <ul class="sugerencias en-linea">
@@ -115,6 +117,7 @@
       aria-label="Personas {DE[comida]}"
       autocomplete="off"
       value={personas}
+      disabled={!prendido('personas')}
       aria-invalid={errorDePersonas ? 'true' : undefined}
       oninput={(evento) => escribirEnPersonas(comida, evento.currentTarget.value)}
       onchange={(evento) => guardarPersonas(comida, evento.currentTarget.value)}

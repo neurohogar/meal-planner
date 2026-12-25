@@ -1,4 +1,5 @@
 import type { Receta, RecetaValidada } from '../core/receta'
+import { errorDeLaRespuesta } from './errores'
 import { supabase } from './supabase'
 import { escucharTablas } from './escuchar'
 
@@ -20,11 +21,11 @@ interface FilaDeReceta {
 
 /** Las recetas de mi grupo, con los ingredientes en el orden en que se cargaron. La base solo deja leer las propias. */
 export async function leerRecetas(): Promise<Receta[]> {
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
     .from('recetas')
     .select('id, nombre, porciones, carbohidratos_por_porcion, nota, ingredientes(id, nombre, cantidad, unidad, posicion)')
     .order('posicion', { referencedTable: 'ingredientes', ascending: true })
-  if (error) throw new Error(error.message)
+  if (error) throw errorDeLaRespuesta({ error, status })
   return (data as unknown as FilaDeReceta[]).map((fila) => ({
     id: fila.id,
     nombre: fila.nombre,
@@ -42,7 +43,7 @@ export async function leerRecetas(): Promise<Receta[]> {
 
 /** Agrega (`id` nulo) o edita una receta con todos sus ingredientes, en una sola operación de la base. */
 export async function guardarReceta(id: string | null, receta: RecetaValidada): Promise<ResultadoDeGuardado> {
-  const { data, error } = await supabase.rpc('guardar_receta', {
+  const { data, error, status } = await supabase.rpc('guardar_receta', {
     p_id: id,
     p_receta: {
       nombre: receta.nombre,
@@ -52,7 +53,7 @@ export async function guardarReceta(id: string | null, receta: RecetaValidada): 
       ingredientes: receta.ingredientes,
     },
   })
-  if (error) throw new Error(error.message)
+  if (error) throw errorDeLaRespuesta({ error, status })
   const resultado = data as { id?: string; repetido?: string; borrada?: boolean }
   if (resultado.borrada) return { tipo: 'borrada' }
   if (typeof resultado.repetido === 'string') return { tipo: 'repetido', nombre: resultado.repetido }
@@ -62,8 +63,8 @@ export async function guardarReceta(id: string | null, receta: RecetaValidada): 
 
 /** false si la receta ya no estaba. */
 export async function borrarReceta(id: string): Promise<boolean> {
-  const { data, error } = await supabase.rpc('borrar_receta', { p_id: id })
-  if (error) throw new Error(error.message)
+  const { data, error, status } = await supabase.rpc('borrar_receta', { p_id: id })
+  if (error) throw errorDeLaRespuesta({ error, status })
   return data === true
 }
 

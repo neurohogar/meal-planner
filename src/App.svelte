@@ -7,7 +7,7 @@
   import PestanaCompras from './ui/PestanaCompras.svelte'
   import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
-  import { estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
+  import { avisoSinConexion, estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
 
   const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas', compras: 'Compras' }
 
@@ -16,6 +16,8 @@
   })
 
   const conGrupo = $derived(!estado.cargando && estado.sesion !== null && estado.grupo !== null)
+  const aviso = $derived(avisoSinConexion())
+  const actual = $derived(pantalla())
 </script>
 
 <header class="encabezado">
@@ -30,7 +32,7 @@
         {#each PESTANAS as pestana (pestana)}
           <button
             type="button"
-            aria-current={pantalla() === pestana ? 'page' : undefined}
+            aria-current={actual === pestana ? 'page' : undefined}
             onclick={() => verLaPestana(pestana)}
           >
             {NOMBRE_DE_PESTANA[pestana]}
@@ -43,27 +45,33 @@
       <button
         type="button"
         class="del-grupo"
-        aria-current={pantalla() === 'grupo' ? 'page' : undefined}
+        aria-current={actual === 'grupo' ? 'page' : undefined}
         onclick={verElGrupo}
       >
         {estado.grupo.nombre}
       </button>
     {/if}
   </div>
+  {#if aviso}
+    <!-- S13: debajo del encabezado y dentro de él, así en pantalla ancha va con el encabezado fijo y no tapa nada. -->
+    <p class="sin-conexion" role="status">{aviso}</p>
+  {/if}
 </header>
 
-<main class:con-barra={conGrupo} class:ancho={pantalla() === 'calendario'}>
+<main class:con-barra={conGrupo} class:ancho={actual === 'calendario'}>
   {#if estado.cargando}
     <p class="suave" role="status">Cargando…</p>
-  {:else if pantalla() === 'entrada'}
+  {:else if actual === 'solo-aviso'}
+    <!-- S15: con sesión y nada guardado, sin conexión se ve solo el aviso de arriba. -->
+  {:else if actual === 'entrada'}
     <Entrada />
-  {:else if pantalla() === 'sin-grupo'}
+  {:else if actual === 'sin-grupo'}
     <SinGrupo />
-  {:else if pantalla() === 'calendario'}
+  {:else if actual === 'calendario'}
     <PestanaCalendario />
-  {:else if pantalla() === 'recetas'}
+  {:else if actual === 'recetas'}
     <PestanaRecetas />
-  {:else if pantalla() === 'compras'}
+  {:else if actual === 'compras'}
     <PestanaCompras />
   {:else}
     <PantallaDelGrupo />

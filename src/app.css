@@ -27,6 +27,7 @@ main {
 }
 
 .encabezado { background: var(--fondo); }
+.sin-conexion { margin: 0 auto 0.5rem; width: min(100% - 2rem, 28rem); box-sizing: border-box; padding: 0.5rem 0.85rem; font-size: 0.9rem; color: var(--aviso); background: var(--aviso-fondo); border-radius: 0.6rem; }
 .encabezado-interior {
   max-width: 28rem;
   margin: 0 auto;
@@ -191,6 +192,8 @@ label.personas input { width: 100%; }
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--borde);
   }
+
+  .sin-conexion { width: min(100% - 3rem, 52rem); }
 
   .encabezado-interior {
     max-width: 52rem;

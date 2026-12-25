@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { prendido } from './conexion.svelte'
   import { cancelar, confirmar, estado } from './estado.svelte'
 
   const pendiente = $derived(estado.pendiente)
@@ -14,7 +15,7 @@
     {/if}
     <div class="botones">
       <button type="button" onclick={cancelar} disabled={estado.ocupado}>Cancelar</button>
-      <button type="button" class="primario" onclick={confirmar} disabled={estado.ocupado}>Confirmar</button>
+      <button type="button" class="primario" onclick={confirmar} disabled={estado.ocupado || !prendido('confirmar-cambio')}>Confirmar</button>
     </div>
   </div>
 {/if}

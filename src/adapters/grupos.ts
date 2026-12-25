@@ -1,4 +1,5 @@
 import type { Grupo, Persona } from '../core/grupo'
+import { errorDeLaRespuesta } from './errores'
 import { supabase } from './supabase'
 import { escucharTablas } from './escuchar'
 
@@ -18,19 +19,19 @@ interface FilaDeGrupo {
 }
 
 async function rpc<T>(nombre: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(nombre, args)
-  if (error) throw new Error(error.message)
+  const { data, error, status } = await supabase.rpc(nombre, args)
+  if (error) throw errorDeLaRespuesta({ error, status })
   return data as T
 }
 
 /** Mi grupo con sus miembros por orden de llegada, o null. La base solo deja leer el propio. */
 export async function leerMiGrupo(): Promise<Grupo | null> {
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
     .from('grupos')
     .select('id, nombre, codigo, miembros(persona_id, nombre, foto, llegada)')
     .order('llegada', { referencedTable: 'miembros', ascending: true })
     .limit(1)
-  if (error) throw new Error(error.message)
+  if (error) throw errorDeLaRespuesta({ error, status })
   const fila = (data as unknown as FilaDeGrupo[])[0]
   if (!fila) return null
   const miembros: Persona[] = fila.miembros.map((m) => ({ id: m.persona_id, nombre: m.nombre, foto: m.foto }))
@@ -39,8 +40,8 @@ export async function leerMiGrupo(): Promise<Grupo | null> {
 
 /** Nombres de los grupos de los que me sacaron y todavía no vi. */
 export async function leerAvisosDeSacado(): Promise<string[]> {
-  const { data, error } = await supabase.from('avisos_de_sacado').select('grupo_nombre').order('id')
-  if (error) throw new Error(error.message)
+  const { data, error, status } = await supabase.from('avisos_de_sacado').select('grupo_nombre').order('id')
+  if (error) throw errorDeLaRespuesta({ error, status })
   return data.map((fila) => fila.grupo_nombre as string)
 }
 

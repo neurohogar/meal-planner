@@ -1,5 +1,6 @@
 <script lang="ts">
   import { textoDeCarbohidratos, textoDeIngrediente, textoDePorciones } from '../core/receta'
+  import { prendido } from './conexion.svelte'
   import PreguntaDeRecetas from './PreguntaDeRecetas.svelte'
   import { editarReceta, pedirBorrar, recetaAbierta, recetasEstado, volverALaListaDeRecetas } from './recetas.svelte'
 
@@ -36,8 +37,8 @@
       <p class="nota">{receta.nota}</p>
     {/if}
     <div class="botones pie">
-      <button type="button" onclick={editarReceta} disabled={ocupada}>Editar</button>
-      <button type="button" onclick={pedirBorrar} disabled={ocupada}>Borrar</button>
+      <button type="button" onclick={editarReceta} disabled={ocupada || !prendido('editar-receta')}>Editar</button>
+      <button type="button" onclick={pedirBorrar} disabled={ocupada || !prendido('borrar-receta')}>Borrar</button>
     </div>
   </section>
 {/if}

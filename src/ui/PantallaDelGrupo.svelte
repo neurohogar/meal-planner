@@ -3,6 +3,7 @@
   import Avatar from './Avatar.svelte'
   import Avisos from './Avisos.svelte'
   import Confirmacion from './Confirmacion.svelte'
+  import { prendido } from './conexion.svelte'
   import { cerrarSesion, copiarLink, estado, link, nuevoLink, pedirSacar, pedirSalir } from './estado.svelte'
 
   const grupo = $derived(estado.grupo)
@@ -24,7 +25,7 @@
           <Avatar {persona} />
           <span class="nombre">{persona.nombre}</span>
           {#if sacables.has(persona.id)}
-            <button type="button" class="chico" onclick={() => pedirSacar(persona)} disabled={estado.ocupado || estado.pendiente !== null}>Sacar</button>
+            <button type="button" class="chico" onclick={() => pedirSacar(persona)} disabled={estado.ocupado || estado.pendiente !== null || !prendido('sacar')}>Sacar</button>
           {/if}
         </li>
       {/each}
@@ -37,13 +38,13 @@
         <button type="button" onclick={copiarLink}>{estado.linkCopiado ? '¡Copiado!' : 'Copiar link'}</button>
       {/if}
       {#if acciones.includes('nuevo-link')}
-        <button type="button" onclick={nuevoLink} disabled={estado.ocupado}>Nuevo link</button>
+        <button type="button" onclick={nuevoLink} disabled={estado.ocupado || !prendido('nuevo-link')}>Nuevo link</button>
       {/if}
     </div>
 
     <div class="botones pie">
       {#if acciones.includes('salir')}
-        <button type="button" onclick={pedirSalir} disabled={estado.ocupado || estado.pendiente !== null}>Salir del grupo</button>
+        <button type="button" onclick={pedirSalir} disabled={estado.ocupado || estado.pendiente !== null || !prendido('salir-del-grupo')}>Salir del grupo</button>
       {/if}
       <button type="button" class="secundario" onclick={cerrarSesion} disabled={estado.ocupado}>Cerrar sesión</button>
     </div>

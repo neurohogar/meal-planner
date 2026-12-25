@@ -1,5 +1,6 @@
 <script lang="ts">
   import { mensajeDeLista, recetasDeLaLista } from '../core/receta'
+  import { prendido } from './conexion.svelte'
   import { abrirReceta, nuevaReceta, recetasEstado } from './recetas.svelte'
 
   const visibles = $derived(recetasDeLaLista(recetasEstado.recetas, recetasEstado.buscado))
@@ -15,7 +16,7 @@
   {/if}
   <div class="buscador">
     <input type="search" name="buscador" aria-label="Buscar" placeholder="Buscar" autocomplete="off" bind:value={recetasEstado.buscado} />
-    <button type="button" class="primario mas" onclick={nuevaReceta}>+</button>
+    <button type="button" class="primario mas" onclick={nuevaReceta} disabled={!prendido('agregar-receta')}>+</button>
   </div>
   {#if !recetasEstado.leidas}
     {#if !recetasEstado.aviso}

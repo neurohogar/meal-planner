@@ -22,6 +22,8 @@ import type { Fecha } from '../core/mes'
 import { errorDeNombreRepetido, validarReceta, type CampoDeFila, type CampoDeReceta, type ErroresDeReceta, type Receta } from '../core/receta'
 import { ACCION_FALLIDA, RECETA_BORRADA, preguntaDeBorrarReceta, yaHayUnaReceta } from '../core/textos'
 import { avisarQueCambioLaLista } from './cambios-de-la-lista'
+import { marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import { persistir } from './guardado.svelte'
 
 export type VistaDeRecetas = 'lista' | 'receta' | 'formulario'
 
@@ -128,9 +130,14 @@ async function leer(numero: number): Promise<void> {
   try {
     const nuevas = await leerDeLaBase()
     // Una respuesta de otro grupo o de otra sesión no cuenta; una vieja no pisa a una más nueva.
-    if (de === generacion && numero === ultimaLectura) aplicarLectura(nuevas)
+    if (de === generacion && numero === ultimaLectura) {
+      aplicarLectura(nuevas)
+      persistir()
+    }
+    marcarLecturaOk()
   } catch (error) {
-    if (de === generacion && !recetasEstado.leidas) recetasEstado.aviso = ACCION_FALLIDA
+    // Sin conexión no es una falla de la acción: lo avisa el aviso de arriba.
+    if (!marcarFalloDeLaRed(error) && de === generacion && !recetasEstado.leidas) recetasEstado.aviso = ACCION_FALLIDA
     throw error
   }
 }
@@ -150,7 +157,7 @@ export async function leerLasRecetas(): Promise<void> {
 
 /** Al volver a la app o recuperar la conexión: sin conexión se queda lo que había. */
 export async function releerLasRecetas(): Promise<void> {
-  if (grupoActual === null) return
+  if (grupoActual === null || !puedeLeer()) return
   try {
     await leerLasRecetas()
   } catch {
@@ -164,6 +171,12 @@ export function usarElGrupo(grupoId: string | null): void {
   grupoActual = grupoId
   reiniciar()
   if (grupoId !== null) void releerLasRecetas()
+}
+
+/** S6: las recetas que había guardadas se ven enseguida, sin «Cargando…»; después llegan las de ahora. */
+export function hidratarLasRecetas(recetas: readonly Receta[]): void {
+  recetasEstado.recetas = [...recetas]
+  recetasEstado.leidas = true
 }
 
 let dejarDeEscuchar: (() => void) | null = null

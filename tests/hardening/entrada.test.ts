@@ -6,6 +6,7 @@ const auth = vi.hoisted(() => ({
   signInWithOAuth: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  admin: { signOut: vi.fn() },
 }))
 vi.mock('../../src/adapters/supabase', () => ({ supabase: { auth } }))
 
@@ -16,9 +17,31 @@ import {
   entrarConGoogle,
   huboErrorDeEntradaEnLaUrl,
   sesionActual,
+  sesionGuardada,
 } from '../../src/adapters/entrada'
 
-beforeEach(() => vi.clearAllMocks())
+/** Un localStorage de mentira con la API de verdad (length, key, getItem, setItem, removeItem). */
+function almacenamiento(inicial: Record<string, string> = {}) {
+  const datos = new Map(Object.entries(inicial))
+  return {
+    datos,
+    get length() {
+      return datos.size
+    },
+    key: (i: number) => [...datos.keys()][i] ?? null,
+    getItem: (clave: string) => datos.get(clave) ?? null,
+    setItem: (clave: string, valor: string) => void datos.set(clave, valor),
+    removeItem: (clave: string) => void datos.delete(clave),
+  }
+}
+const SESION = JSON.stringify({ access_token: 'jwt', refresh_token: 'r', user: { id: 'p1' } })
+const conectado = (onLine = true) => vi.stubGlobal('navigator', { onLine })
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  conectado()
+  vi.stubGlobal('localStorage', almacenamiento())
+})
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -28,7 +51,35 @@ describe('adapters/entrada', () => {
   it('sesionActual devuelve la persona o null', async () => {
     auth.getSession.mockResolvedValueOnce({ data: { session: { user: { id: 'p1' } } } })
     expect(await sesionActual()).toEqual({ personaId: 'p1' })
-    auth.getSession.mockResolvedValueOnce({ data: { session: null } })
+    auth.getSession.mockResolvedValueOnce({ data: { session: null }, error: null })
+    expect(await sesionActual()).toBeNull()
+  })
+
+  it('sesionGuardada lee la sesión que Supabase guardó, sin llamarlo, y no confunde otras claves', () => {
+    vi.stubGlobal(
+      'localStorage',
+      almacenamiento({ 'sb-abc-auth-token-user': '{"user":{"id":"otra"}}', 'sb-abc-auth-token': SESION, 'menu.invitacion': 'x' }),
+    )
+    expect(sesionGuardada()).toEqual({ personaId: 'p1' })
+    expect(auth.getSession).not.toHaveBeenCalled()
+    vi.stubGlobal('localStorage', almacenamiento({ 'sb-abc-auth-token': 'no es json' }))
+    expect(sesionGuardada()).toBeNull()
+    vi.stubGlobal('localStorage', almacenamiento())
+    expect(sesionGuardada()).toBeNull()
+  })
+
+  it('sin conexión la sesión es la guardada y no se espera a Supabase (renovar un token vencido sin red tarda)', async () => {
+    conectado(false)
+    vi.stubGlobal('localStorage', almacenamiento({ 'sb-abc-auth-token': SESION }))
+    expect(await sesionActual()).toEqual({ personaId: 'p1' })
+    expect(auth.getSession).not.toHaveBeenCalled()
+  })
+
+  it('un refresco que no llegó por la red no cierra la sesión; uno que Supabase rechazó, sí', async () => {
+    vi.stubGlobal('localStorage', almacenamiento({ 'sb-abc-auth-token': SESION }))
+    auth.getSession.mockResolvedValueOnce({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } })
+    expect(await sesionActual()).toEqual({ personaId: 'p1' })
+    auth.getSession.mockResolvedValueOnce({ data: { session: null }, error: { name: 'AuthApiError' } })
     expect(await sesionActual()).toBeNull()
   })
 
@@ -44,6 +95,16 @@ describe('adapters/entrada', () => {
     vi.runAllTimers()
     expect(escuchar).toHaveBeenCalledWith({ personaId: 'p2' })
     callback('SIGNED_OUT', null)
+    vi.runAllTimers()
+    expect(escuchar).toHaveBeenLastCalledWith(null)
+    // Supabase avisa «INITIAL_SESSION» sin sesión cuando no pudo renovarla por la red: sigue la guardada.
+    vi.stubGlobal('localStorage', almacenamiento({ 'sb-abc-auth-token': SESION }))
+    callback('INITIAL_SESSION', null)
+    vi.runAllTimers()
+    expect(escuchar).toHaveBeenLastCalledWith({ personaId: 'p1' })
+    // Y sin ninguna guardada, no hay sesión.
+    vi.stubGlobal('localStorage', almacenamiento())
+    callback('INITIAL_SESSION', null)
     vi.runAllTimers()
     expect(escuchar).toHaveBeenLastCalledWith(null)
     expect(unsubscribe).not.toHaveBeenCalled()
@@ -65,6 +126,12 @@ describe('adapters/entrada', () => {
     expect(await entrarConGoogle()).toBe(false)
   })
 
+  it('sin conexión «Entrar con Google» falla sin ir a ningún lado', async () => {
+    conectado(false)
+    expect(await entrarConGoogle()).toBe(false)
+    expect(auth.signInWithOAuth).not.toHaveBeenCalled()
+  })
+
   it('entrarConClave pasa email y clave y devuelve true/false', async () => {
     auth.signInWithPassword.mockResolvedValueOnce({ error: null })
     expect(await entrarConClave('a@b.c', 'k')).toBe(true)
@@ -75,14 +142,27 @@ describe('adapters/entrada', () => {
     expect(await entrarConClave('a@b.c', 'k')).toBe(false)
   })
 
-  it('cerrarSesion cierra solo la de este dispositivo', async () => {
-    auth.signOut.mockResolvedValueOnce({ error: null })
+  it('cerrarSesion saca la sesión de este dispositivo sin esperar la red, también sin conexión', async () => {
+    conectado(false)
+    const almacen = almacenamiento({ 'sb-abc-auth-token': SESION, 'sb-abc-auth-token-code-verifier': 'v', 'menu.invitacion': 'x' })
+    vi.stubGlobal('localStorage', almacen)
+    // Supabase no responde (sin red, renovando un token vencido): cerrar no espera.
+    auth.signOut.mockReturnValue(new Promise(() => {}))
+    auth.admin.signOut.mockReturnValue(new Promise(() => {}))
     expect(await cerrarSesion()).toBe(true)
+    expect(sesionGuardada()).toBeNull()
+    expect([...almacen.datos.keys()]).toEqual(['sb-abc-auth-token-code-verifier', 'menu.invitacion'])
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
-    auth.signOut.mockResolvedValueOnce({ error: new Error('x') })
-    expect(await cerrarSesion()).toBe(false)
-    auth.signOut.mockRejectedValueOnce(new Error('red'))
-    expect(await cerrarSesion()).toBe(false)
+    // Se intenta que Supabase revoque la sesión, y si no llega no importa.
+    expect(auth.admin.signOut).toHaveBeenCalledWith('jwt', 'local')
+  })
+
+  it('cerrarSesion no falla porque Supabase falle', async () => {
+    vi.stubGlobal('localStorage', almacenamiento({ 'sb-abc-auth-token': SESION }))
+    auth.signOut.mockRejectedValue(new Error('red'))
+    auth.admin.signOut.mockRejectedValue(new Error('red'))
+    expect(await cerrarSesion()).toBe(true)
+    expect(sesionGuardada()).toBeNull()
   })
 
   describe('huboErrorDeEntradaEnLaUrl', () => {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ACCION_FALLIDA } from '../../src/core/textos'
 
 const m = vi.hoisted(() => ({
-  leerElMes: vi.fn(),
+  leerLosDias: vi.fn(),
   agregarALaComida: vi.fn(),
   quitarDeLaComida: vi.fn(),
   cambiarPersonas: vi.fn(),
@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
 }))
 
 vi.mock('../../src/adapters/calendario', () => ({
-  leerElMes: m.leerElMes,
+  leerLosDias: m.leerLosDias,
   agregarALaComida: m.agregarALaComida,
   quitarDeLaComida: m.quitarDeLaComida,
   cambiarPersonas: m.cambiarPersonas,
@@ -29,6 +29,7 @@ vi.mock('../../src/adapters/recetas', () => ({
 
 type Modulo = typeof import('../../src/ui/calendario.svelte')
 let c: Modulo
+let g: typeof import('../../src/ui/guardado.svelte')
 
 function diferida<T>() {
   let resolver!: (valor: T) => void
@@ -52,11 +53,12 @@ beforeEach(async () => {
   vi.resetModules()
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date(2026, 4, 17, 12))
-  m.leerElMes.mockResolvedValue({})
+  m.leerLosDias.mockResolvedValue({})
   m.alCambiarElCalendario.mockReturnValue(() => {})
   m.leerRecetas.mockResolvedValue([])
   m.alCambiarLasRecetas.mockReturnValue(() => {})
   c = await import('../../src/ui/calendario.svelte')
+  g = await import('../../src/ui/guardado.svelte')
 })
 
 afterEach(() => vi.useRealTimers())
@@ -68,47 +70,51 @@ describe('ui/calendario lectura', () => {
   })
 
   it('muestra los días leídos del mes', async () => {
-    m.leerElMes.mockResolvedValue({ '2026-05-03': dia(['a']) })
+    m.leerLosDias.mockResolvedValue({ '2026-05-03': dia(['a']) })
     c.usarElGrupoDelCalendario('g1')
     await flush()
-    expect(m.leerElMes).toHaveBeenCalledWith({ anio: 2026, mes: 5 })
+    // S4: se lee el periodo que se guarda siempre (hoy es el domingo 17 de mayo: mayo, junio y esa semana).
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledWith('2026-05-01', '2026-06-30')
     expect(c.diaDelCalendario({ anio: 2026, mes: 5, dia: 3 })).toEqual(dia(['a']))
+    // Un día sin comidas queda guardado como vacío; uno fuera de lo leído, no.
+    expect(g.guardado.dias['2026-05-04']).toEqual(dia([]))
+    expect(g.guardado.dias['2026-07-01']).toBeUndefined()
   })
 
   it('el mismo grupo no relee y sin grupo no lee', async () => {
     c.usarElGrupoDelCalendario('g1')
     c.usarElGrupoDelCalendario('g1')
     await flush()
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
     c.usarElGrupoDelCalendario(null)
     await flush()
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
     await c.releerElCalendario()
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
   })
 
   it('al cambiar de grupo saca lo del anterior y lee el nuevo', async () => {
-    m.leerElMes.mockResolvedValueOnce({ '2026-05-03': dia(['a']) })
+    m.leerLosDias.mockResolvedValueOnce({ '2026-05-03': dia(['a']) })
     c.usarElGrupoDelCalendario('g1')
     await flush()
     c.abrirElDia({ anio: 2026, mes: 5, dia: 3 }, 40)
     const lectura = diferida<Record<string, unknown>>()
-    m.leerElMes.mockReturnValueOnce(lectura.promesa)
+    m.leerLosDias.mockReturnValueOnce(lectura.promesa)
     c.usarElGrupoDelCalendario('g2')
-    expect(c.calendarioEstado.dias).toEqual({})
     expect(c.calendarioEstado.dia).toBeNull()
     expect(c.calendarioEstado.desplazamiento).toBeNull()
-    expect(m.leerElMes).toHaveBeenCalledTimes(2)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(2)
   })
 
   it('una respuesta de antes del cambio de grupo no cuenta', async () => {
     const vieja = diferida<Record<string, unknown>>()
-    m.leerElMes.mockReturnValueOnce(vieja.promesa)
+    m.leerLosDias.mockReturnValueOnce(vieja.promesa)
     c.usarElGrupoDelCalendario('g1')
     c.usarElGrupoDelCalendario(null)
     vieja.resolver({ '2026-05-03': dia(['a']) })
     await flush()
-    expect(c.calendarioEstado.dias).toEqual({})
+    expect(g.guardado.dias).toEqual({})
   })
 
   it('una respuesta más vieja que la última no cuenta, aunque sea del mismo grupo', async () => {
@@ -116,7 +122,7 @@ describe('ui/calendario lectura', () => {
     await flush()
     const primera = diferida<Record<string, unknown>>()
     const segunda = diferida<Record<string, unknown>>()
-    m.leerElMes.mockReturnValueOnce(primera.promesa).mockReturnValueOnce(segunda.promesa)
+    m.leerLosDias.mockReturnValueOnce(primera.promesa).mockReturnValueOnce(segunda.promesa)
     const a = c.releerElCalendario()
     const b = c.releerElCalendario()
     segunda.resolver({ '2026-05-03': dia(['nueva']) })
@@ -127,12 +133,35 @@ describe('ui/calendario lectura', () => {
   })
 
   it('sin conexión se queda lo que había', async () => {
-    m.leerElMes.mockResolvedValueOnce({ '2026-05-03': dia(['a']) })
+    m.leerLosDias.mockResolvedValueOnce({ '2026-05-03': dia(['a']) })
     c.usarElGrupoDelCalendario('g1')
     await flush()
-    m.leerElMes.mockRejectedValueOnce(new Error('sin red'))
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    m.leerLosDias.mockRejectedValueOnce(new ErrorDeRed('sin red'))
     await c.releerElCalendario()
     expect(c.diaDelCalendario({ anio: 2026, mes: 5, dia: 3 })).toEqual(dia(['a']))
+    // Una lectura que falla por la red deja a la app sin conexión (S1); con el dispositivo sin conexión ni se pide.
+    expect(conexionEstado.lecturaFallidaPorLaRed).toBe(true)
+    conexionEstado.dispositivoSinConexion = true
+    m.leerLosDias.mockClear()
+    await c.releerElCalendario()
+    expect(m.leerLosDias).not.toHaveBeenCalled()
+  })
+
+  it('el mes que se mira, si queda afuera del periodo, también se lee y se guarda', async () => {
+    m.leerLosDias.mockImplementation(async (desde: string) => (desde === '2026-08-01' ? { '2026-08-03': dia(['ago']) } : {}))
+    c.usarElGrupoDelCalendario('g1')
+    await flush()
+    c.irAlMesSiguiente()
+    c.irAlMesSiguiente()
+    c.irAlMesSiguiente()
+    await vi.advanceTimersByTimeAsync(120)
+    await flush()
+    expect(m.leerLosDias).toHaveBeenLastCalledWith('2026-08-01', '2026-08-31')
+    expect(c.diaDelCalendario({ anio: 2026, mes: 8, dia: 3 })).toEqual(dia(['ago']))
+    // Mayo y junio siguen guardados al mirar agosto.
+    expect(g.guardado.dias['2026-05-04']).toEqual(dia([]))
   })
 })
 
@@ -140,27 +169,28 @@ describe('ui/calendario meses', () => {
   it('tocar las flechas muchas veces seguidas lee una sola vez, del mes al que se llegó', async () => {
     c.usarElGrupoDelCalendario('g1')
     await flush()
-    m.leerElMes.mockClear()
+    m.leerLosDias.mockClear()
     c.irAlMesSiguiente()
     c.irAlMesSiguiente()
     c.irAlMesAnterior()
     expect(c.calendarioEstado.mes).toEqual({ anio: 2026, mes: 6 })
     await vi.advanceTimersByTimeAsync(119)
-    expect(m.leerElMes).not.toHaveBeenCalled()
+    expect(m.leerLosDias).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
-    expect(m.leerElMes).toHaveBeenCalledWith({ anio: 2026, mes: 6 })
+    // Junio ya está en el periodo que se guarda siempre: una sola lectura.
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledWith('2026-05-01', '2026-06-30')
   })
 
   it('cambiar de grupo cancela la lectura que estaba esperando y vuelve al mes de hoy', async () => {
     c.usarElGrupoDelCalendario('g1')
     await flush()
     c.irAlMesSiguiente()
-    m.leerElMes.mockClear()
+    m.leerLosDias.mockClear()
     c.usarElGrupoDelCalendario('g2')
     expect(c.calendarioEstado.mes).toEqual({ anio: 2026, mes: 5 })
     await vi.advanceTimersByTimeAsync(500)
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -173,11 +203,11 @@ describe('ui/calendario escucha', () => {
     c.escucharElCalendario()
     expect(dejar).not.toHaveBeenCalled()
     const [alCambiar, alReconectar] = m.alCambiarElCalendario.mock.calls[0]
-    m.leerElMes.mockClear()
+    m.leerLosDias.mockClear()
     alCambiar()
     alReconectar()
     await flush()
-    expect(m.leerElMes).toHaveBeenCalledTimes(2)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(2)
     c.escucharElCalendario()
     expect(dejar).toHaveBeenCalledTimes(1)
     c.olvidarElCalendario()
@@ -210,11 +240,11 @@ describe('ui/calendario día', () => {
     await flush()
     c.abrirElDia(fecha)
     m.agregarALaComida.mockRejectedValueOnce(new Error('mal'))
-    m.leerElMes.mockClear()
+    m.leerLosDias.mockClear()
     await c.agregarReceta('almuerzo', 'r1')
     expect(m.agregarALaComida).toHaveBeenCalledWith(fecha, 'almuerzo', 'r1')
     expect(c.calendarioEstado.aviso).toBe(ACCION_FALLIDA)
-    expect(m.leerElMes).toHaveBeenCalledTimes(1)
+    expect(m.leerLosDias).toHaveBeenCalledTimes(1)
 
     const lenta = diferida<void>()
     m.quitarDeLaComida.mockReturnValueOnce(lenta.promesa)

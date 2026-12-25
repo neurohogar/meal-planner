@@ -1,4 +1,4 @@
-import { leerLosDias, type DiasLeidos } from '../adapters/calendario'
+import { leerLosDias } from '../adapters/calendario'
 import {
   alCambiarLaLista,
   borrarTilde,
@@ -6,6 +6,7 @@ import {
   guardarTilde,
   leerTildes,
 } from '../adapters/compras'
+import { ErrorDeRed } from '../adapters/errores'
 import { leerRecetas } from '../adapters/recetas'
 import { hoy } from '../adapters/reloj'
 import {
@@ -14,15 +15,31 @@ import {
   mensajeDeLaLista,
   periodoDeLosTildes,
   type ItemDeCompras,
-  tildeDe,
   tildesQueQuedanEnTodosLosRangos,
   type LineaDeCompras,
   type TildeDeCompras,
 } from '../core/compras'
 import { fechaDeISO, fechaISO, type Fecha } from '../core/mes'
-import { RANGO_AL_ABRIR, claveDelRango, elegirFechas, rangoDe, type OpcionDeRango, type Rango } from '../core/rango'
+import { RANGO_AL_ABRIR, elegirFechas, rangoDe, type FechasElegidas, type OpcionDeRango, type Rango } from '../core/rango'
+import {
+  estaGuardadoElRango,
+  rangoParaMostrar,
+  siFallaElEnvio,
+  tildesConPendientes,
+  sePuedenMandarLosPendientes,
+  type TildePendiente,
+} from '../core/sin-conexion'
 import { ACCION_FALLIDA } from '../core/textos'
 import { alCambiarLoQueAlimentaLaLista } from './cambios-de-la-lista'
+import { conConexion, marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import {
+  anotarElTilde,
+  guardado,
+  guardarLosDiasRecibidos,
+  guardarLosTildesRecibidos,
+  pendientesGuardados,
+  quitarLosPendientes,
+} from './guardado.svelte'
 import { recetasEstado } from './recetas.svelte'
 
 export const comprasEstado = $state({
@@ -33,35 +50,42 @@ export const comprasEstado = $state({
   /** Las fechas escritas en «Elegir fechas», «AAAA-MM-DD»; vacías hasta que se eligen. */
   inicio: '',
   fin: '',
-  /** Los días del rango leído, como los confirmó la base, y de qué rango son. */
-  dias: {} as DiasLeidos,
-  diasDe: null as string | null,
-  /** Los tildes de todos los rangos del grupo. */
-  tildes: [] as TildeDeCompras[],
   aviso: null as string | null,
 })
 
 export type RangoElegido =
   | { tipo: 'rango'; rango: Rango }
+  /** S10: sin conexión, un rango con algún día sin guardar no muestra la lista. */
+  | { tipo: 'sin-guardar'; rango: Rango }
   /** Faltan fechas: no hay lista ni aviso. */
   | { tipo: 'incompleto' }
   | { tipo: 'error'; error: string }
 
 export function rangoElegido(): RangoElegido {
   const e = comprasEstado
-  if (e.opcion !== 'elegir-fechas') return { tipo: 'rango', rango: rangoDe(e.opcion, e.hoy) }
-  if (e.inicio === '' || e.fin === '') return { tipo: 'incompleto' }
-  const elegidas = elegirFechas(fechaDeISO(e.inicio), fechaDeISO(e.fin))
-  return elegidas.ok ? { tipo: 'rango', rango: elegidas.rango } : { tipo: 'error', error: elegidas.error }
+  let elegidas: FechasElegidas
+  if (e.opcion !== 'elegir-fechas') elegidas = { ok: true, rango: rangoDe(e.opcion, e.hoy) }
+  else if (e.inicio === '' || e.fin === '') return { tipo: 'incompleto' }
+  else elegidas = elegirFechas(fechaDeISO(e.inicio), fechaDeISO(e.fin))
+  const mostrar = rangoParaMostrar(elegidas, guardado.dias, conConexion())
+  if (mostrar.ok) return { tipo: 'rango', rango: mostrar.rango }
+  // Un rango al revés da su propio error; uno bien armado que no está guardado, el de sin conexión.
+  return elegidas.ok ? { tipo: 'sin-guardar', rango: elegidas.rango } : { tipo: 'error', error: mostrar.error }
 }
 
-/** La lista del rango elegido, con los datos actuales del grupo; null mientras no se leyó todo o si no hay rango. */
+/** Los tildes que se ven: los del grupo con los pendientes de esta persona encima (S20). */
+export function tildesQueSeVen(): TildeDeCompras[] {
+  return tildesConPendientes(guardado.tildes, guardado.pendientes)
+}
+
+/** La lista del rango elegido, con lo guardado del grupo; null mientras no se leyó todo o si no hay rango. */
 export function listaDeCompras(): { rango: Rango; lineas: LineaDeCompras[]; mensaje: string | null } | null {
   const elegido = rangoElegido()
-  const e = comprasEstado
-  if (elegido.tipo !== 'rango' || e.diasDe !== claveDelRango(elegido.rango) || !recetasEstado.leidas) return null
-  const items = itemsDelRango(elegido.rango, Object.entries(e.dias), recetasEstado.recetas)
-  return { rango: elegido.rango, lineas: lineasDeLaLista(items, elegido.rango, e.tildes), mensaje: mensajeDeLaLista(items) }
+  // S6: con los días guardados la lista se ve enseguida, también con conexión.
+  if (elegido.tipo !== 'rango' || !estaGuardadoElRango(elegido.rango, guardado.dias) || !recetasEstado.leidas) return null
+  const { rango } = elegido
+  const items = itemsDelRango(rango, Object.entries(guardado.dias), recetasEstado.recetas)
+  return { rango, lineas: lineasDeLaLista(items, rango, tildesQueSeVen()), mensaje: mensajeDeLaLista(items) }
 }
 
 let grupoActual: string | null = null
@@ -69,31 +93,31 @@ let grupoActual: string | null = null
 let generacion = 0
 let ultimaLectura = 0
 
-async function leerLosDiasDe(rango: Rango): Promise<{ rango: Rango; dias: DiasLeidos }> {
-  return { rango, dias: await leerLosDias(fechaISO(rango.inicio), fechaISO(rango.fin)) }
-}
-
+/** S4: los tildes del grupo y los días del rango elegido (los del periodo de siempre los lee el calendario). */
 async function leer(): Promise<void> {
   const numero = ++ultimaLectura
   const de = generacion
   const elegido = rangoElegido()
-  const [tildes, delRango] = await Promise.all([leerTildes(), elegido.tipo === 'rango' ? leerLosDiasDe(elegido.rango) : null])
+  const rango = elegido.tipo === 'rango' || elegido.tipo === 'sin-guardar' ? elegido.rango : null
+  const [tildes, dias] = await Promise.all([
+    leerTildes(),
+    rango ? leerLosDias(fechaISO(rango.inicio), fechaISO(rango.fin)) : null,
+  ])
   // Una respuesta de otro grupo o más vieja que la última no cuenta.
   if (de !== generacion || numero !== ultimaLectura) return
-  comprasEstado.tildes = tildes
-  if (delRango) {
-    comprasEstado.dias = delRango.dias
-    comprasEstado.diasDe = claveDelRango(delRango.rango)
-  }
+  guardarLosTildesRecibidos(tildes)
+  if (rango && dias) guardarLosDiasRecibidos(rango, dias)
+  marcarLecturaOk()
 }
 
 /** Al abrir la pestaña, volver a la app, recuperar la conexión o cambiar algo otro miembro: sin conexión se queda lo que había. */
 export async function releerLasCompras(): Promise<void> {
-  if (grupoActual === null) return
+  if (grupoActual === null || !puedeLeer()) return
   try {
     await leer()
-  } catch {
+  } catch (error) {
     // Al volver la conexión se lee de nuevo.
+    marcarFalloDeLaRed(error)
   }
 }
 
@@ -104,9 +128,6 @@ function reiniciar() {
   e.hoy = hoy()
   e.inicio = ''
   e.fin = ''
-  e.dias = {}
-  e.diasDe = null
-  e.tildes = []
   e.aviso = null
 }
 
@@ -146,7 +167,7 @@ export function elegirElRango(opcion: OpcionDeRango): void {
   if (opcion === 'elegir-fechas' && e.inicio === '' && e.fin === '') {
     // «Elegir fechas» arranca con el rango que se estaba viendo.
     const actual = rangoElegido()
-    if (actual.tipo === 'rango') {
+    if (actual.tipo === 'rango' || actual.tipo === 'sin-guardar') {
       e.inicio = fechaISO(actual.rango.inicio)
       e.fin = fechaISO(actual.rango.fin)
     }
@@ -162,18 +183,96 @@ export function escribirLaFecha(cual: 'inicio' | 'fin', texto: string): void {
   void releerLasCompras()
 }
 
-/** S26: se guarda al tocar; lo que se ve es lo que la base confirmó. Si falla, se avisa y no cambia nada. */
-export async function cambiarElTilde(rango: Rango, item: ItemDeCompras, tildar: boolean): Promise<void> {
-  const de = generacion
-  comprasEstado.aviso = null
-  try {
-    if (tildar) await guardarTilde(tildeDe(rango, item))
-    else await borrarTilde(tildeDe(rango, item))
-  } catch {
-    if (de === generacion) comprasEstado.aviso = ACCION_FALLIDA
-    await releerLasCompras()
+// ── Tildes pendientes ───────────────────────────────────────────────────────
+
+let mandando = false
+let volverAMandar = false
+
+/** Una sola pestaña manda a la vez: si no, dos podrían mandar lo mismo y dejar el estado de una de ellas. */
+async function conElCerrojo(trabajo: () => Promise<void>): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.locks) await navigator.locks.request('menu-mandar-tildes', trabajo)
+  else await trabajo()
+}
+
+/**
+ * S21 a S26: manda los tildes pendientes, de a uno y en el orden en que se hicieron, de lo que quedó guardado en el
+ * dispositivo (de todas las pestañas). Si la persona o el grupo ya no son los de los pendientes, se descartan sin aviso.
+ * Un envío que no llega por la red no avisa y queda pendiente; uno rechazado avisa y el ítem vuelve a como está en el
+ * grupo. `persona` y `grupoId` son los que la app sabe ahora.
+ */
+export async function mandarLosPendientes(persona: string | null, grupoId: string | null): Promise<void> {
+  if (!puedeLeer() || persona === null) return
+  if (mandando) {
+    volverAMandar = true
     return
   }
+  mandando = true
+  try {
+    await conElCerrojo(async () => {
+      let mandados = 0
+      for (;;) {
+        const guardados = await pendientesGuardados()
+        if (!guardados || guardados.pendientes.length === 0) break
+        const dueno = { personaId: guardados.personaId, grupoId: guardados.grupoId }
+        const situacion = { personaId: persona, sesionSirve: true, grupoId }
+        if (!sePuedenMandarLosPendientes(dueno, situacion)) {
+          // S26: nunca se mandan a otro grupo ni con otra cuenta.
+          await quitarLosPendientes(guardados.pendientes)
+          break
+        }
+        const [siguiente] = guardados.pendientes
+        if (!siguiente) break
+        const de = generacion
+        try {
+          await mandarUno(siguiente, dueno.grupoId)
+        } catch (error) {
+          if (error instanceof ErrorDeRed) {
+            // S23: no llegó por la red; queda pendiente y se manda cuando vuelva (la lectura de abajo lo detecta).
+            marcarFalloDeLaRed(error)
+            break
+          }
+          const { pendientes, aviso } = siFallaElEnvio('rechazado', guardados.pendientes)
+          if (pendientes.length === 0) await quitarLosPendientes(guardados.pendientes)
+          if (de === generacion) comprasEstado.aviso = aviso
+          mandados++
+          break
+        }
+        // El tilde ya está en el grupo: se ve como tal antes de dejar de ser pendiente, sin parpadear.
+        ultimaLectura++
+        guardado.tildes = tildesConPendientes(guardado.tildes, [siguiente])
+        await quitarLosPendientes([siguiente])
+        mandados++
+      }
+      if (mandados > 0) await revisarLosTildes()
+    })
+  } catch {
+    // Si el cerrojo o un envío falla de otra forma, los pendientes siguen guardados y se mandan la próxima vez.
+  } finally {
+    mandando = false
+    if (volverAMandar) {
+      volverAMandar = false
+      void mandarLosPendientes(persona, grupoId)
+    }
+  }
+}
+
+function mandarUno(pendiente: TildePendiente, grupoId: string): Promise<void> {
+  const { accion, ...tilde } = pendiente
+  return accion === 'tildar' ? guardarTilde(tilde, grupoId) : borrarTilde(tilde, grupoId)
+}
+
+/** Quien llama sabe la persona y el grupo de la sesión: la pantalla se los da a `mandarLosPendientes`. */
+let situacionDeLaSesion: () => { personaId: string | null; grupoId: string | null } = () => ({ personaId: null, grupoId: null })
+export function registrarLaSituacionDeLaSesion(situacion: typeof situacionDeLaSesion): void {
+  situacionDeLaSesion = situacion
+}
+
+/** S20: se ve enseguida y queda guardado en el dispositivo; después se manda, ahora o cuando vuelva la conexión. */
+export async function cambiarElTilde(rango: Rango, item: ItemDeCompras, tildar: boolean): Promise<void> {
+  comprasEstado.aviso = null
+  await anotarElTilde(tildar ? 'tildar' : 'destildar', rango, item)
+  const { personaId, grupoId } = situacionDeLaSesion()
+  await mandarLosPendientes(personaId, grupoId)
   await releerLasCompras()
 }
 
@@ -183,7 +282,7 @@ export async function cambiarElTilde(rango: Rango, item: ItemDeCompras, tildar: 
  * solo borra los tildes que siguen guardados tal como se leyeron.
  */
 export async function revisarLosTildes(): Promise<void> {
-  if (grupoActual === null) return
+  if (grupoActual === null || !puedeLeer()) return
   const de = generacion
   try {
     const tildes = await leerTildes()
@@ -195,11 +294,11 @@ export async function revisarLosTildes(): Promise<void> {
       if (de !== generacion) return
       await borrarTildesViejos(sobran)
     }
-  } catch {
+  } catch (error) {
     // El cambio ya se hizo: si esto falla, el tilde viejo no se ve tildado mientras la cantidad sea otra.
+    marcarFalloDeLaRed(error)
   }
   await releerLasCompras()
 }
 
 alCambiarLoQueAlimentaLaLista(() => void revisarLosTildes())
-

@@ -2,6 +2,7 @@ import { abrirLink, confirmarCambio, confirmarSalida, preguntarSacar, preguntarS
 import type { Grupo, Persona } from '../core/grupo'
 import { validarNombreDeGrupo } from '../core/nombre-grupo'
 import { pantallaDe, type Pantalla, type Pestana } from '../core/pantalla'
+import { avisoDeArriba, loGuardadoSigue, pantallaAlAbrirSinConexion } from '../core/sin-conexion'
 import { ACCION_FALLIDA, ENTRADA_FALLIDA, LINK_NO_SIRVE, avisoDeSacado } from '../core/textos'
 import {
   alCambiarLaSesion,
@@ -10,6 +11,7 @@ import {
   entrarConGoogle as entrarConGoogleAdapter,
   huboErrorDeEntradaEnLaUrl,
   sesionActual,
+  sesionGuardada,
   type Sesion,
 } from '../adapters/entrada'
 import {
@@ -25,11 +27,29 @@ import {
   usarLink,
   type GrupoDelLink,
 } from '../adapters/grupos'
+import { alCambiarDesdeOtraPestana, leerAlmacen, type Almacen } from '../adapters/guardado'
 import { descartarInvitacion, guardarInvitacionDeLaUrl, invitacionPendiente, linkDeInvitacion } from '../adapters/invitacion'
 import { alVolverALaApp, copiarAlPortapapeles } from '../adapters/navegador'
 import { escucharElCalendario, olvidarElCalendario, releerElCalendario, usarElGrupoDelCalendario } from './calendario.svelte'
-import { abrirLasCompras, escucharLasCompras, olvidarLasCompras, releerLasCompras, usarElGrupoDeLasCompras } from './compras.svelte'
-import { escucharLasRecetas, olvidarLasRecetas, releerLasRecetas, usarElGrupo } from './recetas.svelte'
+import {
+  abrirLasCompras,
+  escucharLasCompras,
+  mandarLosPendientes,
+  olvidarLasCompras,
+  registrarLaSituacionDeLaSesion,
+  releerLasCompras,
+  usarElGrupoDeLasCompras,
+} from './compras.svelte'
+import { alReintentarLaLectura, conConexion, marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import {
+  descartarLoGuardado,
+  hidratar,
+  olvidarLoGuardadoEnMemoria,
+  persistir,
+  recargarLosPendientes,
+  registrarLaFuente,
+} from './guardado.svelte'
+import { escucharLasRecetas, hidratarLasRecetas, olvidarLasRecetas, recetasEstado, releerLasRecetas, usarElGrupo } from './recetas.svelte'
 
 /** Pregunta en pantalla: qué se va a hacer si la persona confirma. */
 export type Pendiente =
@@ -41,6 +61,8 @@ export const estado = $state({
   cargando: true,
   sesion: null as Sesion | null,
   grupo: null as Grupo | null,
+  /** D30: el dispositivo sabe que la persona no tiene grupo (lo leyó o lo tenía guardado). */
+  sabeSinGrupo: false,
   /** Con grupo, qué se ve: una pestaña o la pantalla del grupo (S1). */
   vista: 'calendario' as Pestana | 'grupo',
   pendiente: null as Pendiente | null,
@@ -57,7 +79,22 @@ export const estado = $state({
   linkCopiado: false,
 })
 
-export function pantalla(): Pantalla {
+/** Lo que el dispositivo sabe del grupo de la persona: sí, no, o nada (S15). */
+function tieneGrupoSabido(): boolean | null {
+  return estado.grupo !== null ? true : estado.sabeSinGrupo ? false : null
+}
+
+/** S13, S14: el aviso de arriba, solo para quien tiene sesión y grupo, o no tiene nada guardado, mientras no haya conexión. */
+export function avisoSinConexion(): string | null {
+  if (estado.cargando) return null
+  return avisoDeArriba({ conSesion: estado.sesion !== null, tieneGrupo: tieneGrupoSabido(), conConexion: conConexion() })
+}
+
+export function pantalla(): Pantalla | 'solo-aviso' {
+  // S15: con sesión y sin saber nada del grupo, sin conexión no hay qué mostrar más que el aviso.
+  if (estado.sesion !== null && estado.grupo === null && !conConexion()) {
+    return pantallaAlAbrirSinConexion({ conSesion: true, tieneGrupo: tieneGrupoSabido() })
+  }
   const base = pantallaDe({ conSesion: estado.sesion !== null, tieneGrupo: estado.grupo !== null })
   if (base !== 'grupo') return base
   // Una pregunta en pantalla (como la de cambiar de grupo por un link) se contesta en la pantalla del grupo.
@@ -101,6 +138,8 @@ let ultimaLectura = 0
 /** Cambia cada vez que la sesión pasa a ser de otra persona o se cierra: lo que responde de la anterior no cuenta. */
 let generacionDeSesion = 0
 let lecturaEnCurso: Promise<void> = Promise.resolve()
+/** La persona cuya sesión se está cargando ahora. */
+let cargandoA: string | null = null
 
 /** Lo que muestra la pantalla es lo que la base confirmó: se vuelve a leer. */
 async function leerTodo(conAvisoDeSacado: boolean): Promise<void> {
@@ -122,18 +161,36 @@ async function esperarLaLecturaMasNueva(numero: number): Promise<void> {
 }
 
 function aplicarGrupoLeido(grupo: Grupo | null) {
+  const antes = estado.grupo
+  const sesion = estado.sesion
+  // S25: si la persona ya no está en el grupo de lo guardado (la sacaron, o pasó a otro desde otro dispositivo), lo
+  // guardado se borra antes de mostrar otra cosa, con los tildes pendientes (S26).
+  if (antes && sesion) {
+    const dueno = { personaId: sesion.personaId, grupoId: antes.id }
+    if (!loGuardadoSigue(dueno, { personaId: sesion.personaId, sesionSirve: true, grupoId: grupo?.id ?? null })) {
+      void descartarLoGuardado({ paraTodasLasPestanas: false })
+    }
+  }
   estado.grupo = grupo
+  estado.sabeSinGrupo = grupo === null
   usarElGrupo(grupo?.id ?? null)
   usarElGrupoDelCalendario(grupo?.id ?? null)
   usarElGrupoDeLasCompras(grupo?.id ?? null)
   if (grupo === null && estado.pendiente && estado.pendiente.tipo !== 'cambiar') estado.pendiente = null
+  persistir()
+  // S21: con el grupo confirmado, se mandan los tildes pendientes.
+  if (sesion) void mandarLosPendientes(sesion.personaId, grupo?.id ?? null)
 }
 
 async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
   const generacion = generacionDeSesion
-  const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
+  const [grupo, avisos] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()]).catch((error) => {
+    marcarFalloDeLaRed(error)
+    throw error
+  })
   // Una respuesta de otra sesión no toca nada: ni el grupo, ni el aviso, ni los avisos de la persona nueva.
   if (generacion !== generacionDeSesion) return
+  marcarLecturaOk()
   // Una respuesta vieja no pisa a una más nueva; el aviso de sacado se muestra igual.
   if (numero === ultimaLectura) aplicarGrupoLeido(grupo)
   if (avisos.length > 0) {
@@ -143,10 +200,13 @@ async function leer(numero: number, conAvisoDeSacado: boolean): Promise<void> {
 }
 
 async function refrescar(conAvisoDeSacado: boolean): Promise<void> {
+  // Sin conexión se queda lo que había; al volver (o al reintentar) se lee de nuevo.
+  if (!estado.sesion || !puedeLeer()) return
   try {
     await leerTodo(conAvisoDeSacado)
-  } catch {
-    // Sin conexión: se queda lo que había; al volver se lee de nuevo.
+  } catch (error) {
+    // Una lectura que no llegó por la red deja a la app sin conexión; las demás lecturas irían a fallar igual.
+    if (marcarFalloDeLaRed(error)) return
   }
   void releerLasRecetas()
   void releerElCalendario()
@@ -214,9 +274,32 @@ function olvidarLoDeLaSesion() {
   olvidarLasRecetas()
   olvidarElCalendario()
   olvidarLasCompras()
+  olvidarLoGuardadoEnMemoria()
   estado.grupo = null
+  estado.sabeSinGrupo = false
   estado.vista = 'calendario'
   estado.pendiente = null
+}
+
+/** S6: lo que había guardado se ve enseguida; las lecturas lo ponen al día sin avisar. */
+function mostrarLoGuardado({ lo }: Almacen): void {
+  estado.grupo = lo ? { ...lo.grupo, miembros: [...lo.grupo.miembros] } : null
+  estado.sabeSinGrupo = lo === null
+  estado.vista = 'calendario'
+  usarElGrupo(lo?.grupo.id ?? null)
+  usarElGrupoDelCalendario(lo?.grupo.id ?? null)
+  usarElGrupoDeLasCompras(lo?.grupo.id ?? null)
+  if (lo) {
+    hidratar(lo)
+    hidratarLasRecetas(lo.recetas)
+  }
+}
+
+function empezarAEscuchar(): void {
+  escuchar()
+  escucharLasRecetas()
+  escucharElCalendario()
+  escucharLasCompras()
 }
 
 async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
@@ -226,46 +309,90 @@ async function alEntrarOCambiarLaSesion(sesion: Sesion | null): Promise<void> {
   const cambiaDePersona = sesion !== null && estado.sesion !== null && !mismaPersona
   estado.sesion = sesion
   if (cambiaDePersona) {
-    // De una persona directo a otra: nada de lo de la anterior queda a la vista mientras se lee.
+    // De una persona directo a otra: nada de lo de la anterior queda a la vista, ni guardado, mientras se lee.
     olvidarLoDeLaSesion()
     limpiarAvisos()
     estado.cargando = true
+    await descartarLoGuardado({ paraTodasLasPestanas: true })
   }
   if (!sesion) {
+    // S25, S29: sin sesión no queda nada de la persona guardado.
     olvidarLoDeLaSesion()
     estado.cargando = false
+    await descartarLoGuardado({ paraTodasLasPestanas: false })
     return
   }
   if (mismaPersona && !estado.cargando) return
+  // Si esta persona ya se está cargando (el aviso de Supabase llega mientras se arranca con la sesión guardada), no se repite.
+  if (mismaPersona && cargandoA === sesion.personaId) return
+  cargandoA = sesion.personaId
+  let mostrando = false
   try {
+    const guardado = await leerAlmacen()
+    if (generacion !== generacionDeSesion) return
+    if (guardado) {
+      // Lo guardado de otra persona nunca se muestra: se borra antes de mostrar otra cosa (S25).
+      if (loGuardadoSigue({ personaId: guardado.personaId, grupoId: guardado.lo?.grupo.id ?? '' }, { personaId: sesion.personaId, sesionSirve: true })) {
+        mostrarLoGuardado(guardado)
+        mostrando = true
+      } else {
+        await descartarLoGuardado({ paraTodasLasPestanas: true })
+        if (generacion !== generacionDeSesion) return
+      }
+    }
+    // S6: con algo guardado no hay «Cargando…».
+    if (mostrando) estado.cargando = false
+    // S19, D16: abrir un link sin conexión no cambia nada y no queda esperando a que vuelva.
+    if (!puedeLeer()) {
+      descartarInvitacion()
+      empezarAEscuchar()
+      return
+    }
     const [grupo] = await Promise.all([leerMiGrupo(), leerAvisosDeSacado()])
     if (generacion !== generacionDeSesion) return
-    estado.grupo = grupo
+    marcarLecturaOk()
+    const distinto = estado.grupo?.id !== grupo?.id
+    aplicarGrupoLeido(grupo)
     // S1: quien tiene grupo, al abrir la app, ve la pestaña Calendario.
-    estado.vista = 'calendario'
-    usarElGrupo(grupo?.id ?? null)
-    usarElGrupoDelCalendario(grupo?.id ?? null)
-    usarElGrupoDeLasCompras(grupo?.id ?? null)
+    if (!mostrando || distinto) estado.vista = 'calendario'
     // Quien no tenía la app abierta ve la pantalla sin aviso (S27): se descarta lo que se acumuló.
     await descartarAvisos()
     if (generacion !== generacionDeSesion) return
-    escuchar()
-    escucharLasRecetas()
-    escucharElCalendario()
-    escucharLasCompras()
+    empezarAEscuchar()
     await resolverInvitacion()
-  } catch {
-    if (generacion === generacionDeSesion) estado.aviso = ACCION_FALLIDA
+  } catch (error) {
+    if (generacion !== generacionDeSesion) return
+    // Sin red no es una falla: queda lo guardado, con el aviso de arriba, y se reintenta solo.
+    if (!marcarFalloDeLaRed(error)) estado.aviso = ACCION_FALLIDA
+    empezarAEscuchar()
   } finally {
-    if (generacion === generacionDeSesion) estado.cargando = false
+    if (generacion === generacionDeSesion) {
+      estado.cargando = false
+      cargandoA = null
+    }
   }
+}
+
+/** Otra pestaña de este navegador cerró sesión o entró otra persona: esta se pone al día con la sesión que quedó. */
+function revisarLaSesionDelDispositivo(): void {
+  const guardada = sesionGuardada()
+  if (guardada?.personaId !== estado.sesion?.personaId) void alEntrarOCambiarLaSesion(guardada)
 }
 
 export async function iniciar(): Promise<void> {
   guardarInvitacionDeLaUrl()
   if (huboErrorDeEntradaEnLaUrl()) estado.avisoDeEntrada = ENTRADA_FALLIDA
+  registrarLaFuente(() =>
+    estado.sesion && (estado.grupo !== null || estado.sabeSinGrupo)
+      ? { personaId: estado.sesion.personaId, grupo: estado.grupo, recetas: recetasEstado.recetas, recetasLeidas: recetasEstado.leidas }
+      : null,
+  )
+  registrarLaSituacionDeLaSesion(() => ({ personaId: estado.sesion?.personaId ?? null, grupoId: estado.grupo?.id ?? null }))
+  alReintentarLaLectura(() => refrescar(true))
   alCambiarLaSesion((sesion) => void alEntrarOCambiarLaSesion(sesion))
-  await alEntrarOCambiarLaSesion(await sesionActual())
+  alCambiarDesdeOtraPestana(revisarLaSesionDelDispositivo, () => void recargarLosPendientes())
+  // S6: con una sesión guardada en el dispositivo se arranca ya, sin esperar a Supabase (que sin red tarda en renovarla).
+  await alEntrarOCambiarLaSesion(sesionGuardada() ?? (await sesionActual()))
 }
 
 async function conAccion(accion: () => Promise<void>): Promise<void> {
@@ -299,6 +426,8 @@ export async function cerrarSesion(): Promise<void> {
     generacionDeSesion++
     estado.sesion = null
     olvidarLoDeLaSesion()
+    // S18: también sin conexión; lo guardado de la persona y su grupo se borra, con sus tildes pendientes.
+    await descartarLoGuardado({ paraTodasLasPestanas: true })
   })
 }
 

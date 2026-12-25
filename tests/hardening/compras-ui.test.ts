@@ -26,6 +26,7 @@ vi.mock('../../src/ui/recetas.svelte', () => ({ recetasEstado: m.recetasEstado }
 
 type Modulo = typeof import('../../src/ui/compras.svelte')
 let c: Modulo
+let g: typeof import('../../src/ui/guardado.svelte')
 
 const flush = async () => {
   for (let i = 0; i < 20; i++) await Promise.resolve()
@@ -55,6 +56,7 @@ beforeEach(async () => {
   m.recetasEstado.leidas = true
   m.recetasEstado.recetas = [receta]
   c = await import('../../src/ui/compras.svelte')
+  g = await import('../../src/ui/guardado.svelte')
 })
 
 describe('ui/compras la lista', () => {
@@ -81,7 +83,8 @@ describe('ui/compras la lista', () => {
     await flush()
     vieja.resolver({ '2026-12-17': dia })
     await flush()
-    expect(c.comprasEstado.dias).toEqual({})
+    // La respuesta del grupo anterior no entra: el 17 sigue vacío.
+    expect(g.guardado.dias['2026-12-17']?.almuerzo.recetas).toEqual([])
     c.usarElGrupoDeLasCompras('g2')
     expect(m.leerLosDias).toHaveBeenCalledTimes(2)
   })
@@ -94,7 +97,9 @@ describe('ui/compras la lista', () => {
     await c.releerLasCompras()
     vieja.resolver({ '2026-12-17': dia })
     await flush()
-    expect(Object.keys(c.comprasEstado.dias)).toEqual(['2026-12-18'])
+    // Cada día del rango queda guardado, con lo último que llegó: el 18 con comidas y el 17 vacío.
+    expect(g.guardado.dias['2026-12-18']).toEqual(dia)
+    expect(g.guardado.dias['2026-12-17']).toEqual({ almuerzo: { recetas: [], personas: null }, cena: { recetas: [], personas: null } })
   })
 
   it('sin grupo no lee, y sin conexión se queda lo que había', async () => {
@@ -105,7 +110,23 @@ describe('ui/compras la lista', () => {
     m.leerTildes.mockRejectedValue(new Error('sin red'))
     c.usarElGrupoDeLasCompras('g1')
     await flush()
-    expect(c.comprasEstado.dias).toEqual({})
+    expect(g.guardado.dias).toEqual({})
+  })
+
+  it('con el dispositivo sin conexión no se pide nada, y una lectura que falla por la red deja a la app sin conexión', async () => {
+    const { ErrorDeRed } = await import('../../src/adapters/errores')
+    const { conexionEstado } = await import('../../src/ui/conexion.svelte')
+    m.leerTildes.mockRejectedValue(new ErrorDeRed('sin red'))
+    c.usarElGrupoDeLasCompras('g1')
+    await flush()
+    expect(conexionEstado.lecturaFallidaPorLaRed).toBe(true)
+    // Sin conexión un rango que no se guardó no muestra la lista (S10).
+    expect(c.rangoElegido()).toEqual({ tipo: 'sin-guardar', rango: expect.any(Object) })
+    expect(c.listaDeCompras()).toBeNull()
+    m.leerTildes.mockClear()
+    conexionEstado.dispositivoSinConexion = true
+    await c.releerLasCompras()
+    expect(m.leerTildes).not.toHaveBeenCalled()
   })
 })
 

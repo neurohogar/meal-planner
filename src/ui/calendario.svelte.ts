@@ -2,15 +2,18 @@ import {
   agregarALaComida as agregarEnLaBase,
   alCambiarElCalendario,
   cambiarPersonas as cambiarPersonasEnLaBase,
-  leerElMes,
+  leerLosDias,
   quitarDeLaComida as quitarEnLaBase,
-  type DiasLeidos,
 } from '../adapters/calendario'
 import { hoy } from '../adapters/reloj'
 import { DIA_VACIO, validarPersonas, type Dia, type NombreDeComida } from '../core/dia'
-import { fechaISO, mesAnterior, mesDe, mesSiguiente, type Fecha, type Mes } from '../core/mes'
+import { cantidadDeDias, fechaISO, mesAnterior, mesDe, mesSiguiente, type Fecha, type Mes } from '../core/mes'
+import type { Rango } from '../core/rango'
+import { periodoParaGuardar } from '../core/sin-conexion'
 import { ACCION_FALLIDA } from '../core/textos'
 import { avisarQueCambioLaLista } from './cambios-de-la-lista'
+import { marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import { guardado, guardarLosDiasRecibidos } from './guardado.svelte'
 import { alAgregarDesdeElDia, nuevaRecetaDesdeElDia, recetasEstado } from './recetas.svelte'
 
 const sinBorrador = (): Record<NombreDeComida, string | null> => ({ almuerzo: null, cena: null })
@@ -18,8 +21,6 @@ const sinBorrador = (): Record<NombreDeComida, string | null> => ({ almuerzo: nu
 export const calendarioEstado = $state({
   /** El mes que se mira; se recuerda mientras la app sigue abierta (S13). */
   mes: mesDe(hoy()) as Mes,
-  /** Los días con algo, como los confirmó la base. */
-  dias: {} as DiasLeidos,
   /** El detalle abierto: el día; null en el mes. */
   dia: null as Fecha | null,
   /** La comida cuyo buscador está abierto. */
@@ -41,7 +42,7 @@ let ultimaLectura = 0
 let temporizador: ReturnType<typeof setTimeout> | null = null
 
 export function diaDelCalendario(fecha: Fecha): Dia {
-  return calendarioEstado.dias[fechaISO(fecha)] ?? DIA_VACIO
+  return guardado.dias[fechaISO(fecha)] ?? DIA_VACIO
 }
 
 function cerrarElBuscador() {
@@ -57,23 +58,35 @@ function limpiarElDia() {
   e.aviso = null
 }
 
+const rangoDelMes = (mes: Mes): Rango => ({ inicio: { ...mes, dia: 1 }, fin: { ...mes, dia: cantidadDeDias(mes) } })
+
+const dentroDe = (rango: Rango, periodo: Rango): boolean =>
+  fechaISO(rango.inicio) >= fechaISO(periodo.inicio) && fechaISO(rango.fin) <= fechaISO(periodo.fin)
+
+/** S4: se leen y se guardan los días del periodo de siempre; el mes que se mira, si queda afuera, también. */
 async function leer(): Promise<void> {
   const numero = ++ultimaLectura
   const de = generacion
-  const mes = calendarioEstado.mes
-  const dias = await leerElMes(mes)
+  const periodo = periodoParaGuardar(hoy())
+  const delMes = rangoDelMes(calendarioEstado.mes)
+  const rangos = dentroDe(delMes, periodo) ? [periodo] : [periodo, delMes]
+  const leidos = await Promise.all(
+    rangos.map(async (rango) => ({ rango, dias: await leerLosDias(fechaISO(rango.inicio), fechaISO(rango.fin)) })),
+  )
   // Una respuesta de otro grupo, de otro mes o más vieja que la última no cuenta.
   if (de !== generacion || numero !== ultimaLectura) return
-  calendarioEstado.dias = dias
+  for (const { rango, dias } of leidos) guardarLosDiasRecibidos(rango, dias)
+  marcarLecturaOk()
 }
 
 /** Al volver a la app, recuperar la conexión o cambiar algo otro miembro: sin conexión se queda lo que había. */
 export async function releerElCalendario(): Promise<void> {
-  if (grupoActual === null) return
+  if (grupoActual === null || !puedeLeer()) return
   try {
     await leer()
-  } catch {
+  } catch (error) {
     // Al volver la conexión se lee de nuevo.
+    marcarFalloDeLaRed(error)
   }
 }
 
@@ -92,7 +105,6 @@ function reiniciar() {
   temporizador = null
   const e = calendarioEstado
   e.mes = mesDe(hoy())
-  e.dias = {}
   e.dia = null
   e.desplazamiento = null
   limpiarElDia()

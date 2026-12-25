@@ -1,6 +1,7 @@
 <script lang="ts">
   import { sugerencias } from '../core/receta'
   import type { CampoDeFila } from '../core/receta'
+  import { prendido } from './conexion.svelte'
   import PreguntaDeRecetas from './PreguntaDeRecetas.svelte'
   import {
     agregarUnaFila,
@@ -171,7 +172,7 @@
 
       <div class="botones pie">
         <button type="button" onclick={pedirCancelar}>Cancelar</button>
-        <button type="submit" class="primario">Guardar</button>
+        <button type="submit" class="primario" disabled={!prendido('guardar-receta')}>Guardar</button>
       </div>
     </fieldset>
   </form>
