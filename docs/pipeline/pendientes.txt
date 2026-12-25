@@ -1,0 +1,5 @@
+pantalla-de-entrada
+grupo-sin-recetas
+lista-de-recetas
+agregar-a-una-comida
+lista-de-compras

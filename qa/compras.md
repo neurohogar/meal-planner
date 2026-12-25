@@ -29,7 +29,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 ## Flujo 1: la pestaña Compras y sus rangos
 
 1. Ana crea «Casa». La barra de navegación, fija abajo, muestra tres pestañas, de izquierda a derecha: «Calendario», marcada como la activa, «Recetas» y «Compras».
-2. Ana abre Compras. «Compras» queda marcada como la pestaña activa. Ve los rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas», con «Esta semana» elegido; las fechas «Del 13 al 19 de diciembre»; y «No hay nada para comprar en estas fechas.».
+2. Ana abre Compras. «Compras» queda marcada como la pestaña activa. Ve los rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas», con «Esta semana» elegido; las fechas «Del 13 al 19 de diciembre»; y «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.».
 3. Ana toca «Semana que viene»: ve «Del 20 al 26 de diciembre». Toca «Este mes»: ve «Del 1 al 31 de diciembre». Toca «Esta semana»: ve «Del 13 al 19 de diciembre».
 4. Ana elige las fechas del 13 de diciembre de 2026 al 13 de diciembre de 2026: ve «Del 13 al 13 de diciembre», sin ningún aviso.
 5. Ana elige las fechas del 29 de noviembre de 2026 al 5 de diciembre de 2026: ve «Del 29 de noviembre al 5 de diciembre».
@@ -55,8 +55,8 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 ## Flujo 3: qué entra en la lista
 
 1. Ana y Beto en «Casa». Ana agrega las recetas «Tarta de zapallo»: Zapallo (1 kg), Queso (200 g); «Ensalada»: Lechuga (1), Tomate (2); «Agua», sin ingredientes; y «Tarta de cebolla»: Cebolla (2), Queso (100 g), Cebolla (1).
-2. Ana abre Compras: ve «No hay nada para comprar en estas fechas.» y ningún ítem.
-3. Ana agrega «Agua» en el almuerzo del 17 de diciembre de 2026. Abre Compras: sigue «No hay nada para comprar en estas fechas.».
+2. Ana abre Compras: ve «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.» y ningún ítem.
+3. Ana agrega «Agua» en el almuerzo del 17 de diciembre de 2026. Abre Compras: ve «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.» y ningún ítem.
 4. Ana agrega «Tarta de zapallo» en el almuerzo y en la cena del 14 de diciembre de 2026 y en el almuerzo del 18 de diciembre de 2026; «Ensalada» en la cena del 18 de diciembre de 2026; y «Ensalada» en el almuerzo del 12 de diciembre de 2026 y en el almuerzo del 20 de diciembre de 2026, fuera de esta semana.
 5. Ana abre Compras: ve la lista: Lechuga 1; Queso 600 g; Tomate 2; Zapallo 3 kg.
 6. Ana agrega «Tarta de cebolla» en la cena del 17 de diciembre de 2026. Abre Compras: ve la lista: Cebolla 3; Lechuga 1; Queso 700 g; Tomate 2; Zapallo 3 kg.
@@ -147,12 +147,12 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 ## Flujo 10: quien no es del grupo, salir y borrar el grupo
 
 1. Ana y Beto en «Casa». Ana agrega la receta «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g). La agrega en el almuerzo del 17 de diciembre de 2026, abre Compras y tilda «Cebolla 300 g».
-2. Caro crea «Oficina». Abre Compras: ve «No hay nada para comprar en estas fechas.», sin ningún ítem de «Casa».
+2. Caro crea «Oficina». Abre Compras: ve «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.», sin ningún ítem de «Casa».
 3. Dani entra y no crea ningún grupo: ve la pantalla sin grupo, sin barra de navegación ni pestaña Compras.
 4. Ana toca el botón «Casa» del encabezado, toca «Salir del grupo» y confirma: ve la pantalla sin grupo, sin pestaña Compras.
 5. Beto recarga y abre Compras: ve la lista: Zapallo 1 kg; ✓ Cebolla 300 g.
 6. Beto toca el botón «Casa» del encabezado y toca «Salir del grupo»: ve el aviso «Sos la última persona de «Casa». Si salís, «Casa» y todo lo cargado se borran y no se pueden recuperar.». Confirma: ve la pantalla sin grupo.
-7. Beto crea un grupo nuevo, «Casa», y recarga. Abre Compras: ve «No hay nada para comprar en estas fechas.». Agrega la receta «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), y la agrega en el almuerzo del 17 de diciembre de 2026. Abre Compras: ve la lista: Cebolla 300 g; Zapallo 1 kg, sin ningún tildado.
+7. Beto crea un grupo nuevo, «Casa», y recarga. Abre Compras: ve «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.». Agrega la receta «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), y la agrega en el almuerzo del 17 de diciembre de 2026. Abre Compras: ve la lista: Cebolla 300 g; Zapallo 1 kg, sin ningún tildado.
 
 ## Flujo 11: si el tilde es rechazado, no cambia nada
 

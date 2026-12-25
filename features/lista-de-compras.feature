@@ -12,6 +12,7 @@ Feature: lista-de-compras
   Es una forma de anotarlo, no cómo lo dibuja la pantalla.
   «P toca "Editar" en "R"» es tocar la pestaña Recetas, abrir R desde la lista y tocar «Editar».
   «P borra la receta "R"» es tocar la pestaña Recetas, abrir R desde la lista, tocar «Borrar» y confirmar.
+  «P se queda sin conexión» es que el dispositivo de P pierde la conexión y la app lo sabe; P ve lo que la app guardó al abrirse, que incluye «Esta semana».
 
   Background:
     Given el grupo "Casa" con Ana, Beto
@@ -73,23 +74,24 @@ Feature: lista-de-compras
       | Leche (500 ml)  | Leche (1 l)     | Leche 1 l; Leche 500 ml   |
       | Cebolla (300 g) | Cebolla (1)     | Cebolla 1; Cebolla 300 g  |
 
-  # lista-de-compras 4: si el rango no tiene ningún ítem, porque no hay comidas o sus recetas no tienen ingredientes, se dice que no hay nada para comprar
+  # lista-de-compras 4: si el rango no tiene ningún ítem, se dice por qué: no hay ninguna comida elegida (una comida con solo Personas no cuenta), o las recetas de sus comidas no tienen ingredientes
   Scenario Outline: lista-de-compras 4
     Given "Casa" tiene las recetas: Ensalada, Agua, Hielo
     And la receta "Ensalada" tiene los ingredientes: Lechuga (1)
     And "Casa" tiene el 12 de diciembre de 2026: Almuerzo: Ensalada
     And "Casa" tiene el 20 de diciembre de 2026: Cena: Ensalada
     And "Casa" tiene el 17 de diciembre de 2026: <el_17>
+    And "Casa" tiene Personas del almuerzo del 17 de diciembre de 2026: 4
     When Ana abre la app
     And Ana toca la pestaña Compras
     Then Ana ve la lista: nada
-    And Ana ve el mensaje "No hay nada para comprar en estas fechas."
+    And Ana ve el mensaje "<mensaje>"
 
     Examples:
-      | el_17                              |
-      | nada                               |
-      | Almuerzo: Agua                     |
-      | Almuerzo: Agua, Hielo / Cena: Agua |
+      | el_17                              | mensaje                                                                                         |
+      | nada                               | No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar. |
+      | Almuerzo: Agua                     | Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.        |
+      | Almuerzo: Agua, Hielo / Cena: Agua | Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.        |
 
   # lista-de-compras 5: la lista usa las recetas como están ahora: lo editado cuenta en todas sus comidas y una receta borrada deja de contar
   Scenario Outline: lista-de-compras 5
@@ -143,3 +145,19 @@ Feature: lista-de-compras
       | el_17                                       | lista                              |
       | Almuerzo: Tarta de zapallo / Cena: Ensalada | Cebolla 2; Lechuga 1; Zapallo 1 kg |
       | Almuerzo: Ensalada                          | Cebolla 1; Lechuga 1               |
+
+  # lista-de-compras 8: sin conexión, un rango guardado sin ítems dice lo mismo que con conexión, también en un grupo sin recetas
+  Scenario Outline: lista-de-compras 8
+    Given el grupo "Oficina" con Caro
+    And "Casa" tiene las recetas: Agua
+    And "Casa" tiene el 17 de diciembre de 2026: Almuerzo: Agua
+    And <persona> abre la app
+    When <persona> se queda sin conexión
+    And <persona> toca la pestaña Compras
+    Then <persona> ve la lista: nada
+    And <persona> ve el mensaje "<mensaje>"
+
+    Examples:
+      | persona | mensaje                                                                                         |
+      | Caro    | No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar. |
+      | Ana     | Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.        |

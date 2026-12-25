@@ -12,12 +12,14 @@ Feature: lista-de-recetas
   Background:
     Given el grupo "Casa" con Ana, Beto
 
-  # lista-de-recetas 1: sin recetas, la lista lo dice junto al botón «+»
+  # lista-de-recetas 1: sin recetas, la lista lo dice junto al botón «+», escriba o no algo en el buscador
   Scenario: lista-de-recetas 1
     When Ana abre la app
     And Ana toca la pestaña Recetas
-    Then Ana ve el mensaje "Todavía no hay recetas."
+    Then Ana ve el mensaje "Todavía no hay recetas. Tocá + para agregar la primera."
     And Ana ve el botón "+"
+    When Ana busca "limón"
+    Then Ana ve el mensaje "Todavía no hay recetas. Tocá + para agregar la primera."
 
   # lista-de-recetas 2: la lista muestra solo los nombres, en orden alfabético sin distinguir mayúsculas ni acentos
   Scenario Outline: lista-de-recetas 2

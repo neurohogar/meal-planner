@@ -26,7 +26,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 1. Ana entra y crea «Casa». Ve la pantalla del grupo «Casa», no el calendario.
 2. Ana recarga. Ve la pestaña Calendario con el título «Diciembre 2026» y el 17 marcado como hoy.
 3. La barra de navegación, fija abajo, muestra tres pestañas, de izquierda a derecha: «Calendario», marcada como la activa, «Recetas» y «Compras».
-4. Ana toca «Recetas»: ve la pestaña Recetas con «Todavía no hay recetas.». Toca «Calendario»: ve «Diciembre 2026».
+4. Ana toca «Recetas»: ve la pestaña Recetas con «Todavía no hay recetas. Tocá + para agregar la primera.». Toca «Calendario»: ve «Diciembre 2026».
 5. Ana toca el botón «Casa» del encabezado: ve la pantalla del grupo, con ella como miembro y el link.
 6. Ana copia el link. Beto entra y lo abre: ve la pantalla de «Casa», no el calendario. Beto recarga: ve la pestaña Calendario en «Diciembre 2026».
 7. Beto abre otra vez el link de «Casa»: ve la pestaña Calendario en «Diciembre 2026», sin pregunta ni aviso.
@@ -95,7 +95,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 
 3. Ana escribe «taza»: no ve ningún resultado y ve «No hay recetas con «taza».». Escribe «pescado»: ve «No hay recetas con «pescado».».
 4. Ana borra el buscador: ve las cuatro recetas, en orden alfabético.
-5. Caro entra, crea «Oficina» y recarga. Abre el día 17 de diciembre de 2026, toca el buscador del almuerzo sin escribir: ve «Todavía no hay recetas.» y ningún resultado.
+5. Caro entra, crea «Oficina» y recarga. Abre el día 17 de diciembre de 2026, toca el buscador del almuerzo sin escribir: ve «Todavía no hay recetas. Escribí un nombre para crear la primera.» y ningún resultado.
 
 ## Flujo 7: crear una receta desde el buscador
 

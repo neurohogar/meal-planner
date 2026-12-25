@@ -86,13 +86,13 @@ Feature: agregar-a-una-comida
       | pescado | No hay recetas con «pescado». |
       | taza    | No hay recetas con «taza».    |
 
-  # agregar-a-una-comida 5: si el grupo no tiene recetas, el buscador lo dice
+  # agregar-a-una-comida 5: si el grupo no tiene recetas, el buscador vacío lo dice e invita a escribir un nombre para crear la primera
   Scenario: agregar-a-una-comida 5
     Given el grupo "Oficina" con Caro
     When Caro abre el día 17 de diciembre de 2026
     And Caro busca "" en el almuerzo
     Then Caro ve los resultados: ninguno
-    And Caro ve el mensaje "Todavía no hay recetas."
+    And Caro ve el mensaje "Todavía no hay recetas. Escribí un nombre para crear la primera."
 
   # agregar-a-una-comida 6: si la receta elegida ya se borró, no se agrega y se avisa como cualquier falla
   Scenario Outline: agregar-a-una-comida 6

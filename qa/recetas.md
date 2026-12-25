@@ -21,10 +21,10 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 1. Ana entra y crea «Casa». Ve la pantalla del grupo, como antes.
 2. Ana recarga. Ve la pestaña Calendario (`qa/calendario.md`), no la pestaña Recetas.
 3. La barra de navegación (fija abajo en celular) muestra tres pestañas, de izquierda a derecha: «Calendario», «Recetas» y «Compras».
-4. Ana toca «Recetas». Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas.» y el botón «+».
+4. Ana toca «Recetas». Ve la pestaña Recetas, con el buscador, «Todavía no hay recetas. Tocá + para agregar la primera.» y el botón «+».
 5. Ana toca el grupo en el encabezado. Ve la pantalla de «Casa», con ella como miembro y el link. Toca «Recetas» en la barra y vuelve a la pestaña Recetas.
 6. Ana copia el link. Beto entra y lo abre. Ve la pantalla de «Casa», no una pestaña.
-7. Beto recarga. Ve la pestaña Calendario. Toca «Recetas»: ve la pestaña Recetas, vacía.
+7. Beto recarga. Ve la pestaña Calendario. Toca «Recetas»: ve la pestaña Recetas, con «Todavía no hay recetas. Tocá + para agregar la primera.».
 8. Ana cierra la app y la abre en otra pestaña del navegador. Ve la pestaña Calendario sin volver a entrar.
 
 ## Flujo 2: agregar una receta completa
@@ -126,7 +126,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 ## Flujo 10: quien no es del grupo
 
 1. Ana y Beto en «Casa». Ana agrega «Limonada».
-2. Caro entra y crea «Oficina». Recarga: ve la pestaña Calendario. Toca «Recetas»: ve «Todavía no hay recetas.». Busca «limo»: no ve «Limonada».
+2. Caro entra y crea «Oficina». Recarga: ve la pestaña Calendario. Toca «Recetas»: ve «Todavía no hay recetas. Tocá + para agregar la primera.». Busca «limo»: no ve «Limonada» y sigue viendo «Todavía no hay recetas. Tocá + para agregar la primera.».
 3. Dani entra y no crea ningún grupo. Ve la pantalla sin grupo, sin barra de navegación: no hay pestaña Calendario, Recetas ni Compras.
 4. Beto, que no creó «Casa», agrega «Tarta de zapallo», edita «Limonada» y borra «Tarta de zapallo»: todo se guarda igual que para Ana.
 
