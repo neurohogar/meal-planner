@@ -42,6 +42,20 @@
       else window.scrollTo(0, 0)
     })
   })
+
+  // S11: la pista puede llegar después de la lista (cuando se saben las recetas) y agranda lo fijo de arriba. Si hoy está
+  // ahí cerca, se vuelve a acomodar para que no quede tapado; si la persona ya se movió a otra parte, no se la mueve.
+  let conPistaAntes = untrack(() => pista !== null)
+  $effect(() => {
+    const recienLlega = pista !== null && !conPistaAntes
+    conPistaAntes = pista !== null
+    if (!recienLlega || ancha) return
+    const hoyEnLaLista = document.querySelector('[data-arranque]')
+    const fijo = document.querySelector('.mes-cabecera')
+    if (!hoyEnLaLista || !fijo) return
+    const arriba = hoyEnLaLista.getBoundingClientRect().top
+    if (arriba >= 0 && arriba < 2 * fijo.getBoundingClientRect().height) hoyEnLaLista.scrollIntoView({ block: 'start' })
+  })
 </script>
 
 <section class="mes" class:con-pista={pista !== null}>
