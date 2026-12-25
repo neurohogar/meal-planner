@@ -11,7 +11,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa. La app 
 - Pantalla angosta es una ventana de 390 × 844, tamaño de celular: la barra de navegación queda fija abajo. Pantalla ancha es una ventana de 1280 × 800: las pestañas van en el encabezado fijo arriba. Salvo que el paso diga otra cosa, la pantalla es angosta.
 - «Entra» quiere decir: en la pantalla de entrada, completar el mail y la contraseña de prueba y confirmar. Ese formulario existe solo en modo qa.
 - «Ana y Beto en «Casa»» quiere decir: Ana entra y crea «Casa», copia el link y Beto, después de entrar, lo abre. Los dos recargan y quedan en la pestaña Calendario, en «Diciembre 2026».
-- «Abre la app con conexión» o «recarga con conexión» incluye esperar a ver la pestaña Calendario y a que el navegador termine de dejar la app lista para abrir sin conexión (en el script, esperar `navigator.serviceWorker.ready`).
+- «Abre la app con conexión» o «recarga con conexión» incluye esperar a ver la pestaña Calendario y a que el navegador termine de dejar la app lista para abrir sin conexión (en el script, esperar `navigator.serviceWorker.ready`) y a que lleguen los datos del grupo: a mano, unos 5 segundos; en el script, que no queden pedidos en curso. Si la conexión se corta antes, esos datos no están guardados y la app lo dice; no es una falla.
 - «Sin conexión» es el modo sin conexión del navegador (en DevTools, «Offline»; en el script, `setOffline(true)` del contexto): el navegador sabe que no hay conexión. «Se queda sin conexión» es pasar a ese modo; «vuelve la conexión» es salir de él, sin recargar.
 - «Corte sin aviso» quiere decir: el navegador bloquea los pedidos a Supabase sin pasar a modo sin conexión (en DevTools, bloquear los pedidos al dominio de Supabase; en el script, `route` que aborta los pedidos HTTP a Supabase y deja la conexión de Realtime como está). La app cree que tiene conexión. «Vuelve la señal» es quitar el bloqueo.
 - «Rechazo de tildes» quiere decir: el navegador contesta con un error a los pedidos que guardan tildes (en el script, `route` que contesta 500 a `rpc/tildar_item` y `rpc/destildar_item`). «Termina el rechazo» es quitarlo.
@@ -154,7 +154,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa. La app 
 3. En el segundo navegador de Ana, con conexión, Ana entra, abre el link de «Oficina» y confirma: ve «Oficina», con Caro y Ana.
 4. En el primer navegador de Ana vuelve la conexión. Ana abre la app: ve la pestaña Calendario con «Pan de ajo» en el almuerzo del 17. Abre Compras: ve la lista: Ajo; Pan 1, sin tildados. Caro ve lo mismo. Beto ve la lista: Ajo; Cebolla 300 g; Zapallo 1 kg, sin tildados.
 5. En el primer navegador, Ana se queda sin conexión y recarga. Toca «Recetas»: ve solo «Pan de ajo». Toca el botón del encabezado: ve «Oficina». No aparece nada de «Casa».
-6. Beto abre el link de «Oficina»: ve la pregunta y el aviso de que es la última persona de «Casa». Confirma: ve «Oficina». Se queda sin conexión y recarga: ve la pestaña Calendario con «Pan de ajo» en el almuerzo del 17; en «Recetas», solo «Pan de ajo». No aparece nada de «Casa».
+6. Beto abre el link de «Oficina»: ve la pregunta y el aviso de que es la última persona de «Casa». Confirma: ve «Oficina». Toca «Calendario»: ve «Pan de ajo» en el almuerzo del 17, y espera a que lleguen los datos. Se queda sin conexión y recarga: ve la pestaña Calendario con «Pan de ajo» en el almuerzo del 17; en «Recetas», solo «Pan de ajo». No aparece nada de «Casa».
 
 ## Flujo 13: al volver la conexión con la app abierta
 
