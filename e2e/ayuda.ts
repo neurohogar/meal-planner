@@ -12,10 +12,19 @@ export const aviso_borrado = (grupo: string, accion: string) =>
 
 /** Base limpia: nadie tiene grupo (las personas de prueba vienen del seed y se conservan). */
 export function limpiarLaBase(): void {
-  execFileSync('docker', [
-    'exec', 'supabase_db_meal-planner', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
-    'truncate public.avisos_de_sacado, public.miembros, public.grupos cascade',
-  ], { stdio: 'pipe' })
+  // Una página del test anterior puede seguir leyendo mientras se vacían las tablas: Postgres lo corta con un «deadlock detected»; se reintenta.
+  for (let intento = 1; ; intento++) {
+    try {
+      execFileSync('docker', [
+        'exec', 'supabase_db_meal-planner', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
+        'truncate public.avisos_de_sacado, public.miembros, public.grupos cascade',
+      ], { stdio: 'pipe' })
+      return
+    } catch (error) {
+      const salida = String((error as { stderr?: Buffer | string }).stderr ?? '')
+      if (intento >= 5 || !salida.includes('deadlock detected')) throw error
+    }
+  }
 }
 
 export interface Celular { contexto: BrowserContext; page: Page }
