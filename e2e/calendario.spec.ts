@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { barraDePestanas, abreElLink, abreYEntra, ACCION_FALLIDA, aviso_borrado, celular, confirma, confirmacion, copiaElLink, creaGrupo, entra, limpiarLaBase, verGrupo, verMiembros, verSinGrupo } from './ayuda'
 import {
-  ANCHA, ANGOSTA, D17, FRIO, SIN_RECETAS, abreElDia, abreLaListaDeRecetas, agregaEnElDia, agregaEnLaComida, agregaRecetaYVuelveAlCalendario,
+  ANCHA, ANGOSTA, BUSCADOR_SIN_RECETAS, D17, FRIO, SIN_RECETAS, abreElDia, abreLaListaDeRecetas, agregaEnElDia, agregaEnLaComida, agregaRecetaYVuelveAlCalendario,
   agregaRecetas, anaYBetoEnCasa, botonDelDia, buscadorDe, cambiaElReloj, celularConReloj, cierra, comida, crearDe, cruzDe, detalle, dia,
   esAncha, estaEntero, flecha, mensajeDe, personasDe, recetasDe, resultadosDe, sinAvisos, tituloDelDia, tituloDelMes, volverAtras, tocaAfuera, tocaFlecha, tocaPestana,
   verComida, verDiaEnElMes, verMarcado, verMes, verPersonas, verResultados, vuelveAlMes,
 } from './calendario-ayuda'
 import {
-  DESCARTAR, ERROR_PORCIONES, RECETA_BORRADA, buscador, campoNombre, campoNota, campoPorciones, cancelarForm, encabezado, guardar, listaDeRecetas,
+  RECETAS_SIN_NINGUNA, DESCARTAR, ERROR_PORCIONES, RECETA_BORRADA, buscador, campoNombre, campoNota, campoPorciones, cancelarForm, encabezado, guardar, listaDeRecetas,
   noHayCon, preguntaBorrar, verLaLista, yaHay, abre, tocaEditar, guardaYVe,
 } from './recetas-ayuda'
 
@@ -45,7 +45,7 @@ test('Flujo 1: al abrir la app se ve la pestaña Calendario', async ({ browser }
   // 4
   await tocaPestana(ana.page, 'Recetas')
   await expect(buscador(ana.page)).toBeVisible()
-  await expect(ana.page.getByText(SIN_RECETAS)).toBeVisible()
+  await expect(ana.page.getByText(RECETAS_SIN_NINGUNA, { exact: true })).toBeVisible()
   await tocaPestana(ana.page, 'Calendario')
   await verMes(ana.page, 'Diciembre 2026')
 
@@ -402,7 +402,7 @@ test('Flujo 6: el buscador de una comida', async ({ browser }) => {
   await verMes(caro.page, 'Diciembre 2026')
   await abreElDia(caro.page, D17)
   await buscadorDe(caro.page, 'almuerzo').click()
-  await expect(mensajeDe(caro.page, 'almuerzo')).toHaveText(SIN_RECETAS)
+  await expect(mensajeDe(caro.page, 'almuerzo')).toHaveText(BUSCADOR_SIN_RECETAS)
   await expect(resultadosDe(caro.page, 'almuerzo')).toHaveCount(0)
 
   await cierra(ana, beto, caro)

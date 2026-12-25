@@ -17,6 +17,7 @@ export const ANCHA = { width: 1280, height: 800 }
 export const FRIO = { timeout: 75_000 }
 
 export const SIN_RECETAS = 'Todavía no hay recetas.'
+export const BUSCADOR_SIN_RECETAS = 'Todavía no hay recetas. Escribí un nombre para crear la primera.'
 
 export interface Dia { anio: number; mes: number; dia: number }
 export const dia = (anio: number, mes: number, d: number): Dia => ({ anio, mes, dia: d })
@@ -85,10 +86,11 @@ export function botonDelDia(p: Page, d: number): Locator {
   return p.locator('.lista-de-dias li').nth(d - 1).locator('button.dia')
 }
 
-/** El día se ve entero: debajo del título fijo del mes y sobre el borde de la pantalla. */
+/** El día se ve entero: debajo de lo fijo de arriba (título del mes y pista) y sobre el borde de la pantalla. */
 export async function estaEntero(p: Page, d: number): Promise<boolean> {
   const caja = await botonDelDia(p, d).boundingBox()
-  const titulo = await p.locator('.mes-encabezado').boundingBox()
+  // La parte fija de arriba es el título del mes con la pista (si hay), no solo el título.
+  const titulo = await p.locator('.mes-cabecera').boundingBox()
   const alto = p.viewportSize()!.height
   return !!caja && !!titulo && caja.y >= titulo.y + titulo.height - 1 && caja.y + caja.height <= alto
 }

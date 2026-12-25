@@ -33,7 +33,8 @@ export const listaDeRecetas = (p: Page) => p.locator('ul.recetas li')
 export async function verLaLista(p: Page, nombres: string[], opciones?: { timeout: number }): Promise<void> {
   await expect(listaDeRecetas(p)).toHaveText(nombres, opciones)
 }
-export const mas = (p: Page) => p.getByRole('button', { name: '+', exact: true })
+export const mas = (p: Page) => p.getByRole('button', { name: 'Agregar receta', exact: true })
+export const RECETAS_SIN_NINGUNA = 'Todavía no hay recetas. Tocá + para agregar la primera.'
 
 // ---------- formulario ----------
 export interface Fila { nombre?: string; cantidad?: string; unidad?: string }

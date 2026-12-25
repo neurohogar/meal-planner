@@ -9,7 +9,8 @@ import { abre, completa, guardaYVe, tocaEditar, tocaPestana, type Datos, type Fi
 export { anaYBetoEnCasa, cierra, ANCHA, ANGOSTA, FRIO, dia } from './calendario-ayuda'
 export { dejaPasar } from './recetas-ayuda'
 
-export const NADA = 'No hay nada para comprar en estas fechas.'
+export const NADA = 'No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.'
+export const SIN_INGREDIENTES = 'Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.'
 export const FECHAS_AL_REVES = 'La fecha de fin no puede ser anterior a la de inicio.'
 
 /** Un día de diciembre de 2026 (salvo que se diga otro mes o año). */
@@ -149,6 +150,11 @@ export async function verLista(p: Page, esperados: string[], opciones?: { timeou
 
 export async function verNada(p: Page): Promise<void> {
   await expect(seccion(p).getByTestId('mensaje-de-compras')).toHaveText(NADA)
+  await expect(items(p)).toHaveCount(0)
+}
+
+export async function verSinIngredientes(p: Page): Promise<void> {
+  await expect(seccion(p).getByTestId('mensaje-de-compras')).toHaveText(SIN_INGREDIENTES)
   await expect(items(p)).toHaveCount(0)
 }
 

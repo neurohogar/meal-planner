@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { ACCION_FALLIDA, abreYEntra, aviso_borrado, confirma, confirmacion, creaGrupo, limpiarLaBase, verSinGrupo } from './ayuda'
 import {
   ANCHA, FRIO, FECHAS_AL_REVES, abreCompras, agrega, anaCreaCasa, anaYBetoEnCasa, cambiaElReloj, cierra, d, dejaPasar, destilda, edita,
-  eligeFechas, fechasDelRango, personas, quita, receta, seccion, sinAvisosEnCompras, tilda, tocaRango, verElegido, verFechas, verLista, verNada,
+  eligeFechas, fechasDelRango, personas, quita, receta, seccion, sinAvisosEnCompras, tilda, tocaRango, verElegido, verFechas, verLista, verNada, verSinIngredientes,
 } from './compras-ayuda'
 import { abreLaListaDeRecetas, celularConReloj, tituloDelMes, verMes } from './calendario-ayuda'
 import { barraDePestanas } from './ayuda'
@@ -189,7 +189,7 @@ test('Flujo 3: qué entra en la lista', async ({ browser }) => {
   // 3
   await agrega(p, d(17), 'almuerzo', 'Agua')
   await abreCompras(p)
-  await verNada(p)
+  await verSinIngredientes(p)
 
   // 4
   await agrega(p, d(14), 'almuerzo', 'Tarta de zapallo')

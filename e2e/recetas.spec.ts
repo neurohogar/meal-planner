@@ -5,7 +5,7 @@ import {
   ERROR_NOMBRE_VACIO, ERROR_NOTA_LARGA, ERROR_PORCIONES, ERROR_UNIDAD_LARGA, FRIO, OTRO_MIEMBRO, RECETA_BORRADA,
   abre, agregaReceta, agregaYVuelve, anaYBetoEnCasa, aseguraFilas, avisoOtroMiembro, borra, buscador, tocaPestana, campoCarbos, campoNombre,
   campoNota, campoPorciones, cancelarForm, cargaAlFinal, cierra, completa, dejaPasar, descarta, editaDesdeLaLista, encabezado,
-  filas, guardaYVe, indiceDeFila, guardar, ingCantidad, ingNombre, ingUnidad, ingredientes, letras, listaDeRecetas, llenaFila, mas, noHayCon,
+  filas, guardaYVe, indiceDeFila, guardar, ingCantidad, ingNombre, ingUnidad, ingredientes, letras, listaDeRecetas, llenaFila, mas, noHayCon, RECETAS_SIN_NINGUNA,
   notaVista, preguntaBorrar, quitaFila, sugerenciasDe, tocaEditar, verFilasEscritas, verLaLista, verReceta, verSugerencias, volver, yaHay,
 } from './recetas-ayuda'
 
@@ -34,8 +34,9 @@ test('Flujo 1: la pestaña Recetas y el encabezado', async ({ browser }) => {
   // 4
   await tocaPestana(ana.page, 'Recetas')
   await expect(buscador(ana.page)).toBeVisible()
-  await expect(ana.page.getByText('Todavía no hay recetas.')).toBeVisible()
+  await expect(ana.page.getByText(RECETAS_SIN_NINGUNA, { exact: true })).toBeVisible()
   await expect(mas(ana.page)).toBeVisible()
+  await expect(mas(ana.page)).toHaveText('+')
 
   // 5
   await ana.page.locator('header.encabezado').getByRole('button', { name: 'Casa', exact: true }).click()
@@ -58,7 +59,7 @@ test('Flujo 1: la pestaña Recetas y el encabezado', async ({ browser }) => {
   await expect(beto.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
   await tocaPestana(beto.page, 'Recetas')
   await expect(buscador(beto.page)).toBeVisible()
-  await expect(beto.page.getByText('Todavía no hay recetas.')).toBeVisible()
+  await expect(beto.page.getByText(RECETAS_SIN_NINGUNA, { exact: true })).toBeVisible()
 
   // 8
   const otra = await ana.contexto.newPage()
@@ -615,9 +616,10 @@ test('Flujo 10: quien no es del grupo', async ({ browser }) => {
   await expect(caro.page.getByRole('heading', { name: /^[A-Z][a-z]+ \d{4}$/, level: 2 })).toBeVisible()
   await tocaPestana(caro.page, 'Recetas')
   await expect(buscador(caro.page)).toBeVisible()
-  await expect(caro.page.getByText('Todavía no hay recetas.')).toBeVisible()
+  await expect(caro.page.getByText(RECETAS_SIN_NINGUNA, { exact: true })).toBeVisible()
   await buscador(caro.page).fill('limo')
   await expect(caro.page.getByText('Limonada')).toHaveCount(0)
+  await expect(caro.page.getByText(RECETAS_SIN_NINGUNA, { exact: true })).toBeVisible()
 
   // 3
   await abreYEntra(dani.page, 'Dani')

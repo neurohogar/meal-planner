@@ -25,7 +25,7 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
   // 4
   await entra(celu.page, 'Beto')
   await verSinGrupo(celu.page)
-  await expect(celu.page.getByText('Casa')).toHaveCount(0)
+  await expect(celu.page.getByText(/Casa/)).toHaveCount(0)
   await expect(celu.page.getByText('Ana')).toHaveCount(0)
   await expect(celu.page.getByTestId('link')).toHaveCount(0)
   await expect(celu.page.locator('.miembros')).toHaveCount(0)
@@ -33,7 +33,7 @@ test('Flujo 8: cerrar sesión', async ({ browser }) => {
   // 5
   await celu.page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(celu.page.getByRole('button', { name: 'Entrar con Google' })).toBeVisible()
-  await expect(celu.page.getByText('Casa')).toHaveCount(0)
+  await expect(celu.page.getByText(/Casa/)).toHaveCount(0)
 
   // 6
   await entra(celu.page, 'Ana')
