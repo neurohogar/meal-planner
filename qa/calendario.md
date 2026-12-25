@@ -55,6 +55,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 4. Ana desplaza hacia abajo hasta el final: el último es «Jueves 31». Hay 31 días, cada uno con el nombre del día de la semana y su número, aunque no tengan comidas.
 5. Ana toca ◀ diez veces: ve «Febrero 2026», del «Domingo 1» al «Sábado 28», 28 días, sin ningún día marcado.
 6. Ana cambia el reloj a 30 de agosto de 2026 y recarga: ve «Agosto 2026». Sin desplazar, «Domingo 30» está a la vista y marcado. El primer día de la lista es «Sábado 1» y el último, «Lunes 31».
+7. Ana crea «Casa», agrega la receta «Tortilla» y recarga: ve «Diciembre 2026». Desplaza la lista un poco, toca «Domingo 20» y toca «Volver»: la lista queda en el mismo lugar en que estaba al tocar «Domingo 20», sin saltar a «Jueves 17».
 
 ## Flujo 4: la grilla en pantalla ancha
 

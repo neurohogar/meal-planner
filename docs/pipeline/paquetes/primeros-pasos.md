@@ -76,7 +76,7 @@ Solo en QA, porque en Gherkin no aporta o solo se ve en el navegador:
 - S8: grupo-sin-recetas «grupo-sin-recetas 3»; QA primeros-pasos flujo 6
 - S9: grupo-sin-recetas «grupo-sin-recetas 4»; QA primeros-pasos flujo 5
 - S10: grupo-sin-recetas «grupo-sin-recetas 5»; QA primeros-pasos flujo 7
-- S11: grupo-sin-recetas «grupo-sin-recetas 2, grupo-sin-recetas 5»; QA primeros-pasos flujos 3 y 7
+- S11: grupo-sin-recetas «grupo-sin-recetas 2, grupo-sin-recetas 5»; QA primeros-pasos flujos 3 y 7 (y flujo 3, pasos 8 y 9: la pista que llega tarde no tapa hoy ni mueve a quien ya se movió); QA calendario flujo 3, paso 7 (al volver de un día, la lista queda donde estaba)
 - S12: grupo-sin-recetas (ningún escenario: el texto del campo solo se ve en el navegador); cambios-sin-conexion «cambios-sin-conexion 1»; QA primeros-pasos flujos 4 y 7
 - S13: agregar-a-una-comida «agregar-a-una-comida 4, agregar-a-una-comida 5»; crear-desde-el-buscador «crear-desde-el-buscador 1, crear-desde-el-buscador 3»; grupo-sin-recetas «grupo-sin-recetas 3, grupo-sin-recetas 4»; QA primeros-pasos flujo 4
 - S14: lista-de-compras «lista-de-compras 4»; rango «rango 4»; QA primeros-pasos flujo 8

@@ -137,7 +137,9 @@ async function pistaYHoyJuntos(p: Page): Promise<void> {
   const ch = (await hoy.boundingBox())!
   expect(cp.y, 'la pista está dentro de la pantalla').toBeGreaterThanOrEqual(0)
   expect(ch.y + ch.height, `hoy no se sale por abajo (${v.width} px)`).toBeLessThanOrEqual(v.height)
+  const fija = (await p.locator('.mes-cabecera').boundingBox())!
   expect(ch.y, 'hoy empieza debajo de la pista').toBeGreaterThanOrEqual(cp.y + cp.height - 1)
+  expect(ch.y, 'hoy no queda tapado por la parte fija de arriba (título y pista)').toBeGreaterThanOrEqual(fija.y + fija.height - 1)
   expect(cp.x + cp.width, 'la pista no se sale por la derecha').toBeLessThanOrEqual(v.width + 0.5)
   await sinNadaEncima(pista, 'la pista')
   await sinNadaEncima(hoy.locator('.nombre-del-dia, .numero').first(), 'el día de hoy')
@@ -320,6 +322,7 @@ test('Flujo 3: la pista del grupo y «Elegir la primera comida»', async ({ brow
   await p.reload()
   await verMes(p, 'Diciembre 2026')
   await verPistaDelCalendario(p)
+  await pistaYHoyJuntos(p)
   await abreElGrupoDesdeElEncabezado(p, 'Casa')
   await verPistaDelGrupo(p)
   await botonPrimeraComida(p).click()
@@ -364,6 +367,36 @@ test('Flujo 3: la pista del grupo y «Elegir la primera comida»', async ({ brow
 
   await cierra(ana, beto)
 })
+
+// Flujo 3, pasos 8 y 9: la pista llega después de que la lista arrancó en hoy.
+for (const corrida of [false, true]) {
+  test(`Flujo 3: la pista llega tarde${corrida ? ' y la lista ya se corrió arriba' : ''}`, async ({ browser }) => {
+    const ana = await celularConReloj(browser)
+    await abreYEntra(ana.page, 'Ana')
+    await creaGrupo(ana.page, 'Casa')
+    // Otro navegador, sin nada guardado, con las recetas lentas (3 s).
+    const otro = await celularConReloj(browser)
+    const p = otro.page
+    await otro.contexto.route(/\/rest\/v1\/recetas(\?|$)/, async (r) => {
+      await new Promise((resolver) => setTimeout(resolver, 3000))
+      await r.fallback().catch(() => undefined)
+    })
+    await abreYEntra(p, 'Ana')
+    await verMes(p, 'Diciembre 2026')
+    await expect(pistaDelCalendario(p)).toHaveCount(0)
+    await expect(p.locator('button.dia[aria-current="date"]')).toBeVisible()
+    if (corrida) await p.evaluate(() => window.scrollTo(0, 0))
+    await verPistaDelCalendario(p)
+    // Que la lista termine de reacomodarse.
+    await p.waitForTimeout(500)
+    if (corrida) {
+      expect(await p.evaluate(() => window.scrollY), 'la lista sigue arriba de todo').toBe(0)
+    } else {
+      await pistaYHoyJuntos(p)
+    }
+    await cierra(ana, otro)
+  })
+}
 
 // ======================================================================
 // Flujo 4: Recetas y el buscador del día, sin recetas y con recetas

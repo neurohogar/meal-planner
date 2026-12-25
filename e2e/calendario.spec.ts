@@ -932,3 +932,28 @@ test('Flujo 14: si falla, no cambia nada', async ({ browser }) => {
 
   await cierra(ana, beto)
 })
+
+test('Flujo 3, paso 7: al volver de un día, la lista queda donde estaba', async ({ browser }) => {
+  const ana = await celularConReloj(browser)
+  const p = ana.page
+  await abreYEntra(p, 'Ana')
+  await creaGrupo(p, 'Casa')
+  await agregaRecetaYVuelveAlCalendario(p, 'Tortilla')
+  await p.reload()
+  await verMes(p, 'Diciembre 2026')
+  await verMarcado(p, 17)
+  await p.evaluate(() => window.scrollBy(0, 13))
+  // La posición en el instante de tocar el día.
+  await p.evaluate(() => {
+    document.addEventListener('click', (e) => { if ((e.target as Element).closest('button.dia')) (window as unknown as { __alTocar: number }).__alTocar = window.scrollY }, true)
+  })
+  await botonDelDia(p, 20).click()
+  await expect(detalle(p).getByRole('heading', { name: 'Domingo 20 de diciembre', level: 2 })).toBeVisible()
+  const alTocar = await p.evaluate(() => (window as unknown as { __alTocar: number }).__alTocar)
+  expect(alTocar).toBeGreaterThan(0)
+  await volverAtras(p).click()
+  await verMes(p, 'Diciembre 2026')
+  await p.waitForTimeout(500)
+  expect(await p.evaluate(() => window.scrollY), 'la misma posición que al tocar el día').toBe(alTocar)
+  await cierra(ana)
+})

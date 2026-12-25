@@ -53,6 +53,8 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa. La app 
 5. Ana recarga. Ve la pestaña Calendario en «Diciembre 2026» con la pista del calendario. Toca el botón «Casa» del encabezado: ve la pista del grupo. Toca «Elegir la primera comida»: ve «Diciembre 2026».
 6. Ana agranda la ventana a pantalla ancha. En la pestaña Calendario, la pista del calendario está arriba de la grilla de semanas. Toca ▶: en «Enero 2027» la pista sigue arriba de la grilla. En la pantalla del grupo, la pista del grupo está arriba de la lista de miembros. Vuelve a pantalla angosta.
 7. Ana copia el link. Beto entra y lo abre: ve la pantalla de «Casa» con la pista del grupo. Beto recarga y toca el botón «Casa» del encabezado: ve la pista del grupo. Toca «Elegir la primera comida»: ve la pestaña Calendario en «Diciembre 2026», con la pista del calendario.
+8. Ana entra en otro navegador, con las recetas lentas (cada pedido de recetas tarda 3 segundos) y sin nada guardado de la app, y abre la app: ve «Diciembre 2026» con «Jueves 17» a la vista. Todavía no hay pista. Cuando aparece la pista del calendario, «Jueves 17» se ve entero, debajo de la parte fija de arriba (el título del mes y la pista), sin que nada lo tape.
+9. Igual que el paso 8, pero antes de que llegue la pista Ana desplaza la lista hasta arriba de todo. Cuando aparece la pista, la lista sigue arriba de todo: no se la mueve.
 
 ## Flujo 4: Recetas y el buscador del día, sin recetas y con recetas
 
