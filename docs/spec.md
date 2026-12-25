@@ -2,16 +2,16 @@
 
 ## Summary
 
-Menú es una app web instalable (PWA) para que un grupo de personas cargue recetas, arme el menú del mes y saque la lista de compras. Cada persona entra con su cuenta de Google y pertenece a un solo grupo; solo ve y modifica lo de su grupo. Esta versión cubre entrar, crear un grupo, invitar con un link, ver los miembros, sacar a alguien, salir y borrar, las recetas del grupo y el calendario del mes. Compras y uso sin conexión se agregan en las próximas features, en sus propias secciones. La app no tiene reglas ni avisos sobre las comidas: los carbohidratos son solo un dato.
+Menú es una app web instalable (PWA) para que un grupo de personas cargue recetas, arme el menú del mes y saque la lista de compras. Cada persona entra con su cuenta de Google y pertenece a un solo grupo; solo ve y modifica lo de su grupo. Esta versión cubre entrar, crear un grupo, invitar con un link, ver los miembros, sacar a alguien, salir y borrar, las recetas del grupo, el calendario del mes, la lista de compras y el uso sin conexión (ver lo último que se cargó y tildar en Compras), con la instalación como app. La app no tiene reglas ni avisos sobre las comidas: los carbohidratos son solo un dato.
 
 ## Domain Rules
 
 ### 1. Entrar
 
 - Se entra solo con el botón «Entrar con Google», y puede entrar cualquier cuenta de Google, sin aprobación previa.
-- La sesión queda abierta hasta que la persona toca «Cerrar sesión».
-- «Cerrar sesión» vale solo para ese dispositivo, no saca a la persona de su grupo y nunca borra el grupo, aunque sea la última persona. Al volver a entrar ve el mismo grupo.
-- Si se cancela o falla la entrada con Google, se vuelve a la pantalla de entrada con un aviso y se puede reintentar sin perder la invitación que se estaba abriendo. Si falla cualquier otra acción, se avisa y no cambia nada.
+- La sesión queda abierta hasta que la persona toca «Cerrar sesión», también cuando no hay conexión (sección 10).
+- «Cerrar sesión» vale solo para ese dispositivo, no saca a la persona de su grupo y nunca borra el grupo, aunque sea la última persona. Al volver a entrar ve el mismo grupo. Lo que la app guardó en ese dispositivo se borra al cerrar sesión (sección 10).
+- Si se cancela o falla la entrada con Google, se vuelve a la pantalla de entrada con un aviso y se puede reintentar sin perder la invitación que se estaba abriendo. Si falla cualquier otra acción, se avisa y no cambia nada; la excepción son los tildes de Compras que no se pudieron guardar por falta de conexión (sección 10).
 
 Ejemplo: Ana abre el link de «Casa», todavía no entró, toca «Entrar con Google» y cancela. Ve la pantalla de entrada con un aviso; toca de nuevo «Entrar con Google», entra y queda unida a «Casa».
 
@@ -52,7 +52,7 @@ Ejemplo: Beto está en «Casa» con Ana. Abre el link de «Oficina». Ve «Vas a
 - El botón «Sacar» aparece junto a cada uno de los demás miembros, y lo ve solo quien tiene el permiso. Quien tiene el permiso, para irse, usa «Salir del grupo».
 - «Sacar» pide confirmación: «¿Sacar a «N» del grupo? Se genera un link de invitación nuevo y el anterior deja de servir. «N» solo puede volver si alguien le pasa el link nuevo.»
 - Al sacar a alguien se genera un link nuevo y el anterior deja de servir. No hay lista de bloqueados: la persona sacada puede volver con el link nuevo si alguien se lo pasa.
-- La persona sacada pierde el acceso en el momento. Si tiene la app abierta, pasa sin recargar a la pantalla de quien no tiene grupo con el aviso «Ya no estás en el grupo «X».»; si no, ve esa pantalla, sin el aviso, la próxima vez que entra. Lo que había cargado queda en el grupo.
+- La persona sacada pierde el acceso en el momento. Si tiene la app abierta, pasa sin recargar a la pantalla de quien no tiene grupo con el aviso «Ya no estás en el grupo «X».»; si no, ve esa pantalla, sin el aviso, la próxima vez que entra. Lo que había cargado queda en el grupo. Si estaba sin conexión, se entera cuando vuelve la conexión (sección 10).
 - Cuando quien tiene el permiso se va del grupo (sale o se pasa a otro) y quedan otros miembros, el permiso pasa solo a quien lleva más tiempo en el grupo. Si quien creó el grupo vuelve, entra como un miembro más.
 
 Ejemplo: «Casa» tiene a Ana (creó el grupo), Beto y Caro, en ese orden de llegada. Ana sale: el permiso pasa a Beto. Si Ana vuelve con un link, queda tercera y sin permiso.
@@ -120,7 +120,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 
 - «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».
 - «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros.
-- Si falla agregar, editar o borrar, se avisa y no cambia nada.
+- Si falla agregar, editar o borrar, se avisa y no cambia nada. Sin conexión no se pueden agregar, editar ni borrar recetas (sección 10).
 - Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Una receta abierta sin editar se actualiza entera.
 
 **Formulario abierto cuando otro miembro guarda la misma receta**
@@ -154,7 +154,7 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 - Las recetas de una comida se muestran en el orden en que se agregaron; la nueva va al final. No se reordenan.
 - La misma receta puede estar en cualquier cantidad de días y comidas, sin avisos ni límites, pero no dos veces en la misma comida.
 - Los días pasados se ven y se cambian igual que los futuros.
-- Si falla agregar, quitar o cambiar las personas, se avisa y no cambia nada.
+- Si falla agregar, quitar o cambiar las personas, se avisa y no cambia nada. Sin conexión no se pueden hacer esos cambios (sección 10).
 - El calendario muestra el nombre actual de cada receta: si se edita, el nuevo nombre aparece en todos sus días. Si se borra, se quita de todos sus días (sección 7).
 - Si el grupo se borra (sección 6), sus días se borran con él. Si una persona sale, los días quedan para los demás.
 - La receta abierta no muestra en qué días está.
@@ -249,16 +249,75 @@ Ejemplo: «Pechuga de pollo 400 g» en una receta que rinde 4, en una comida de 
 **Los tildes**
 
 - Los tildes se guardan por grupo, rango (fecha de inicio y de fin) e ítem (nombre y unidad, comparados como en «Qué entra en la lista»). Un tilde vale solo para ese rango exacto: lo tildado en «Esta semana» no aparece tildado en «Este mes» ni en «Semana que viene»; «Elegir fechas» con las mismas fechas que «Esta semana» muestra los mismos tildes; y cuando empieza otra semana, «Esta semana» es otro rango y arranca sin tildes.
-- Tildar y destildar se guarda al tocar, sin botón «Guardar». Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo, vuelve a su lugar entre los pendientes. Si falla, se avisa y no cambia nada. Si dos miembros tildan o destildan a la vez el mismo ítem, queda el último que se guardó.
+- Tildar y destildar se guarda al tocar, sin botón «Guardar». Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo, vuelve a su lugar entre los pendientes. Si el tilde llega y es rechazado, se avisa «Algo falló y no se cambió nada. Probá de nuevo.» y el ítem vuelve a como estaba. Si no se pudo guardar por falta de conexión, no se avisa: queda para mandarse después, y sin conexión se puede tildar y destildar (sección 10). Si dos miembros tildan o destildan a la vez el mismo ítem, queda el último que se guardó.
 - Un tilde confirma lo que se veía: guarda la cantidad que se veía después del nombre, el número ya redondeado junto con el «y más». Si esa cantidad cambia por cualquier causa (agregar o quitar recetas de una comida, cambiar Personas o Porciones, editar los ingredientes de una receta), el ítem se destilda y aparece sin tildar con la cantidad nueva, aunque el cambio lo haya hecho quien lo tildó y aunque la cantidad baje; aparecer o desaparecer «y más» también cuenta. Al destildarse no sale ningún aviso. Volver después a la cantidad anterior no lo vuelve a tildar.
 - Si lo que se ve no cambia (por ejemplo, se cambió solo una mayúscula del nombre, o un ajuste que redondeado da lo mismo), el tilde queda. Un ítem sin cantidad («Ajo») queda tildado mientras se siga viendo sin cantidad; si otra receta le agrega cantidad y pasa a verse «Ajo 1 y más», se destilda.
 - Un ítem que desaparece de la lista y vuelve en el mismo rango vuelve tildado solo si se ve con la misma cantidad que cuando se tildó.
 
 **Cambios de otro miembro**
 
-- Los tildes de otro miembro y los cambios del calendario (agregar o quitar recetas de un día, cambiar las personas) y de las recetas (editar o borrar) que cambian la lista aparecen sin recargar.
+- Los tildes de otro miembro y los cambios del calendario (agregar o quitar recetas de un día, cambiar las personas) y de las recetas (editar o borrar) que cambian la lista aparecen sin recargar. Sin conexión aparecen cuando vuelve (sección 10).
 
 Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «Del 13 al 19 de diciembre» y «Este mes», «Del 1 al 31 de diciembre». «Huevos 2» en una receta y «Huevos» sin cantidad en otra dan «Huevos 2 y más». Ana tilda «Huevos 2 y más»; después Beto agrega al almuerzo del sábado otra receta con «Huevos 3»: «Huevos 5 y más» aparece sin tildar. Ana tilda «Cebolla 300 g» en «Esta semana»; en «Este mes» ese ítem sigue sin tildar.
+
+### 10. Sin conexión e instalación
+
+- La app está «sin conexión» cuando el dispositivo dice que no tiene conexión o cuando no puede leer los datos. Una conexión lenta no cuenta: mientras se espera, se ve lo guardado, y lo que se manda espera la respuesta con los botones bloqueados, sin darlo por fallido antes de tiempo. Si la señal va y viene y algo no se pudo guardar, sigue la regla de siempre: se avisa y no cambia nada (sección 1), salvo los tildes (más abajo).
+- Sin conexión la app se abre y funciona igual en la app instalada y en una pestaña del navegador, en cualquier dispositivo donde se haya abierto antes con conexión.
+
+**Qué se guarda en el dispositivo**
+
+- Se guarda lo último que la app recibió del grupo, incluidos los cambios de otro miembro que llegaron sin recargar: las recetas, los días del calendario, la lista de compras con sus tildes y la pantalla del grupo (nombre, miembros y link). Se guarda por persona y grupo, y no vence mientras la sesión siga abierta.
+- Cada vez que la app tiene conexión guarda, aunque no se hayan abierto: todas las recetas; los días del mes de hoy y del siguiente; los días que falten para completar «Esta semana» y «Semana que viene» (secciones 8 y 9); y los tildes de todos los rangos cuyos días estén guardados. Además conserva los otros meses que se miraron, tal como se recibieron.
+- Un día está guardado cuando la app recibió su contenido, aunque no tenga comidas. Un mes está disponible sin conexión solo si todos sus días están guardados; un rango de Compras, solo si todos sus días lo están.
+- Al abrir la app con conexión, si hay algo guardado se ve enseguida, sin «Cargando…», y se actualiza sin recargar ni avisar cuando llegan los datos.
+- Una versión nueva de la app se baja sola y se usa la próxima vez que se abre, sin aviso ni botón; nunca recarga la app mientras se usa. Lo guardado se conserva al cambiar de versión.
+
+**Qué se ve sin conexión**
+
+- Todo lo que es mirar funciona sobre lo guardado: cambiar de pestaña, navegar el mes con ◀ y ▶, abrir un día y una receta, el buscador de recetas y sus sugerencias, elegir el rango de Compras y copiar el link de invitación. «Hoy» sigue siendo la fecha del dispositivo (sección 8).
+- Un mes que no está disponible muestra su título con ◀ y ▶ y, en lugar de los días, «Sin conexión no se puede ver este mes.».
+- Un rango de Compras que no está disponible muestra, en lugar de la lista, «Sin conexión no se puede ver la lista de estas fechas.». Si la fecha de fin es anterior a la de inicio, se avisa lo de la sección 9 y no se muestra lista.
+- Si la foto de Google de un miembro no está disponible, se ve la inicial del nombre (sección 3).
+- Copiar un link que mientras tanto se reemplazó es inofensivo: quien lo abre ve «Este link de invitación ya no sirve. Pedí uno nuevo.» (sección 4).
+
+**El aviso**
+
+- Quien tiene grupo ve arriba, debajo del encabezado, en todas las pantallas y mientras dure la falta de conexión: «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.». No dice de cuándo es lo que se ve.
+- En las pantallas de entrada y sin grupo no hay aviso fijo: lo que se intente sin conexión falla con el aviso de siempre («No se pudo entrar. Probá de nuevo.» o «Algo falló y no se cambió nada. Probá de nuevo.»).
+- Si al abrir sin conexión no hay nada guardado de la persona, se ve solo el aviso hasta que vuelva la conexión. Si nunca entró en ese dispositivo, se ve la pantalla de entrada.
+
+**Qué se puede cambiar sin conexión**
+
+- Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, crear un grupo, «Nuevo link», «Sacar» y «Salir del grupo».
+- Un formulario que ya estaba abierto sigue abierto y se puede seguir escribiendo; «Guardar» se prende cuando vuelve la conexión.
+- «Cerrar sesión» cierra la sesión en ese dispositivo y borra lo guardado de la persona y su grupo.
+- Abrir un link de invitación sin conexión no cambia nada: quien tiene grupo ve lo que había con el aviso, y para usar el link tiene que abrirlo de nuevo con conexión. Quien no tiene sesión ve la pantalla de entrada y, si «Entrar con Google» falla, no pierde la invitación (sección 1).
+
+**Tildes sin conexión**
+
+- Tildar y destildar en Compras funciona sobre lo guardado, con las reglas de la sección 9. Se ve enseguida como cualquier tilde y queda guardado en el dispositivo aunque se cierre la app.
+- Los tildes pendientes se mandan cuando vuelve la conexión con la app abierta, o la próxima vez que se abre con conexión. De cada ítem de cada rango se manda solo lo último que se hizo.
+- Al mandarlos valen las reglas de la sección 9: si otro miembro tocó el mismo ítem mientras tanto, queda el último que se guardó, que es el que se manda; el tilde confirma la cantidad que se veía al tocar, así que si esa cantidad cambió, el ítem aparece sin tildar con la cantidad nueva.
+- Un tilde que no se pudo guardar por falta de conexión, aunque la app creyera tenerla, no avisa ninguna falla: queda pendiente. El aviso «Algo falló y no se cambió nada. Probá de nuevo.» sale solo cuando el tilde llega y es rechazado; ahí el ítem vuelve a como estaba.
+- Mientras estén pendientes, los demás miembros no los ven.
+
+**Cuándo se borra lo guardado**
+
+- Lo guardado del grupo se borra del dispositivo, antes de mostrar otra cosa, al cerrar sesión, al pasar a otro grupo con un link, cuando la app se entera de que sacaron a la persona (sección 5) o de que pasó a otro grupo desde otro dispositivo, y cuando la sesión ya no sirve. Otra cuenta que entra en el mismo dispositivo nunca ve lo de la anterior.
+- Los tildes pendientes se descartan sin aviso cuando se borra lo guardado. Nunca se mandan a otro grupo ni con otra cuenta.
+
+**Al volver la conexión**
+
+- El aviso desaparece y todo se actualiza sin recargar (Sincronización). Un formulario de receta abierto conserva lo escrito y se actualiza con las reglas de «Formulario abierto cuando otro miembro guarda la misma receta» (sección 7); si la receta se borró mientras tanto, sale «Esta receta se borró.».
+- Si sacaron a la persona mientras estaba sin conexión, sigue viendo lo guardado hasta que vuelva la conexión. Al volver se aplica la sección 5: con la app abierta pasa sin recargar a la pantalla sin grupo con «Ya no estás en el grupo «X».», y lo guardado se borra.
+- Si la sesión ya no sirve, se ve la pantalla de entrada y lo guardado se borra. Sin conexión la sesión sigue abierta.
+
+**Instalación**
+
+- La app no tiene botón propio para instalarla: se instala con la opción del navegador («Instalar» o «Agregar a pantalla de inicio»), y todo funciona igual sin instalarla.
+
+Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conexión. Quedan guardados todas las recetas, diciembre 2026 y enero 2027 completos, y los tildes de los rangos dentro de esos días. Sin conexión, Ana ve diciembre y enero; febrero 2027, si nunca lo miró, muestra «Sin conexión no se puede ver este mes.». En Compras, «Esta semana» («Del 13 al 19 de diciembre») y «Este mes» se ven, y «Elegir fechas» del 28 de diciembre al 3 de enero también. Del 30 de noviembre al 6 de diciembre muestra «Sin conexión no se puede ver la lista de estas fechas.», porque el 30 de noviembre no está guardado; si Ana había mirado noviembre con conexión, sí se ve. En el súper, sin conexión, Ana tilda «Huevos 2 y más» en «Esta semana»: lo ve tildado enseguida y, aunque el teléfono se bloquee y cierre la app, queda pendiente. Mientras tanto Beto agrega al almuerzo del sábado una receta con «Huevos 3». Cuando Ana abre la app con conexión, el tilde se manda, pero como confirmaba «Huevos 2 y más», «Huevos 5 y más» aparece sin tildar.
 
 ## Pantallas
 
@@ -271,6 +330,8 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «De
 | Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta; cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; se ve al abrir la app |
 | Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas.» o «No hay recetas con «texto».», y «Personas»; vuelve al mes |
 | Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay nada para comprar en estas fechas.» si no hay ítems; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app |
+| Aviso de sin conexión | Miembros del grupo | «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.», arriba, debajo del encabezado, en todas las pantallas, mientras dure la falta de conexión (sección 10) |
+| Mes o rango sin guardar | Miembros del grupo, sin conexión | En el calendario, el título del mes con ◀ y ▶ y «Sin conexión no se puede ver este mes.»; en Compras, «Sin conexión no se puede ver la lista de estas fechas.» (sección 10) |
 | Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+»; «Todavía no hay recetas.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
 | Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista, o al detalle del día si se abrió desde ahí, si la borró otro miembro |
 | Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |
@@ -283,8 +344,10 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026. «Esta semana» muestra «De
 - El calendario se actualiza sin recargar cuando otro miembro agrega o quita recetas de un día, cambia las personas de una comida, o edita o borra una receta, en el mes y en el detalle del día abierto (sección 8).
 - La lista de compras y sus tildes se actualizan sin recargar cuando otro miembro tilda o destilda, cambia el calendario (recetas de un día o personas) o edita o borra una receta que cambia la lista (sección 9).
 
+- Sin conexión no hay sincronización: lo que otro miembro cambia aparece cuando vuelve la conexión, sin recargar, y se mandan los tildes pendientes (sección 10).
+
 ## Aspecto y navegación
 
 - **Tema oscuro cálido**: la app usa fondo oscuro (`#161311`), superficies oscuras cálidas y alto contraste legible (sin fondo blanco que encandile), con `color-scheme: dark` y `theme-color` acorde para la PWA.
-- **Marca e íconos**: la app se llama «Menú» y muestra su logo vectorial de campana de cocina en el encabezado (legible incluso en tamaños chicos), junto con su favicon e íconos instalables de PWA (`manifest.webmanifest`).
+- **Marca e íconos**: la app se llama «Menú» y muestra su logo vectorial de campana de cocina en el encabezado (legible incluso en tamaños chicos), junto con su favicon e íconos instalables de PWA (`manifest.webmanifest`). La instalación y el uso sin conexión están en la sección 10.
 - **Navegación adaptable**: cuando la persona tiene grupo, el encabezado reúne la marca, la barra de navegación con las pestañas existentes y el botón del grupo (marcado como activo cuando se ve la pantalla del grupo). En pantalla angosta (`< 768px`) la barra de pestañas queda fija abajo; en pantalla ancha (`>= 768px`) queda integrada en el encabezado fijo arriba, sin barra inferior.

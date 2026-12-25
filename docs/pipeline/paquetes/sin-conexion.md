@@ -2,6 +2,50 @@
 
 ## Specs
 
+- S1 (§10): La app está «sin conexión» cuando el dispositivo dice que no tiene conexión o cuando no puede leer los datos. Una conexión lenta no cuenta: mientras se espera, se ve lo guardado, y lo que se manda espera la respuesta con los botones bloqueados, sin darlo por fallido antes de tiempo. Si la señal va y viene y algo no se pudo guardar, sigue la regla de siempre: se avisa y no cambia nada (sección 1), salvo los tildes (más abajo).
+- S2 (§10): Sin conexión la app se abre y funciona igual en la app instalada y en una pestaña del navegador, en cualquier dispositivo donde se haya abierto antes con conexión.
+- S3 (§10): Se guarda lo último que la app recibió del grupo, incluidos los cambios de otro miembro que llegaron sin recargar: las recetas, los días del calendario, la lista de compras con sus tildes y la pantalla del grupo (nombre, miembros y link). Se guarda por persona y grupo, y no vence mientras la sesión siga abierta.
+- S4 (§10): Cada vez que la app tiene conexión guarda, aunque no se hayan abierto: todas las recetas; los días del mes de hoy y del siguiente; los días que falten para completar «Esta semana» y «Semana que viene» (secciones 8 y 9); y los tildes de todos los rangos cuyos días estén guardados. Además conserva los otros meses que se miraron, tal como se recibieron.
+- S5 (§10): Un día está guardado cuando la app recibió su contenido, aunque no tenga comidas. Un mes está disponible sin conexión solo si todos sus días están guardados; un rango de Compras, solo si todos sus días lo están.
+- S6 (§10): Al abrir la app con conexión, si hay algo guardado se ve enseguida, sin «Cargando…», y se actualiza sin recargar ni avisar cuando llegan los datos.
+- S7 (§10): Una versión nueva de la app se baja sola y se usa la próxima vez que se abre, sin aviso ni botón; nunca recarga la app mientras se usa. Lo guardado se conserva al cambiar de versión.
+- S8 (§10): Todo lo que es mirar funciona sobre lo guardado: cambiar de pestaña, navegar el mes con ◀ y ▶, abrir un día y una receta, el buscador de recetas y sus sugerencias, elegir el rango de Compras y copiar el link de invitación. «Hoy» sigue siendo la fecha del dispositivo (sección 8).
+- S9 (§10): Un mes que no está disponible muestra su título con ◀ y ▶ y, en lugar de los días, «Sin conexión no se puede ver este mes.».
+- S10 (§10): Un rango de Compras que no está disponible muestra, en lugar de la lista, «Sin conexión no se puede ver la lista de estas fechas.». Si la fecha de fin es anterior a la de inicio, se avisa lo de la sección 9 y no se muestra lista.
+- S11 (§10): Si la foto de Google de un miembro no está disponible, se ve la inicial del nombre (sección 3).
+- S12 (§10): Copiar un link que mientras tanto se reemplazó es inofensivo: quien lo abre ve «Este link de invitación ya no sirve. Pedí uno nuevo.» (sección 4).
+- S13 (§10): Quien tiene grupo ve arriba, debajo del encabezado, en todas las pantallas y mientras dure la falta de conexión: «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.». No dice de cuándo es lo que se ve.
+- S14 (§10): En las pantallas de entrada y sin grupo no hay aviso fijo: lo que se intente sin conexión falla con el aviso de siempre («No se pudo entrar. Probá de nuevo.» o «Algo falló y no se cambió nada. Probá de nuevo.»).
+- S15 (§10): Si al abrir sin conexión no hay nada guardado de la persona, se ve solo el aviso hasta que vuelva la conexión. Si nunca entró en ese dispositivo, se ve la pantalla de entrada.
+- S16 (§10): Solo se puede tildar y destildar en Compras, y «Cerrar sesión». Los demás botones y campos que cambian algo se ven apagados: agregar, editar y borrar recetas, agregar o quitar recetas de un día (incluido «Crear «texto»»), cambiar Personas, crear un grupo, «Nuevo link», «Sacar» y «Salir del grupo».
+- S17 (§10): Un formulario que ya estaba abierto sigue abierto y se puede seguir escribiendo; «Guardar» se prende cuando vuelve la conexión.
+- S18 (§10): «Cerrar sesión» cierra la sesión en ese dispositivo y borra lo guardado de la persona y su grupo.
+- S19 (§10): Abrir un link de invitación sin conexión no cambia nada: quien tiene grupo ve lo que había con el aviso, y para usar el link tiene que abrirlo de nuevo con conexión. Quien no tiene sesión ve la pantalla de entrada y, si «Entrar con Google» falla, no pierde la invitación (sección 1).
+- S20 (§10): Tildar y destildar en Compras funciona sobre lo guardado, con las reglas de la sección 9. Se ve enseguida como cualquier tilde y queda guardado en el dispositivo aunque se cierre la app.
+- S21 (§10): Los tildes pendientes se mandan cuando vuelve la conexión con la app abierta, o la próxima vez que se abre con conexión. De cada ítem de cada rango se manda solo lo último que se hizo.
+- S22 (§10): Al mandarlos valen las reglas de la sección 9: si otro miembro tocó el mismo ítem mientras tanto, queda el último que se guardó, que es el que se manda; el tilde confirma la cantidad que se veía al tocar, así que si esa cantidad cambió, el ítem aparece sin tildar con la cantidad nueva.
+- S23 (§10): Un tilde que no se pudo guardar por falta de conexión, aunque la app creyera tenerla, no avisa ninguna falla: queda pendiente. El aviso «Algo falló y no se cambió nada. Probá de nuevo.» sale solo cuando el tilde llega y es rechazado; ahí el ítem vuelve a como estaba.
+- S24 (§10): Mientras estén pendientes, los demás miembros no los ven.
+- S25 (§10): Lo guardado del grupo se borra del dispositivo, antes de mostrar otra cosa, al cerrar sesión, al pasar a otro grupo con un link, cuando la app se entera de que sacaron a la persona (sección 5) o de que pasó a otro grupo desde otro dispositivo, y cuando la sesión ya no sirve. Otra cuenta que entra en el mismo dispositivo nunca ve lo de la anterior.
+- S26 (§10): Los tildes pendientes se descartan sin aviso cuando se borra lo guardado. Nunca se mandan a otro grupo ni con otra cuenta.
+- S27 (§10): El aviso desaparece y todo se actualiza sin recargar (Sincronización). Un formulario de receta abierto conserva lo escrito y se actualiza con las reglas de «Formulario abierto cuando otro miembro guarda la misma receta» (sección 7); si la receta se borró mientras tanto, sale «Esta receta se borró.».
+- S28 (§10): Si sacaron a la persona mientras estaba sin conexión, sigue viendo lo guardado hasta que vuelva la conexión. Al volver se aplica la sección 5: con la app abierta pasa sin recargar a la pantalla sin grupo con «Ya no estás en el grupo «X».», y lo guardado se borra.
+- S29 (§10): Si la sesión ya no sirve, se ve la pantalla de entrada y lo guardado se borra. Sin conexión la sesión sigue abierta.
+- S30 (§10): La app no tiene botón propio para instalarla: se instala con la opción del navegador («Instalar» o «Agregar a pantalla de inicio»), y todo funciona igual sin instalarla.
+- S31 (§10): Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conexión. Quedan guardados todas las recetas, diciembre 2026 y enero 2027 completos, y los tildes de los rangos dentro de esos días. Sin conexión, Ana ve diciembre y enero; febrero 2027, si nunca lo miró, muestra «Sin conexión no se puede ver este mes.». En Compras, «Esta semana» («Del 13 al 19 de diciembre») y «Este mes» se ven, y «Elegir fechas» del 28 de diciembre al 3 de enero también. Del 30 de noviembre al 6 de diciembre muestra «Sin conexión no se puede ver la lista de estas fechas.», porque el 30 de noviembre no está guardado; si Ana había mirado noviembre con conexión, sí se ve. En el súper, sin conexión, Ana tilda «Huevos 2 y más» en «Esta semana»: lo ve tildado enseguida y, aunque el teléfono se bloquee y cierre la app, queda pendiente. Mientras tanto Beto agrega al almuerzo del sábado una receta con «Huevos 3». Cuando Ana abre la app con conexión, el tilde se manda, pero como confirmaba «Huevos 2 y más», «Huevos 5 y más» aparece sin tildar.
+- S32 (§1): - La sesión queda abierta hasta que la persona toca «Cerrar sesión», también cuando no hay conexión (sección 10).
+- S33 (§1): Lo que la app guardó en ese dispositivo se borra al cerrar sesión (sección 10).
+- S34 (§1): Si falla cualquier otra acción, se avisa y no cambia nada; la excepción son los tildes de Compras que no se pudieron guardar por falta de conexión (sección 10).
+- S35 (§5): Si estaba sin conexión, se entera cuando vuelve la conexión (sección 10).
+- S36 (§7): Sin conexión no se pueden agregar, editar ni borrar recetas (sección 10).
+- S37 (§8): Sin conexión no se pueden hacer esos cambios (sección 10).
+- S38 (§9 Los tildes): Si el tilde llega y es rechazado, se avisa «Algo falló y no se cambió nada. Probá de nuevo.» y el ítem vuelve a como estaba. Si no se pudo guardar por falta de conexión, no se avisa: queda para mandarse después, y sin conexión se puede tildar y destildar (sección 10).
+- S39 (§9 Cambios de otro miembro): Sin conexión aparecen cuando vuelve (sección 10).
+- S40 (Pantallas): Aviso de sin conexión
+- S41 (Pantallas): Mes o rango sin guardar
+- S42 (Sincronización): - Sin conexión no hay sincronización: lo que otro miembro cambia aparece cuando vuelve la conexión, sin recargar, y se mandan los tildes pendientes (sección 10).
+- S43 (Resumen): la lista de compras y el uso sin conexión (ver lo último que se cargó y tildar en Compras), con la instalación como app.
+
 ## Decisions
 
 - D1 (2026-12-25, analyst): es la feature 5 de 5 (entrar-y-grupos D2). Cubre abrir la app sin internet y ver lo último que se cargó en solo lectura con un aviso de sin conexión, qué queda guardado en el dispositivo y cuándo se borra, y la instalación como app. La importación de `seed/` (ya hecha por un script aparte), la carga por el script de Claude y cargar las porciones de las recetas no son parte de esta feature. Porque así se dividió la app y el diseño aprobado define «Sin conexión» con esos alcances.
