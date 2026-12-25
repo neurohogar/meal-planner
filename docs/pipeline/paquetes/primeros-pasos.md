@@ -1,0 +1,44 @@
+# primeros-pasos
+
+## Specs
+
+## Decisions
+
+- D1 (2026-12-25, usuario), aprobado con «aprobado»: la pantalla de entrada muestra, arriba del botón «Entrar con Google», «Elegí qué comen en el mes y sacá la lista de compras.» (destacado) y «Compartilo con tu casa: todos ven y cambian el mismo menú.».
+- D2 (2026-12-25, usuario), aprobado con «aprobado»: la entrada con un link de invitación muestra, en lugar del texto de D1, «Te invitaron a un grupo de Menú.» (destacado) y «Entrá con Google para sumarte y ver las recetas, el calendario y las compras del grupo.». Nunca se nombra el grupo (§2).
+- D3 (2026-12-25, usuario), aprobado con «aprobado»: la pantalla del grupo recién creado muestra, arriba de los miembros, «El grupo ya está listo.» (destacado), «Empezá por elegir una comida, o pasale el link de invitación a quien quieras sumar.» y el botón «Elegir la primera comida», que abre el calendario. Aparece solo mientras el grupo no tiene recetas.
+- D4 (2026-12-25, usuario), aprobado con «aprobado»: el calendario muestra, arriba de los días, «Tocá un día para elegir el almuerzo y la cena.». Aparece solo mientras el grupo no tiene recetas.
+- D5 (2026-12-25, usuario), aprobado con «aprobado»: sin recetas, la pestaña Recetas muestra «Todavía no hay recetas. Tocá + para agregar la primera.» y el buscador del día «Todavía no hay recetas. Escribí un nombre para crear la primera.». Aparecen solo mientras el grupo no tiene recetas.
+- D6 (2026-12-25, usuario), aprobado con «aprobado»: el campo para agregar una receta a un día dice siempre «Buscar o crear receta» (antes «Agregar receta»).
+- D7 (2026-12-25, usuario), aprobado con «aprobado»: Compras sin ítems, siempre (no solo mientras el grupo no tiene recetas). Sin comidas elegidas en el rango: «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.». Con comidas pero sin ingredientes en sus recetas: «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.». Reemplazan a «No hay nada para comprar en estas fechas.».
+- D8 (2026-12-25, usuario), aprobado con «aprobado»: al compartir el link de la app (por ejemplo en WhatsApp) se ve el título «Menú», la descripción «Elegí qué comen en el mes, compartilo con tu casa y sacá la lista de compras.» y una imagen con el logo. No puede mostrar datos del grupo.
+- D9 (2026-12-25, usuario), aprobado con «aprobado»: arreglos sin texto visible. El botón «Volver» del día y de la receta no tiene el texto pegado al borde izquierdo; al tocar «Crear un grupo» el foco queda en el campo del nombre; el error del nombre del grupo queda asociado a su campo para los lectores de pantalla; el botón «+» de Recetas tiene el nombre accesible «Agregar receta».
+- D10 (2026-12-25, usuario): quedan afuera la dirección de Supabase que muestra la pantalla de Google y cualquier tutorial o pantalla extra.
+- D11 (2026-12-25, analyst): «el grupo no tiene recetas» se sabe recién cuando las recetas se leyeron o hay recetas guardadas en el dispositivo (§10). Mientras se están leyendo sin nada guardado no se muestra ninguna pista de D3, D4 ni D5: Recetas sigue mostrando «Cargando…» como hoy, y el calendario, el buscador del día y la pantalla del grupo no muestran la pista hasta saberlo. Porque mostrar «Todavía no hay recetas.» en un grupo que sí tiene sería falso.
+- D12 (2026-12-25, analyst): las pistas de D3, D4 y D5 desaparecen sin recargar cuando el grupo pasa a tener una receta, también si la agregó otro miembro, y vuelven si se borran todas. Porque la regla aprobada es «solo mientras el grupo no tiene recetas» y los cambios de recetas ya llegan sin recargar (Sincronización).
+- D13 (2026-12-25, analyst): en el buscador del día sin recetas, la pista de D5 se ve con el buscador vacío; con texto escrito se ve lo de siempre para una búsqueda sin resultados, «No hay recetas con «texto».» con «Crear «texto»» (§8). En la pestaña Recetas sin recetas, la pista de D5 se ve escriba o no algo en el buscador. Porque en el día escribir es el paso para crear y la pista ya se cumplió; en Recetas el paso es el «+», que sigue valiendo.
+- D14 (2026-12-25, analyst): «Elegir la primera comida» abre la pestaña Calendario igual que tocarla en la barra (el mes actual al abrir la app; el que se estaba mirando si ya se había navegado, §8). Porque es la misma pestaña y no hace falta otra regla.
+- D15 (2026-12-25, analyst): la pista del calendario (D4) se ve en cualquier mes mientras el grupo no tiene recetas, arriba de la grilla en pantalla ancha y de la lista en pantalla angosta. En un mes que muestra «Sin conexión no se puede ver este mes.» no hay días y no se ve la pista. Porque D4 la pone «arriba de los días».
+- D16 (2026-12-25, analyst): en Compras, una comida cuenta como «elegida» cuando tiene al menos una receta; una comida con solo Personas no cuenta. Sin ninguna comida con recetas en el rango sale el primer texto de D7; con comidas pero sin ningún ítem, el segundo. Con la fecha de fin anterior a la de inicio sale solo «La fecha de fin no puede ser anterior a la de inicio.», y en un rango sin guardar sin conexión, solo «Sin conexión no se puede ver la lista de estas fechas.» (§9, §10). Mientras se lee el rango se ve «Cargando…» como hoy. Porque una comida sin recetas no muestra nada en el mes (§8) y esos dos avisos ya reemplazan a la lista.
+- D17 (2026-12-25, analyst): la pantalla de entrada con link (D2) se ve siempre que se abre un link de invitación sin sesión, sirva o no el link: no se revisa antes de entrar. Al entrar con Google se aplica §4 como hoy: un link que ya no sirve muestra «Este link de invitación ya no sirve. Pedí uno nuevo.»; el link del propio grupo entra normalmente; el de otro grupo, la pregunta de cambio de grupo. Porque §4 ya define qué pasa con cada link al usarlo, y quien no tiene sesión no ve nada del grupo (§2).
+- D18 (2026-12-25, analyst): si se cancela o falla «Entrar con Google», la pantalla de entrada vuelve con el aviso de §1 y con el mismo texto de antes: el de D2 si se venía de un link (la invitación no se pierde, §1), el de D1 si no. Porque §1 ya dice que se reintenta sin perder la invitación.
+- D19 (2026-12-25, analyst): la vista previa de D8 es la misma para cualquier link de la app, sea de invitación o no. Porque no puede mostrar datos del grupo y así un link de invitación no se distingue de otro.
+- D20 (2026-12-25, analyst): el campo «Buscar o crear receta» sigue las reglas de §10: sin conexión se ve apagado, con el mismo texto. Porque D6 dice «siempre» y §10 ya apaga agregar recetas a un día.
+
+## Artifacts
+
+### Traceability (@s ↔ test)
+
+## core
+Allowed edits:
+
+## acceptance
+Allowed edits:
+
+## ui
+Allowed edits:
+
+## Log
+
+- L1 (2026-12-25): «que alguien que no conoce la app la entienda sin ayuda desde que llega hasta que carga su primera comida». Contexto: `.flawless-ui-ux/product.md`.
+- L2 (2026-12-25): «aprobado», aceptando los textos y comportamientos de D1–D9; D10 quedó afuera.
