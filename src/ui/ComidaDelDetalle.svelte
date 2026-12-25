@@ -41,7 +41,8 @@
   const crear = $derived(abierto ? opcionDeCrear(recetasEstado.recetas, datos, buscado) : null)
   const buscadorPrendido = $derived(prendido('buscador-de-comida'))
   // S10: si la conexión se corta con el buscador abierto, los resultados se van; en un grupo sin recetas queda su mensaje.
-  const conPanel = $derived(abierto && (buscadorPrendido || sinRecetasSabido(recetasConocidas())))
+  const quedaElMensaje = $derived(!buscadorPrendido && sinRecetasSabido(recetasConocidas()))
+  const conPanel = $derived(abierto && (buscadorPrendido || quedaElMensaje))
   const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? textoDePersonas(datos))
   const errorDePersonas = $derived(calendarioEstado.errorDePersonas[comida])
 
@@ -73,6 +74,8 @@
   <div
     class="buscador-de-comida"
     onfocusout={(evento) => {
+      // Al apagarse el campo el navegador le saca el foco: eso no es salir del buscador.
+      if (quedaElMensaje) return
       if (calendarioEstado.buscando === comida && !evento.currentTarget.contains(evento.relatedTarget as Node | null)) {
         cerrarElBuscadorDeLaComida()
       }
