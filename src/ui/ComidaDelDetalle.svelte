@@ -9,6 +9,7 @@
     type NombreDeComida,
   } from '../core/dia'
   import type { Fecha } from '../core/mes'
+  import { BUSCAR_O_CREAR_RECETA } from '../core/textos'
   import {
     abrirElBuscador,
     agregarReceta,
@@ -77,7 +78,7 @@
       type="search"
       name="buscador-{comida}"
       aria-label="Buscador {DE[comida]}"
-      placeholder="Agregar receta"
+      placeholder={BUSCAR_O_CREAR_RECETA}
       autocomplete="off"
       disabled={!prendido('buscador-de-comida')}
       value={buscado}

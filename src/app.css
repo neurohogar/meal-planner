@@ -124,7 +124,7 @@ main.con-barra { padding-bottom: 5.5rem; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 form { display: flex; flex-direction: column; gap: 0.75rem; }
 textarea { resize: vertical; }
-button.volver { align-self: flex-start; padding-left: 0; }
+button.volver { align-self: flex-start; }
 
 .buscador { display: flex; gap: 0.5rem; }
 .buscador input { flex: 1; min-width: 0; }
@@ -149,9 +149,11 @@ button.sugerencia { width: 100%; border: 0; border-radius: 0; text-align: left; 
 .mes-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .mes-encabezado h2 { margin: 0; flex: 1; text-align: center; }
 .mes-encabezado button { min-width: 2.75rem; }
-.mes .mes-encabezado { position: sticky; top: 0; z-index: 5; background: var(--fondo); padding: 0.5rem 0; }
+.mes .mes-cabecera { position: sticky; top: 0; z-index: 5; background: var(--fondo); padding: 0.5rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.pista-del-calendario { margin: 0; text-align: center; font-size: 0.85rem; color: var(--suave); }
 .lista-de-dias { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .lista-de-dias li { scroll-margin-top: 4rem; }
+.mes.con-pista .lista-de-dias li { scroll-margin-top: 6.5rem; }
 button.dia { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.25rem; overflow-wrap: anywhere; }
 button.dia[aria-current='date'] { border-color: var(--marca); background: var(--superficie-activa); }
 .nombre-del-dia { font-weight: 600; }
@@ -242,7 +244,7 @@ label.personas input { width: 100%; }
 
   main.ancho { max-width: 52rem; }
   .detalle { max-width: 40rem; width: 100%; margin: 0 auto; }
-  .mes .mes-encabezado { position: static; }
+  .mes .mes-cabecera { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,3 +266,15 @@ label.personas input { width: 100%; }
 .lista-de-compras input[type='checkbox'] { padding: 0; width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--marca); }
 .texto-del-item { overflow-wrap: anywhere; }
 .lista-de-compras li.tildado .texto-del-item { text-decoration: line-through; color: var(--suave); }
+
+/* Entrada */
+.entrada { gap: 0.9rem; }
+.entrada-titulo { font-size: 1.6rem; line-height: 1.2; font-weight: 700; margin: 0.5rem 0 0; }
+.entrada-texto { margin: 0; color: var(--suave); line-height: 1.45; }
+.entrada-boton { align-self: flex-start; margin-top: 0.4rem; }
+@media (max-width: 767px) { .entrada-boton { align-self: stretch; } }
+
+/* Pista de la pantalla del grupo */
+.pista-del-grupo { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--borde); border-radius: 0.8rem; background: var(--superficie); }
+.pista-del-grupo p { margin: 0; }
+.destacado { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }

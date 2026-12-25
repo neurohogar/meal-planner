@@ -3,12 +3,15 @@
   import Avatar from './Avatar.svelte'
   import Avisos from './Avisos.svelte'
   import Confirmacion from './Confirmacion.svelte'
+  import { pistaDelGrupo } from '../core/pistas'
   import { prendido } from './conexion.svelte'
-  import { cerrarSesion, copiarLink, estado, link, nuevoLink, pedirSacar, pedirSalir } from './estado.svelte'
+  import { cerrarSesion, copiarLink, estado, link, nuevoLink, pedirSacar, pedirSalir, verElCalendario } from './estado.svelte'
+  import { recetasConocidas } from './recetas.svelte'
 
   const grupo = $derived(estado.grupo)
   const yo = $derived(estado.sesion?.personaId ?? '')
   const acciones = $derived(grupo ? accionesEnElGrupo(grupo, yo) : [])
+  const pista = $derived(pistaDelGrupo(recetasConocidas()))
   const sacables = $derived(grupo ? new Set(aQuienesPuedeSacar(grupo, yo).map((p) => p.id)) : new Set<string>())
 </script>
 
@@ -17,6 +20,14 @@
     <h2>{grupo.nombre}</h2>
     <Avisos />
     <Confirmacion />
+
+    {#if pista}
+      <div class="pista-del-grupo">
+        <p class="destacado">{pista.destacado}</p>
+        <p class="suave">{pista.texto}</p>
+        <button type="button" class="primario" onclick={verElCalendario}>{pista.boton}</button>
+      </div>
+    {/if}
 
     <h3>Miembros</h3>
     <ul class="miembros">

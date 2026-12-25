@@ -2,9 +2,11 @@
   import { onMount } from 'svelte'
   import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
   import { hoy as hoyDelDispositivo } from '../adapters/reloj'
+  import { pistaDelCalendario } from '../core/pistas'
   import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, titulosDeColumnas, type Fecha } from '../core/mes'
   import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente, mensajeDelMesQueSeMira } from './calendario.svelte'
   import ComidasDelDia from './ComidasDelDia.svelte'
+  import { recetasConocidas } from './recetas.svelte'
 
   /** Hoy es la fecha del dispositivo en el momento de abrir la pestaña (S13). */
   const hoy = hoyDelDispositivo()
@@ -14,6 +16,8 @@
 
   const mes = $derived(calendarioEstado.mes)
   const sinGuardar = $derived(mensajeDelMesQueSeMira())
+  // S11: sin días (mes sin guardar) no hay pista.
+  const pista = $derived(sinGuardar ? null : pistaDelCalendario(recetasConocidas()))
   const marcado = $derived(diaMarcado(mes, hoy))
   const semanas = $derived(semanasDelMes(mes))
   const dias = $derived(diasDelMes(mes))
@@ -39,11 +43,16 @@
   })
 </script>
 
-<section class="mes">
+<section class="mes" class:con-pista={pista !== null}>
+  <div class="mes-cabecera">
   <div class="mes-encabezado">
     <button type="button" class="chico" onclick={irAlMesAnterior}>◀</button>
     <h2>{tituloDelMes(mes)}</h2>
     <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
+  </div>
+  {#if pista}
+    <p class="pista-del-calendario">{pista}</p>
+  {/if}
   </div>
 
   {#if sinGuardar}

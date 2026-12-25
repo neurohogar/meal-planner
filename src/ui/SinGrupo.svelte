@@ -5,6 +5,12 @@
   import { cancelarCrear, cerrarSesion, crearGrupo, empezarACrear, estado } from './estado.svelte'
 
   let nombre = $state('')
+  let campo = $state<HTMLInputElement>()
+
+  // S5: el campo aparece al tocar «Crear un grupo»; el foco va ahí solo cuando aparece, no en otras relecturas.
+  $effect(() => {
+    campo?.focus()
+  })
 </script>
 
 <section>
@@ -18,9 +24,19 @@
         void crearGrupo(nombre)
       }}
     >
-      <label>Nombre del grupo <input name="nombre" bind:value={nombre} autocomplete="off" /></label>
+      <label>
+        Nombre del grupo
+        <input
+          name="nombre"
+          bind:this={campo}
+          bind:value={nombre}
+          autocomplete="off"
+          aria-invalid={estado.errorDeNombre ? 'true' : undefined}
+          aria-describedby={estado.errorDeNombre ? 'error-del-nombre' : undefined}
+        />
+      </label>
       {#if estado.errorDeNombre}
-        <p class="error" role="alert">{estado.errorDeNombre}</p>
+        <p class="error" id="error-del-nombre" role="alert">{estado.errorDeNombre}</p>
       {/if}
       <div class="botones">
         <button type="button" onclick={cancelarCrear} disabled={estado.ocupado}>Cancelar</button>

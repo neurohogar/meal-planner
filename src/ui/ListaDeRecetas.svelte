@@ -1,5 +1,6 @@
 <script lang="ts">
   import { mensajeDeLista, recetasDeLaLista } from '../core/receta'
+  import { AGREGAR_RECETA } from '../core/textos'
   import { prendido } from './conexion.svelte'
   import { abrirReceta, nuevaReceta, recetasConocidas, recetasEstado } from './recetas.svelte'
 
@@ -16,7 +17,7 @@
   {/if}
   <div class="buscador">
     <input type="search" name="buscador" aria-label="Buscar" placeholder="Buscar" autocomplete="off" bind:value={recetasEstado.buscado} />
-    <button type="button" class="primario mas" onclick={nuevaReceta} disabled={!prendido('agregar-receta')}>+</button>
+    <button type="button" class="primario mas" aria-label={AGREGAR_RECETA} onclick={nuevaReceta} disabled={!prendido('agregar-receta')}>+</button>
   </div>
   {#if !recetasEstado.leidas}
     {#if !recetasEstado.aviso}
