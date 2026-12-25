@@ -77,6 +77,9 @@
 - D27 (2026-12-25, orquestador): si un tilde no se pudo guardar por falta de conexión, aunque la app creyera tenerla, no sale el aviso de falla: queda para mandarse como en D25. El aviso «Algo falló y no se cambió nada. Probá de nuevo.» queda para cuando el tilde llega y es rechazado; ahí el ítem vuelve a como estaba. Cambia compras S26 y su flujo 11. Porque con señal que va y viene, perder el tilde según el instante en que se tocó sería justo lo que se quiso evitar.
 - D28 (2026-12-25, orquestador): los tildes sin mandar se descartan sin aviso cuando se borra lo guardado (D13): al cerrar sesión, cambiar de grupo o ser sacado. Nunca se mandan a otro grupo ni con otra cuenta. Porque son del grupo y de la persona que los hizo.
 - D29 (2026-12-25, orquestador): crear un grupo no se apaga sin conexión: como dice D9, en las pantallas sin grupo lo que se intente falla con el aviso de siempre. Corrige D5. Porque ahí no hay aviso fijo que explique un botón apagado.
+- D30 (2026-12-25, orquestador): quien no tiene grupo y abre la app sin conexión ve la pantalla sin grupo, sin aviso de arriba, si la app ya sabía en ese dispositivo que no tenía grupo; si no lo sabía, vale D11. Lo hace `ui`, sin escenario. Porque es lo mismo que ve con la app ya abierta (D9).
+- D31 (2026-12-25, orquestador): si la persona pasó a otro grupo desde otro dispositivo y la app está abierta al enterarse, se borra lo guardado del grupo anterior y se ve el grupo nuevo con el mismo comportamiento que la app ya tiene hoy con conexión. Lo hace `ui`, sin escenario. Porque no hace falta una regla nueva.
+- D32 (2026-12-25, orquestador): si `ui` hace la migración de `tildar_item` y `destildar_item`, las llamadas de la versión ya publicada de la app, sin el grupo esperado, tienen que seguir funcionando. Porque la base se actualiza antes que la app y hay teléfonos que siguen un rato con la versión anterior.
 
 ## Artifacts
 
