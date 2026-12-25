@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
   import { hoy as hoyDelDispositivo } from '../adapters/reloj'
   import { pistaDelCalendario } from '../core/pistas'
@@ -32,7 +32,8 @@
   $effect(() => {
     void mes
     if (ancha) return
-    const guardado = calendarioEstado.desplazamiento
+    // sin suscribirse: borrarlo acá volvería a correr el efecto, que ya sin posición guardada saltaría a hoy
+    const guardado = untrack(() => calendarioEstado.desplazamiento)
     calendarioEstado.desplazamiento = null
     queueMicrotask(() => {
       const hoyEnLaLista = document.querySelector('[data-arranque]')
