@@ -411,7 +411,22 @@ function esEquivalenteDeSinConexion(feature: Feature, candidate: Candidato): boo
   return feature.name === 'aviso-sin-conexion' && candidate.key === 'pantalla' && PANTALLAS_CON_GRUPO.includes(candidate.mutated)
 }
 
+/** Las personas con grupo en el Background de `pantalla-de-entrada`: Dani no es de ningún grupo. */
+const CON_GRUPO_DE_LA_ENTRADA = ['Ana', 'Beto', 'Caro']
+
+/**
+ * pantalla-de-entrada 3: `persona` alimenta todos los pasos de la fila y nadie más actúa. Dani no es de ningún grupo:
+ * llamarla de otro modo que no sea el de alguien con grupo no cambia nada de lo que se ve ni a dónde queda.
+ */
+function esEquivalenteDeLaEntrada(feature: Feature, candidate: Candidato): boolean {
+  if (feature.name !== 'pantalla-de-entrada' || candidate.key !== 'persona' || escenarioDe(feature, candidate) !== 'pantalla-de-entrada 3') return false
+  if (ejemploDe(feature, candidate).persona !== 'Dani') return false
+  const nuevo = candidate.mutated.trim()
+  return nuevo.length > 0 && !CON_GRUPO_DE_LA_ENTRADA.includes(nuevo)
+}
+
 export function isEquivalent(feature: Feature, candidate: Candidato): boolean {
+  if (esEquivalenteDeLaEntrada(feature, candidate)) return true
   if (esEquivalenteDeSinConexion(feature, candidate)) return true
   if (esEquivalenteDeRecetas(feature, candidate)) return true
   if (esEquivalenteDeCompras(feature, candidate)) return true

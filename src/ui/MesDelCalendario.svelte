@@ -16,8 +16,8 @@
 
   const mes = $derived(calendarioEstado.mes)
   const sinGuardar = $derived(mensajeDelMesQueSeMira())
-  // S11: sin días (mes sin guardar) no hay pista.
-  const pista = $derived(sinGuardar ? null : pistaDelCalendario(recetasConocidas()))
+  // S11: el mes sin guardar solo se da sin conexión, y sin conexión `core` no da pista: ahí no hay días ni pista.
+  const pista = $derived(pistaDelCalendario(recetasConocidas()))
   const marcado = $derived(diaMarcado(mes, hoy))
   const semanas = $derived(semanasDelMes(mes))
   const dias = $derived(diasDelMes(mes))

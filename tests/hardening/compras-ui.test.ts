@@ -130,6 +130,41 @@ describe('ui/compras la lista', () => {
   })
 })
 
+describe('ui/compras el mensaje de la lista vacía (S14, S15)', () => {
+  const vacia = { almuerzo: { recetas: [], personas: null }, cena: { recetas: [], personas: null } }
+  const solo = (dias: Record<string, unknown>) => {
+    m.leerLosDias.mockResolvedValue(dias)
+    c.usarElGrupoDeLasCompras('g1')
+    return flush().then(() => c.listaDeCompras()!)
+  }
+
+  it('con ítems no hay mensaje', async () => {
+    const lista = await solo({ '2026-12-17': dia })
+    expect(lista.mensaje).toBeNull()
+  })
+
+  it('sin ninguna comida elegida: «No hay comidas en estas fechas…», también con una comida con solo Personas', async () => {
+    expect((await solo({})).mensaje).toBe('No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.')
+  })
+
+  it('una comida con solo Personas no cuenta como elegida', async () => {
+    const lista = await solo({ '2026-12-17': { almuerzo: { recetas: [], personas: 4 }, cena: vacia.cena } })
+    expect(lista.mensaje).toBe('No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.')
+  })
+
+  it('con una comida con recetas sin ingredientes: «Las recetas de estas fechas no tienen ingredientes…»', async () => {
+    m.recetasEstado.recetas = [{ id: 'r', porciones: null, ingredientes: [] }]
+    const lista = await solo({ '2026-12-17': dia })
+    expect(lista.lineas).toEqual([])
+    expect(lista.mensaje).toBe('Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.')
+  })
+
+  it('el mensaje no depende de si el grupo tiene recetas', async () => {
+    m.recetasEstado.recetas = []
+    expect((await solo({})).mensaje).toContain('No hay comidas en estas fechas.')
+  })
+})
+
 describe('ui/compras elegir el rango', () => {
   it('Elegir fechas arranca con el rango que se veía', () => {
     c.elegirElRango('elegir-fechas')

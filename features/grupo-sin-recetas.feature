@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=bd4ecc3b773a3d8bd1a35ff88ad47019f13363c10417038c68454770a7a7457f
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-25T19:18:28.668280077Z","feature_name":"grupo-sin-recetas","feature_path":"features/grupo-sin-recetas.feature","background_hash":"df9d7271e84b7a31c002d8d631618260b7b25c47153fdfe8c8a118fa9b8eab42","implementation_hash":"sha256:11fd661233398c2fe6381c2e8f7acb12dc1f41730b27200ccb73ffe56f446131","scenarios":[{"index":1,"name":"grupo-sin-recetas 2","scenario_hash":"1e016771003ce920199598412d6505f29437499b82f0d2dee0f8d6f339ca406a","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-25T19:18:28.668280077Z"},{"index":2,"name":"grupo-sin-recetas 3","scenario_hash":"f847c0847610e83ff3e25a7f1d7e2f0e25a2e58eed6613dfbc93a84ce6dbfc91","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-25T19:18:28.668280077Z"},{"index":3,"name":"grupo-sin-recetas 4","scenario_hash":"a17907da9ba506bfdefc218e7f8ef219c6bc687bb8f7dc8c21def789a2258776","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-25T19:18:28.668280077Z"},{"index":4,"name":"grupo-sin-recetas 5","scenario_hash":"9ef2c096fd670a8be1f823dd7eca007bd16468e09d51f4650b884768e62e77c5","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-25T19:18:28.668280077Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: grupo-sin-recetas
   Las pistas que guían a un grupo que todavía no tiene recetas: cuándo se ven, cuándo no y adónde lleva «Elegir la primera comida».
   Todas las personas ya entraron con Google, cada una en su propio dispositivo. «Hoy» es la fecha del dispositivo.
