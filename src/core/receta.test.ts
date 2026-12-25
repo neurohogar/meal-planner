@@ -14,7 +14,7 @@ import {
   type Receta,
   type RecetaEscrita,
 } from './receta'
-import { noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
+import { noHayRecetasCon, RECETAS_SIN_NINGUNA, TODAVIA_NO_HAY_RECETAS } from './textos'
 
 const sinCampos: Record<CampoDeReceta, string> = { nombre: '', porciones: '', carbohidratosPorPorcion: '', nota: '' }
 let filas = 0
@@ -258,10 +258,32 @@ describe('lista y buscador', () => {
     },
   )
 
-  test('sin recetas, sin resultados o con resultados', () => {
-    expect(mensajeDeLista([], '')).toBe(TODAVIA_NO_HAY_RECETAS)
-    expect(mensajeDeLista(todas, 'pizza ')).toBe(noHayRecetasCon('pizza '))
-    expect(mensajeDeLista(todas, 'zapa')).toBeNull()
+  const conocidas = (recetas: readonly Receta[], cambios: { sabidas?: boolean; conConexion?: boolean } = {}) => ({
+    recetas,
+    sabidas: true,
+    conConexion: true,
+    ...cambios,
+  })
+
+  test('sin recetas, invita a tocar +, escriba o no algo en el buscador', () => {
+    expect(mensajeDeLista(conocidas([]), '')).toBe(RECETAS_SIN_NINGUNA)
+    expect(mensajeDeLista(conocidas([]), 'pizza')).toBe(RECETAS_SIN_NINGUNA)
+  })
+
+  test('sin recetas y sin conexión, solo «Todavía no hay recetas.»', () => {
+    expect(mensajeDeLista(conocidas([], { conConexion: false }), '')).toBe(TODAVIA_NO_HAY_RECETAS)
+    expect(mensajeDeLista(conocidas([], { conConexion: false }), 'pizza')).toBe(TODAVIA_NO_HAY_RECETAS)
+  })
+
+  test('mientras las recetas no se saben, ningún mensaje', () => {
+    expect(mensajeDeLista(conocidas([], { sabidas: false }), '')).toBeNull()
+    expect(mensajeDeLista(conocidas([], { sabidas: false, conConexion: false }), 'pizza')).toBeNull()
+  })
+
+  test('con recetas, sin resultados o con resultados, con o sin conexión', () => {
+    expect(mensajeDeLista(conocidas(todas), 'pizza ')).toBe(noHayRecetasCon('pizza '))
+    expect(mensajeDeLista(conocidas(todas, { conConexion: false }), 'pizza ')).toBe(noHayRecetasCon('pizza '))
+    expect(mensajeDeLista(conocidas(todas), 'zapa')).toBeNull()
   })
 })
 

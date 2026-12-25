@@ -4,7 +4,7 @@ import { COMIDAS, recetasDeLaComida, type Comida, type Dia } from './dia'
 import { fechaDeISO, fechaISO } from './mes'
 import { claveDelRango, estaEnElRango, type Rango } from './rango'
 import type { Ingrediente, Receta } from './receta'
-import { NADA_PARA_COMPRAR, Y_MAS } from './textos'
+import { RECETAS_SIN_INGREDIENTES, SIN_COMIDAS_EN_EL_RANGO, Y_MAS } from './textos'
 
 /** Los días del calendario del grupo: fecha «AAAA-MM-DD» y su día. Un `Map` sirve tal cual; un objeto, con `Object.entries`. */
 export type DiasDelCalendario = Iterable<readonly [string, Dia]>
@@ -69,17 +69,21 @@ function cantidadEnLaComida(cantidad: number, comida: Comida, receta: RecetaDeCo
   return comida.personas !== null && receta.porciones !== null ? ajustar(exacta, comida.personas, receta.porciones) : exacta
 }
 
-/** S14, S21: cada aparición de un ingrediente en el rango, por fecha, almuerzo antes que cena y orden en la comida. */
-function* aparicionesDelRango(rango: Rango, dias: DiasDelCalendario, recetas: readonly RecetaDeCompras[]) {
+/** Las comidas de los días del rango, por fecha y almuerzo antes que cena. */
+function* comidasDelRango(rango: Rango, dias: DiasDelCalendario): Generator<Comida> {
   const delRango = [...dias].filter(([fecha]) => estaEnElRango(fechaDeISO(fecha), rango)).sort(([a], [b]) => a.localeCompare(b))
   for (const [, dia] of delRango) {
-    for (const nombreDeComida of COMIDAS) {
-      const comida = dia[nombreDeComida]
-      for (const receta of recetasDeLaComida(comida, recetas)) {
-        for (const ingrediente of receta.ingredientes) {
-          const cantidad = ingrediente.cantidad === null ? null : cantidadEnLaComida(ingrediente.cantidad, comida, receta)
-          yield { ingrediente, cantidad }
-        }
+    for (const nombreDeComida of COMIDAS) yield dia[nombreDeComida]
+  }
+}
+
+/** S14, S21: cada aparición de un ingrediente en el rango, por fecha, almuerzo antes que cena y orden en la comida. */
+function* aparicionesDelRango(rango: Rango, dias: DiasDelCalendario, recetas: readonly RecetaDeCompras[]) {
+  for (const comida of comidasDelRango(rango, dias)) {
+    for (const receta of recetasDeLaComida(comida, recetas)) {
+      for (const ingrediente of receta.ingredientes) {
+        const cantidad = ingrediente.cantidad === null ? null : cantidadEnLaComida(ingrediente.cantidad, comida, receta)
+        yield { ingrediente, cantidad }
       }
     }
   }
@@ -116,9 +120,19 @@ export function itemsDelRango(rango: Rango, dias: DiasDelCalendario, recetas: re
   return [...porClave].map(([clave, acumulado]) => itemDe(clave, acumulado)).sort(compararItems)
 }
 
-/** S18: «No hay nada para comprar en estas fechas.» si el rango no tiene ningún ítem; si no, null. */
-export function mensajeDeLaLista(items: readonly ItemDeCompras[]): string | null {
-  return items.length === 0 ? NADA_PARA_COMPRAR : null
+/** S14 (§9): si alguna comida de los días del rango está elegida: tiene al menos una receta del grupo (Personas no cuenta). */
+export function hayComidaElegida(rango: Rango, dias: DiasDelCalendario, recetas: readonly RecetaDeCompras[]): boolean {
+  return [...comidasDelRango(rango, dias)].some((comida) => recetasDeLaComida(comida, recetas).length > 0)
+}
+
+/**
+ * S14, S15 (§9, §10): si el rango no tiene ningún ítem, por qué: sin ninguna comida elegida (`hayComidaElegida`), «No hay
+ * comidas en estas fechas. …»; con alguna, «Las recetas de estas fechas no tienen ingredientes. …». Con ítems, null. Es igual
+ * con o sin conexión y con o sin recetas en el grupo; el rango al revés o sin guardar lo resuelve `rangoParaMostrar`.
+ */
+export function mensajeDeLaLista(items: readonly ItemDeCompras[], conComidaElegida: boolean): string | null {
+  if (items.length > 0) return null
+  return conComidaElegida ? RECETAS_SIN_INGREDIENTES : SIN_COMIDAS_EN_EL_RANGO
 }
 
 const esDelRango = (tilde: TildeDeCompras, { inicio, fin }: Rango): boolean =>

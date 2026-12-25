@@ -17,7 +17,7 @@ import {
   type Dia,
 } from './dia'
 import type { Receta } from './receta'
-import { ERROR_PERSONAS, noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
+import { BUSCADOR_SIN_RECETAS, ERROR_PERSONAS, noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
 
 const receta = (id: string, nombre: string, extra: Partial<Receta> = {}): Receta => ({
   id,
@@ -135,19 +135,41 @@ describe('el buscador de una comida', () => {
     expect(nombres(resultadosDelBuscador(recetas, comida('l', 'p'), ''))).toEqual(['Ensalada de frutas', 'Tarta de zapallo'])
   })
 
-  test('sin recetas en el grupo dice «Todavía no hay recetas.», escriba lo que escriba', () => {
-    expect(mensajeDelBuscador([], comida(), '')).toBe(TODAVIA_NO_HAY_RECETAS)
-    expect(mensajeDelBuscador([], comida(), 'Milanesas')).toBe(TODAVIA_NO_HAY_RECETAS)
+  const conocidas = (lista: readonly Receta[], cambios: { sabidas?: boolean; conConexion?: boolean } = {}) => ({
+    recetas: lista,
+    sabidas: true,
+    conConexion: true,
+    ...cambios,
   })
 
-  test('con texto y sin resultados lo dice con el texto tal como se escribió', () => {
-    expect(mensajeDelBuscador(recetas, comida(), 'pescado')).toBe(noHayRecetasCon('pescado'))
-    expect(mensajeDelBuscador(recetas, comida('t'), 'tarta de zapállo')).toBe(noHayRecetasCon('tarta de zapállo'))
+  test('sin recetas y con el buscador vacío (sin contar espacios), invita a escribir un nombre', () => {
+    expect(mensajeDelBuscador(conocidas([]), comida(), '')).toBe(BUSCADOR_SIN_RECETAS)
+    expect(mensajeDelBuscador(conocidas([]), comida(), '   ')).toBe(BUSCADOR_SIN_RECETAS)
+  })
+
+  test('sin recetas y con texto, «Todavía no hay recetas.»', () => {
+    expect(mensajeDelBuscador(conocidas([]), comida(), 'Milanesas')).toBe(TODAVIA_NO_HAY_RECETAS)
+  })
+
+  test('sin recetas y sin conexión, siempre «Todavía no hay recetas.»', () => {
+    expect(mensajeDelBuscador(conocidas([], { conConexion: false }), comida(), '')).toBe(TODAVIA_NO_HAY_RECETAS)
+    expect(mensajeDelBuscador(conocidas([], { conConexion: false }), comida(), 'Milanesas')).toBe(TODAVIA_NO_HAY_RECETAS)
+  })
+
+  test('mientras las recetas no se saben, ningún mensaje por falta de recetas', () => {
+    expect(mensajeDelBuscador(conocidas([], { sabidas: false }), comida(), '')).toBeNull()
+    expect(mensajeDelBuscador(conocidas([], { sabidas: false }), comida(), 'Milanesas')).toBeNull()
+  })
+
+  test('con texto y sin resultados lo dice con el texto tal como se escribió, con o sin conexión', () => {
+    expect(mensajeDelBuscador(conocidas(recetas), comida(), 'pescado')).toBe(noHayRecetasCon('pescado'))
+    expect(mensajeDelBuscador(conocidas(recetas), comida('t'), 'tarta de zapállo')).toBe(noHayRecetasCon('tarta de zapállo'))
+    expect(mensajeDelBuscador(conocidas(recetas, { conConexion: false }), comida(), 'pescado')).toBe(noHayRecetasCon('pescado'))
   })
 
   test('con resultados, o sin texto, no hay mensaje', () => {
-    expect(mensajeDelBuscador(recetas, comida(), 'limon')).toBeNull()
-    expect(mensajeDelBuscador(recetas, comida('t', 'e', 'l', 'p'), '')).toBeNull()
+    expect(mensajeDelBuscador(conocidas(recetas), comida(), 'limon')).toBeNull()
+    expect(mensajeDelBuscador(conocidas(recetas), comida('t', 'e', 'l', 'p'), '')).toBeNull()
   })
 })
 

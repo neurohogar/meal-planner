@@ -10,9 +10,11 @@ import {
   ERROR_PORCIONES,
   ERROR_UNIDAD_LARGA,
   noHayRecetasCon,
+  RECETAS_SIN_NINGUNA,
   TODAVIA_NO_HAY_RECETAS,
   yaHayUnaReceta,
 } from './textos'
+import type { RecetasConocidas } from './pistas'
 
 export interface Ingrediente {
   /** Identidad de la fila: se conserva entre guardados aunque cambien sus datos. */
@@ -222,10 +224,16 @@ export function recetasDeLaLista<R extends RecetaBuscable>(recetas: readonly R[]
     .sort((a, b) => claveDeComparacion(a.nombre).localeCompare(claveDeComparacion(b.nombre), 'es'))
 }
 
-/** S15: el mensaje de la lista cuando no muestra ninguna receta, o null si muestra alguna. */
-export function mensajeDeLista(recetas: readonly RecetaBuscable[], buscado: string): string | null {
-  if (recetas.length === 0) return TODAVIA_NO_HAY_RECETAS
-  return recetasDeLaLista(recetas, buscado).length === 0 ? noHayRecetasCon(buscado) : null
+/**
+ * S6, S8, S10 (§7): el mensaje de la lista cuando no muestra ninguna receta, o null si muestra alguna o si todavía no se
+ * sabe si el grupo tiene recetas. Sin recetas, «Todavía no hay recetas. Tocá + para agregar la primera.» escriba o no algo
+ * (sin conexión, solo «Todavía no hay recetas.»); con recetas y sin resultados, «No hay recetas con «texto».».
+ */
+export function mensajeDeLista(conocidas: RecetasConocidas<RecetaBuscable>, buscado: string): string | null {
+  const { recetas, sabidas, conConexion } = conocidas
+  if (recetas.length > 0) return recetasDeLaLista(recetas, buscado).length === 0 ? noHayRecetasCon(buscado) : null
+  if (!sabidas) return null
+  return conConexion ? RECETAS_SIN_NINGUNA : TODAVIA_NO_HAY_RECETAS
 }
 
 /**

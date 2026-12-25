@@ -154,8 +154,9 @@ describe('la lista', () => {
 
   it('el mensaje aparece solo cuando no hay nada que mostrar', () => {
     fc.assert(
-      fc.property(recetasConId, texto, (lista, buscado) => {
-        expect(mensajeDeLista(lista, buscado) === null).toBe(recetasDeLaLista(lista, buscado).length > 0)
+      fc.property(recetasConId, texto, fc.boolean(), (lista, buscado, conConexion) => {
+        const conocidas = { recetas: lista, sabidas: true, conConexion }
+        expect(mensajeDeLista(conocidas, buscado) === null).toBe(recetasDeLaLista(lista, buscado).length > 0)
       }),
     )
   })

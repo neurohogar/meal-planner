@@ -1,6 +1,7 @@
 import { claveDeComparacion } from './comparacion'
 import { enteroOpcional, errorDeNombreRepetido, recetasDeLaLista, type Receta } from './receta'
-import { crearReceta, ERROR_PERSONAS, noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
+import { BUSCADOR_SIN_RECETAS, crearReceta, ERROR_PERSONAS, noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
+import type { RecetasConocidas } from './pistas'
 
 export type NombreDeComida = 'almuerzo' | 'cena'
 
@@ -79,12 +80,17 @@ export function resultadosDelBuscador<R extends RecetaDelGrupo>(recetasDelGrupo:
 const tieneTexto = (buscado: string): boolean => claveDeComparacion(buscado) !== ''
 
 /**
- * S25: el mensaje del buscador de una comida: sin recetas en el grupo, «Todavía no hay recetas.»; con texto y sin
- * resultados, «No hay recetas con «texto».». Si no, null.
+ * S8, S10, S13 (§8): el mensaje del buscador de una comida. Sin recetas en el grupo: con el buscador vacío, «Todavía no hay
+ * recetas. Escribí un nombre para crear la primera.»; con texto o sin conexión, «Todavía no hay recetas.». Con recetas,
+ * con texto y sin resultados, «No hay recetas con «texto».». Si no, o mientras no se sabe si hay recetas, null.
  */
-export function mensajeDelBuscador(recetasDelGrupo: readonly RecetaDelGrupo[], comida: Comida, buscado: string): string | null {
-  if (recetasDelGrupo.length === 0) return TODAVIA_NO_HAY_RECETAS
-  const sinResultados = resultadosDelBuscador(recetasDelGrupo, comida, buscado).length === 0
+export function mensajeDelBuscador(conocidas: RecetasConocidas<RecetaDelGrupo>, comida: Comida, buscado: string): string | null {
+  const { recetas, sabidas, conConexion } = conocidas
+  if (recetas.length === 0) {
+    if (!sabidas) return null
+    return conConexion && !tieneTexto(buscado) ? BUSCADOR_SIN_RECETAS : TODAVIA_NO_HAY_RECETAS
+  }
+  const sinResultados = resultadosDelBuscador(recetas, comida, buscado).length === 0
   return sinResultados && tieneTexto(buscado) ? noHayRecetasCon(buscado) : null
 }
 

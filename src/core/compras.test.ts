@@ -4,6 +4,7 @@ import {
   accionesDeLaLinea,
   destildar,
   estaTildado,
+  hayComidaElegida,
   itemsDelRango,
   lineasDeLaLista,
   mensajeDeLaLista,
@@ -17,7 +18,7 @@ import {
 import type { Dia } from './dia'
 import type { Fecha } from './mes'
 import type { Rango } from './rango'
-import { NADA_PARA_COMPRAR } from './textos'
+import { RECETAS_SIN_INGREDIENTES, SIN_COMIDAS_EN_EL_RANGO } from './textos'
 
 const f = (dia: number, mes = 12, anio = 2026): Fecha => ({ anio, mes, dia })
 const SEMANA: Rango = { inicio: f(13), fin: f(19) }
@@ -75,10 +76,28 @@ describe('qué entra en la lista', () => {
     expect(lista({ '2026-12-17': dia(['borrada', 'ensalada']) }, [ensalada])).toEqual(['Lechuga 1', 'Tomate 2'])
   })
 
-  test('sin ítems, se dice que no hay nada para comprar', () => {
-    expect(NADA_PARA_COMPRAR).toBe('No hay nada para comprar en estas fechas.')
-    expect(mensajeDeLaLista([])).toBe(NADA_PARA_COMPRAR)
-    expect(mensajeDeLaLista(itemsDelRango(SEMANA, [['2026-12-17', dia(['ensalada'])]], [ensalada]))).toBeNull()
+  const agua = receta('agua', [])
+  const mensaje = (dias: Record<string, Dia>, recetas: RecetaDeCompras[] = [ensalada, agua]) =>
+    mensajeDeLaLista(itemsDelRango(SEMANA, Object.entries(dias), recetas), hayComidaElegida(SEMANA, Object.entries(dias), recetas))
+
+  test('con ítems no hay mensaje', () => {
+    expect(mensaje({ '2026-12-17': dia(['ensalada']) })).toBeNull()
+  })
+
+  test('sin ítems ni comidas con recetas en el rango, dice que no hay comidas; Personas no cuenta', () => {
+    expect(mensaje({})).toBe(SIN_COMIDAS_EN_EL_RANGO)
+    expect(mensaje({ '2026-12-17': dia([], [], { almuerzo: 4 }) })).toBe(SIN_COMIDAS_EN_EL_RANGO)
+    expect(mensaje({ '2026-12-12': dia(['ensalada']), '2026-12-20': dia([], ['agua']) })).toBe(SIN_COMIDAS_EN_EL_RANGO)
+    expect(mensaje({}, [])).toBe(SIN_COMIDAS_EN_EL_RANGO)
+  })
+
+  test('sin ítems pero con alguna comida con recetas en el rango, dice que sus recetas no tienen ingredientes', () => {
+    expect(mensaje({ '2026-12-17': dia(['agua']) })).toBe(RECETAS_SIN_INGREDIENTES)
+    expect(mensaje({ '2026-12-13': dia([], ['agua']), '2026-12-12': dia(['ensalada']) })).toBe(RECETAS_SIN_INGREDIENTES)
+  })
+
+  test('una receta que ya no está en el grupo no hace elegida a la comida', () => {
+    expect(mensaje({ '2026-12-17': dia(['borrada']) })).toBe(SIN_COMIDAS_EN_EL_RANGO)
   })
 })
 

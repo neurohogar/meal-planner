@@ -50,8 +50,44 @@ function avisoDeBorrado(grupo: string, accion: string): string {
   return `Sos la última persona de «${grupo}». Si ${accion}, «${grupo}» y todo lo cargado se borran y no se pueden recuperar.`
 }
 
-/** S15: la lista sin recetas. */
+/** S10, S13 (§7, §8): sin recetas, en Recetas sin conexión y en el buscador de una comida con texto o sin conexión. */
 export const TODAVIA_NO_HAY_RECETAS = 'Todavía no hay recetas.'
+
+/** S6 (§7): la lista de Recetas sin recetas, con conexión. */
+export const RECETAS_SIN_NINGUNA = 'Todavía no hay recetas. Tocá + para agregar la primera.'
+
+/** S13 (§8): el buscador de una comida vacío, sin recetas y con conexión. */
+export const BUSCADOR_SIN_RECETAS = 'Todavía no hay recetas. Escribí un nombre para crear la primera.'
+
+/** S7 (§7): nombre accesible del botón «+» de Recetas; también el título del formulario de receta nueva. */
+export const AGREGAR_RECETA = 'Agregar receta'
+
+/** S12 (§8): lo que dice siempre el campo para agregar una receta a un día. */
+export const BUSCAR_O_CREAR_RECETA = 'Buscar o crear receta'
+
+/** S1 (§1): destacado de la pantalla de entrada sin invitación. */
+export const ENTRADA_DESTACADO = 'Elegí qué comen en el mes y sacá la lista de compras.'
+
+/** S1 (§1): segundo texto de la pantalla de entrada sin invitación. */
+export const ENTRADA_TEXTO = 'Compartilo con tu casa: todos ven y cambian el mismo menú.'
+
+/** S2 (§1): destacado de la pantalla de entrada con una invitación pendiente. Nunca nombra el grupo. */
+export const INVITACION_DESTACADO = 'Te invitaron a un grupo de Menú.'
+
+/** S2 (§1): segundo texto de la pantalla de entrada con una invitación pendiente. */
+export const INVITACION_TEXTO = 'Entrá con Google para sumarte y ver las recetas, el calendario y las compras del grupo.'
+
+/** S4 (§2): destacado de la pista de la pantalla del grupo. */
+export const GRUPO_LISTO = 'El grupo ya está listo.'
+
+/** S4 (§2): segundo texto de la pista de la pantalla del grupo. */
+export const GRUPO_LISTO_TEXTO = 'Empezá por elegir una comida, o pasale el link de invitación a quien quieras sumar.'
+
+/** S4 (§2): botón de la pista de la pantalla del grupo; abre la pestaña Calendario. */
+export const ELEGIR_LA_PRIMERA_COMIDA = 'Elegir la primera comida'
+
+/** S11 (§8): la pista del calendario, arriba de los días. */
+export const PISTA_DEL_CALENDARIO = 'Tocá un día para elegir el almuerzo y la cena.'
 
 /** S15: la búsqueda no encontró nada; `buscado` es lo escrito en el buscador. */
 export function noHayRecetasCon(buscado: string): string {
@@ -115,8 +151,13 @@ export function crearReceta(buscado: string): string {
 /** S12 (§9): «Elegir fechas» con la fecha de fin anterior a la de inicio. */
 export const ERROR_FECHAS_AL_REVES = 'La fecha de fin no puede ser anterior a la de inicio.'
 
-/** S18 (§9): el rango no tiene ningún ítem para comprar. */
-export const NADA_PARA_COMPRAR = 'No hay nada para comprar en estas fechas.'
+/** S14 (§9): el rango no tiene ítems y ninguna comida de sus días tiene recetas. */
+export const SIN_COMIDAS_EN_EL_RANGO =
+  'No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.'
+
+/** S14 (§9): el rango no tiene ítems pero alguna comida de sus días tiene recetas. */
+export const RECETAS_SIN_INGREDIENTES =
+  'Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.'
 
 /** S23 (§9): va después de la cantidad cuando el ítem también aparece sin cantidad. */
 export const Y_MAS = 'y más'
