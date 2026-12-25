@@ -6,6 +6,7 @@ import {
   leerRecetas as leerDeLaBase,
 } from '../adapters/recetas'
 import type { NombreDeComida } from '../core/dia'
+import type { RecetasConocidas } from '../core/pistas'
 import {
   actualizarConLoGuardado,
   agregarFila,
@@ -22,7 +23,7 @@ import type { Fecha } from '../core/mes'
 import { errorDeNombreRepetido, validarReceta, type CampoDeFila, type CampoDeReceta, type ErroresDeReceta, type Receta } from '../core/receta'
 import { ACCION_FALLIDA, RECETA_BORRADA, preguntaDeBorrarReceta, yaHayUnaReceta } from '../core/textos'
 import { avisarQueCambioLaLista } from './cambios-de-la-lista'
-import { marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
+import { conConexion, marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
 import { persistir } from './guardado.svelte'
 
 export type VistaDeRecetas = 'lista' | 'receta' | 'formulario'
@@ -171,6 +172,11 @@ export function usarElGrupo(grupoId: string | null): void {
   grupoActual = grupoId
   reiniciar()
   if (grupoId !== null) void releerLasRecetas()
+}
+
+/** S8, S10: lo que el dispositivo sabe de las recetas del grupo, para decidir los mensajes y las pistas de un grupo sin recetas. */
+export function recetasConocidas(): RecetasConocidas<Receta> {
+  return { recetas: recetasEstado.recetas, sabidas: recetasEstado.leidas, conConexion: conConexion() }
 }
 
 /** S6: las recetas que había guardadas se ven enseguida, sin «Cargando…»; después llegan las de ahora. */

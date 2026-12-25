@@ -1,10 +1,10 @@
 <script lang="ts">
   import { mensajeDeLista, recetasDeLaLista } from '../core/receta'
   import { prendido } from './conexion.svelte'
-  import { abrirReceta, nuevaReceta, recetasEstado } from './recetas.svelte'
+  import { abrirReceta, nuevaReceta, recetasConocidas, recetasEstado } from './recetas.svelte'
 
   const visibles = $derived(recetasDeLaLista(recetasEstado.recetas, recetasEstado.buscado))
-  const mensaje = $derived(mensajeDeLista(recetasEstado.recetas, recetasEstado.buscado))
+  const mensaje = $derived(mensajeDeLista(recetasConocidas(), recetasEstado.buscado))
 </script>
 
 <section>

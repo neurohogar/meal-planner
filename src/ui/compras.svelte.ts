@@ -10,6 +10,7 @@ import { ErrorDeRed } from '../adapters/errores'
 import { leerRecetas } from '../adapters/recetas'
 import { hoy } from '../adapters/reloj'
 import {
+  hayComidaElegida,
   itemsDelRango,
   lineasDeLaLista,
   mensajeDeLaLista,
@@ -84,8 +85,10 @@ export function listaDeCompras(): { rango: Rango; lineas: LineaDeCompras[]; mens
   // S6: con los días guardados la lista se ve enseguida, también con conexión.
   if (elegido.tipo !== 'rango' || !estaGuardadoElRango(elegido.rango, guardado.dias) || !recetasEstado.leidas) return null
   const { rango } = elegido
-  const items = itemsDelRango(rango, Object.entries(guardado.dias), recetasEstado.recetas)
-  return { rango, lineas: lineasDeLaLista(items, rango, tildesQueSeVen()), mensaje: mensajeDeLaLista(items) }
+  const dias = Object.entries(guardado.dias)
+  const items = itemsDelRango(rango, dias, recetasEstado.recetas)
+  const mensaje = mensajeDeLaLista(items, hayComidaElegida(rango, dias, recetasEstado.recetas))
+  return { rango, lineas: lineasDeLaLista(items, rango, tildesQueSeVen()), mensaje }
 }
 
 let grupoActual: string | null = null

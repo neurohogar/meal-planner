@@ -22,7 +22,7 @@
     quitarReceta,
   } from './calendario.svelte'
   import { prendido } from './conexion.svelte'
-  import { abrirReceta, recetasEstado } from './recetas.svelte'
+  import { abrirReceta, recetasConocidas, recetasEstado } from './recetas.svelte'
 
   const { comida, fecha }: { comida: NombreDeComida; fecha: Fecha } = $props()
 
@@ -35,7 +35,7 @@
   const abierto = $derived(calendarioEstado.buscando === comida)
   const buscado = $derived(abierto ? calendarioEstado.buscado : '')
   const resultados = $derived(abierto ? resultadosDelBuscador(recetasEstado.recetas, datos, buscado) : [])
-  const mensaje = $derived(abierto ? mensajeDelBuscador(recetasEstado.recetas, datos, buscado) : null)
+  const mensaje = $derived(abierto ? mensajeDelBuscador(recetasConocidas(), datos, buscado) : null)
   const crear = $derived(abierto ? opcionDeCrear(recetasEstado.recetas, datos, buscado) : null)
   const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? textoDePersonas(datos))
   const errorDePersonas = $derived(calendarioEstado.errorDePersonas[comida])
