@@ -22,6 +22,7 @@
     guardarPersonas,
     quitarReceta,
   } from './calendario.svelte'
+  import { sinRecetasSabido } from '../core/pistas'
   import { prendido } from './conexion.svelte'
   import { abrirReceta, recetasConocidas, recetasEstado } from './recetas.svelte'
 
@@ -38,6 +39,9 @@
   const resultados = $derived(abierto ? resultadosDelBuscador(recetasEstado.recetas, datos, buscado) : [])
   const mensaje = $derived(abierto ? mensajeDelBuscador(recetasConocidas(), datos, buscado) : null)
   const crear = $derived(abierto ? opcionDeCrear(recetasEstado.recetas, datos, buscado) : null)
+  const buscadorPrendido = $derived(prendido('buscador-de-comida'))
+  // S10: si la conexión se corta con el buscador abierto, los resultados se van; en un grupo sin recetas queda su mensaje.
+  const conPanel = $derived(abierto && (buscadorPrendido || sinRecetasSabido(recetasConocidas())))
   const personas = $derived(calendarioEstado.borradorDePersonas[comida] ?? textoDePersonas(datos))
   const errorDePersonas = $derived(calendarioEstado.errorDePersonas[comida])
 
@@ -80,7 +84,7 @@
       aria-label="Buscador {DE[comida]}"
       placeholder={BUSCAR_O_CREAR_RECETA}
       autocomplete="off"
-      disabled={!prendido('buscador-de-comida')}
+      disabled={!buscadorPrendido}
       value={buscado}
       onfocus={() => abrirElBuscador(comida)}
       onclick={() => abrirElBuscador(comida)}
@@ -89,12 +93,12 @@
         escribirEnElBuscador(evento.currentTarget.value)
       }}
     />
-    {#if abierto && prendido('buscador-de-comida')}
+    {#if conPanel}
       <div class="resultados">
         {#if mensaje}
           <p class="suave">{mensaje}</p>
         {/if}
-        {#if crear}
+        {#if crear && buscadorPrendido}
           <button type="button" class="crear" disabled={!prendido('crear-receta')} onmousedown={conservarElFoco} onclick={() => crearDesdeElBuscador(comida, buscado)}>{crear}</button>
         {/if}
         {#if resultados.length > 0}

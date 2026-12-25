@@ -104,7 +104,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa. La app 
 5. Ana elige las fechas del 18 de diciembre de 2026 al 17 de diciembre de 2026: ve solo «La fecha de fin no puede ser anterior a la de inicio.», sin «No hay comidas en estas fechas…» ni «Las recetas de estas fechas…».
 6. Ana tiene una conexión lenta y elige las fechas del 1 de marzo de 2027 al 5 de marzo de 2027. Mientras espera ve «Cargando…», sin ninguno de los dos textos. Cuando llegan los datos ve «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.». Termina la conexión lenta.
 7. Ana recarga con conexión y se queda sin conexión. Abre Compras: en «Esta semana» ve «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.». Toca «Semana que viene»: ve «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.».
-8. Sin conexión, Ana elige las fechas del 1 de marzo de 2027 al 5 de marzo de 2027: ve solo «Sin conexión no se puede ver la lista de estas fechas.», sin ninguno de los dos textos.
+8. Sin conexión, Ana elige las fechas del 8 de abril de 2027 al 12 de abril de 2027, que nunca miró: ve solo «Sin conexión no se puede ver la lista de estas fechas.», sin ninguno de los dos textos.
 9. Vuelve la conexión. Ana toca «Recetas», abre «Agua», toca «Editar», carga el ingrediente «Hielo» con cantidad 1 y toca «Guardar». Abre Compras y toca «Esta semana»: ve la lista con el ítem «Hielo 1», sin ninguno de los dos textos.
 
 ## Flujo 9: la vista previa al compartir

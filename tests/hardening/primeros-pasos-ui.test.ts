@@ -292,4 +292,26 @@ describe('Buscador de una comida: el campo y su mensaje (S12, S13)', () => {
     expect(html).toContain('Crear «flan»')
     expect(html).not.toContain(BUSCADOR_SIN_RECETAS)
   })
+
+  it.each([['vacío', ''], ['con texto', 'flan']])('abierto (%s) al cortarse la conexión, sin recetas: solo «Todavía no hay recetas.»', async (_caso, buscado) => {
+    const { calendarioEstado } = await import('../../src/ui/calendario.svelte')
+    calendarioEstado.buscando = 'almuerzo'
+    calendarioEstado.buscado = buscado
+    recetas.recetasEstado.leidas = true
+    conexion.conexionEstado.dispositivoSinConexion = true
+    const html = await comida()
+    expect(html).toContain(`<p class="suave">${TODAVIA_NO_HAY_RECETAS}</p>`)
+    expect(html).not.toContain('Crear «')
+  })
+
+  it('abierto al cortarse la conexión, con recetas: no se ofrecen resultados ni mensaje', async () => {
+    const { calendarioEstado } = await import('../../src/ui/calendario.svelte')
+    calendarioEstado.buscando = 'almuerzo'
+    calendarioEstado.buscado = ''
+    recetas.recetasEstado.leidas = true
+    recetas.recetasEstado.recetas = [tarta]
+    expect(await comida()).toContain('class="resultados"')
+    conexion.conexionEstado.dispositivoSinConexion = true
+    expect(await comida()).not.toContain('class="resultados"')
+  })
 })
