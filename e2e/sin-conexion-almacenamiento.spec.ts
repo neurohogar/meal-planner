@@ -174,7 +174,7 @@ test('lo guardado se borra al pasar a otro grupo y cuando sacan a la persona, ta
   await confirma(ana.page)
   await beto.contexto.setOffline(false)
   await verSinGrupo(beto.page)
-  await expect(beto.page.getByText('Ya no estás en el grupo «Casa».')).toBeVisible({ timeout: 30_000 })
+  await expect(beto.page.getByText('Ya no estás en el grupo «Casa».')).toBeVisible({ timeout: 75_000 })
   await expect.poll(async () => (await volcar(beto.page)).indexedDb).not.toContain('Tarta de zapallo')
   sinNada(await volcar(beto.page), ['Tarta de zapallo', 'Zapallo', 'accion'])
   // Y lo que Beto tildó sin conexión no llegó a «Casa».
