@@ -1,7 +1,7 @@
 import { claveDeComparacion } from './comparacion'
 import { enteroOpcional, errorDeNombreRepetido, recetasDeLaLista, type Receta } from './receta'
 import { BUSCADOR_SIN_RECETAS, crearReceta, ERROR_PERSONAS, noHayRecetasCon, TODAVIA_NO_HAY_RECETAS } from './textos'
-import type { RecetasConocidas } from './pistas'
+import { sinRecetasSabido, type RecetasConocidas } from './pistas'
 
 export type NombreDeComida = 'almuerzo' | 'cena'
 
@@ -85,9 +85,9 @@ const tieneTexto = (buscado: string): boolean => claveDeComparacion(buscado) !==
  * con texto y sin resultados, «No hay recetas con «texto».». Si no, o mientras no se sabe si hay recetas, null.
  */
 export function mensajeDelBuscador(conocidas: RecetasConocidas<RecetaDelGrupo>, comida: Comida, buscado: string): string | null {
-  const { recetas, sabidas, conConexion } = conocidas
+  const { recetas, conConexion } = conocidas
   if (recetas.length === 0) {
-    if (!sabidas) return null
+    if (!sinRecetasSabido(conocidas)) return null
     return conConexion && !tieneTexto(buscado) ? BUSCADOR_SIN_RECETAS : TODAVIA_NO_HAY_RECETAS
   }
   const sinResultados = resultadosDelBuscador(recetas, comida, buscado).length === 0

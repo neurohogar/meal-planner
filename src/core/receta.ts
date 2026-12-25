@@ -14,7 +14,7 @@ import {
   TODAVIA_NO_HAY_RECETAS,
   yaHayUnaReceta,
 } from './textos'
-import type { RecetasConocidas } from './pistas'
+import { sinRecetasSabido, type RecetasConocidas } from './pistas'
 
 export interface Ingrediente {
   /** Identidad de la fila: se conserva entre guardados aunque cambien sus datos. */
@@ -230,9 +230,9 @@ export function recetasDeLaLista<R extends RecetaBuscable>(recetas: readonly R[]
  * (sin conexión, solo «Todavía no hay recetas.»); con recetas y sin resultados, «No hay recetas con «texto».».
  */
 export function mensajeDeLista(conocidas: RecetasConocidas<RecetaBuscable>, buscado: string): string | null {
-  const { recetas, sabidas, conConexion } = conocidas
+  const { recetas, conConexion } = conocidas
   if (recetas.length > 0) return recetasDeLaLista(recetas, buscado).length === 0 ? noHayRecetasCon(buscado) : null
-  if (!sabidas) return null
+  if (!sinRecetasSabido(conocidas)) return null
   return conConexion ? RECETAS_SIN_NINGUNA : TODAVIA_NO_HAY_RECETAS
 }
 
