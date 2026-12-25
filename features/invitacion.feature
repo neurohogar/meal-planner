@@ -7,6 +7,7 @@ Feature: invitacion
   Sumarse a un grupo con su link y cambiar de grupo.
   Los miembros de un grupo se nombran en orden de llegada; el primero lo creó.
   Todas las personas ya entraron con Google.
+  «La conexión se corta sin que la app lo note» es que lo que se manda no llega mientras la app cree tener conexión.
 
   Background:
     Given el grupo "Casa" con Ana, Beto
@@ -100,9 +101,9 @@ Feature: invitacion
     And Caro ve estos miembros: Caro
 
     Examples:
-      | problema                 | aviso               |
-      | se corta la conexión     | la acción falló     |
-      | Ana genera un link nuevo | el link ya no sirve |
+      | problema                                    | aviso               |
+      | la conexión se corta sin que la app lo note | la acción falló     |
+      | Ana genera un link nuevo                    | el link ya no sirve |
 
   # invitacion 9: alguien se suma mientras la última persona decide
   Scenario: invitacion 9

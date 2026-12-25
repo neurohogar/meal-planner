@@ -12,6 +12,7 @@ Feature: compras-del-grupo
   Es una forma de anotarlo, no cómo lo dibuja la pantalla.
   «P tiene abierta la pestaña Compras» es haber abierto la app y tocado la pestaña Compras, que muestra «Esta semana».
   «P tilda "X"» es tocar el tilde del ítem sin tildar que se ve como X; «P destilda "X"» es tocar el tilde del ítem tildado que se ve como X.
+  «P quiere tildar "X" y es rechazado» es que P tilda X, el tilde llega y no se acepta. Lo mismo con destildar.
   «P agrega "R" en el almuerzo del F» es abrir el día F en la pestaña Calendario, buscar R en el buscador del almuerzo y tocar el resultado R.
   «P quita "R" del almuerzo del F» es abrir el día F y tocar la cruz de R en el almuerzo.
   «P toca "Editar" en "R"» es tocar la pestaña Recetas, abrir R desde la lista y tocar «Editar».
@@ -110,11 +111,11 @@ Feature: compras-del-grupo
       | 4        | Ajo; Cebolla 300 g; Huevos 8 y más; Lechuga 1; Papa 2 kg; Zapallo 1 kg     | Ajo; Huevos 6 y más; Lechuga 1; Papa 2 kg     | Ajo; Huevos 6 y más; Papa 2 kg; Rúcula 1 atado     |
       | 1        | Ajo; Cebolla 300 g; Huevos 3,5 y más; Lechuga 1; Papa 0,5 kg; Zapallo 1 kg | Ajo; Huevos 1,5 y más; Lechuga 1; Papa 0,5 kg | Ajo; Huevos 1,5 y más; Papa 0,5 kg; Rúcula 1 atado |
 
-  # compras-del-grupo 6: si falla tildar o destildar, se avisa y no cambia nada
+  # compras-del-grupo 6: si el tilde llega y es rechazado, se avisa y el ítem vuelve a como estaba
   Scenario Outline: compras-del-grupo 6
     Given Ana tiene abierta la pestaña Compras
     When Ana tilda "Ajo"
-    And Ana quiere <accion> y la acción falla
+    And Ana quiere <accion> y es rechazado
     Then Ana ve un aviso de que la acción falló
     And Ana ve la lista: Cebolla 300 g; Huevos 2 y más; Lechuga 1; Zapallo 1 kg; ✓ Ajo
     When Beto abre la app
