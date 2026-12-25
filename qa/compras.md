@@ -24,7 +24,7 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 - «Ve la lista: A; B; ✓ C» quiere decir: la lista de compras tiene exactamente esos ítems, de arriba abajo en ese orden, y cada ítem muestra exactamente ese texto (nombre, cantidad, unidad y «y más»). Los que llevan «✓» están tildados y se ven tachados; los demás están sin tildar y no se ven tachados. Ningún ítem muestra de qué recetas viene.
 - «Tilda X» quiere decir: en la pestaña Compras toca el tilde del ítem sin tildar X. «Destilda X» es tocar el tilde del ítem tildado X.
 - «Sin recargar» quiere decir que nadie toca ese navegador: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
-- «Sin conexión» es el modo sin conexión del navegador. Acá solo sirve para que una acción falle.
+- «Rechazo de tildes» quiere decir: el navegador contesta con un error a los pedidos que guardan tildes (en el script, `route` que contesta 500 a `rpc/tildar_item` y `rpc/destildar_item`). «Termina el rechazo» es quitarlo. Sin conexión, en cambio, tildar no falla: queda para mandarse después (`qa/sin-conexion.md`).
 
 ## Flujo 1: la pestaña Compras y sus rangos
 
@@ -154,9 +154,9 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 6. Beto toca el botón «Casa» del encabezado y toca «Salir del grupo»: ve el aviso «Sos la última persona de «Casa». Si salís, «Casa» y todo lo cargado se borran y no se pueden recuperar.». Confirma: ve la pantalla sin grupo.
 7. Beto crea un grupo nuevo, «Casa», y recarga. Abre Compras: ve «No hay nada para comprar en estas fechas.». Agrega la receta «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), y la agrega en el almuerzo del 17 de diciembre de 2026. Abre Compras: ve la lista: Cebolla 300 g; Zapallo 1 kg, sin ningún tildado.
 
-## Flujo 11: si falla, no cambia nada
+## Flujo 11: si el tilde es rechazado, no cambia nada
 
 1. Ana y Beto en «Casa». Ana agrega la receta «Tarta de zapallo»: Zapallo (1 kg), Cebolla (300 g), Ajo. La agrega en el almuerzo del 17 de diciembre de 2026, abre Compras y tilda «Ajo»: ve la lista: Cebolla 300 g; Zapallo 1 kg; ✓ Ajo.
-2. Ana se queda sin conexión. Tilda «Cebolla 300 g»: ve un aviso de que no se pudo hacer, y la lista sigue: Cebolla 300 g; Zapallo 1 kg; ✓ Ajo.
-3. Sin conexión, Ana destilda «Ajo»: el mismo aviso, y «Ajo» sigue tildado.
-4. Vuelve la conexión y Ana recarga. Abre Compras: ve la lista: Cebolla 300 g; Zapallo 1 kg; ✓ Ajo. Beto recarga y abre Compras: ve lo mismo.
+2. Ana tiene un rechazo de tildes. Tilda «Cebolla 300 g»: ve un aviso de que no se pudo hacer, y la lista sigue: Cebolla 300 g; Zapallo 1 kg; ✓ Ajo.
+3. Con el rechazo, Ana destilda «Ajo»: el mismo aviso, y «Ajo» sigue tildado.
+4. Termina el rechazo y Ana recarga. Abre Compras: ve la lista: Cebolla 300 g; Zapallo 1 kg; ✓ Ajo. Beto recarga y abre Compras: ve lo mismo.

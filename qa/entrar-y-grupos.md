@@ -10,6 +10,7 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - «Copia el link» quiere decir: tocar el botón de copiar en la pantalla del grupo. «Abre el link» es pegarlo en la barra de direcciones de su celular.
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos.
 - «Sin conexión» es el modo sin conexión del navegador.
+- «Corte sin aviso» quiere decir: el navegador bloquea los pedidos a Supabase sin pasar a modo sin conexión (en DevTools, bloquear los pedidos al dominio de Supabase; en el script, `route` que aborta los pedidos HTTP a Supabase). La app cree que tiene conexión y lo que manda falla. «Vuelve la señal» es quitar el bloqueo. Con el modo sin conexión, en cambio, la app sabe que no hay conexión y apaga lo que cambia algo (`qa/sin-conexion.md`).
 - Ningún paso necesita cambiar la hora.
 - Con grupo, al abrir la app, recargar, volver a entrar o abrir el link del propio grupo se ve la pestaña Calendario en el mes actual (`qa/calendario.md`). «Sigue en «Casa»» después de abrir o recargar quiere decir que ve la pestaña Calendario y que la pantalla de «Casa», abierta desde el botón del grupo en el encabezado, es la que dice el paso. Después de crear un grupo o unirse se ve directamente la pantalla del grupo.
 
@@ -56,8 +57,8 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 5. Sin recargar, Ana queda sola en la lista de «Casa» y Caro ve aparecer a Beto.
 6. Ana abre el link de «Oficina». Además de la pregunta, ve «Sos la última persona de «Casa». Si pasás a «Oficina», «Casa» y todo lo cargado se borran y no se pueden recuperar.»
 7. Ana cancela. Sigue en «Casa».
-8. Ana lo abre otra vez y, con la pregunta en pantalla, se queda sin conexión y confirma. Ve un aviso de que no se pudo hacer.
-9. Ana vuelve a tener conexión y abre la app. Sigue en «Casa», que conserva el mismo link.
+8. Ana lo abre otra vez y, con la pregunta en pantalla, tiene un corte sin aviso y confirma. Ve un aviso de que no se pudo hacer.
+9. Vuelve la señal y Ana abre la app. Sigue en «Casa», que conserva el mismo link.
 10. Ana abre el link de «Oficina» y confirma. Ve «Oficina», con Caro, Beto y Ana, en ese orden.
 11. Dani entra y abre el link que tenía «Casa». Ve «Este link de invitación ya no sirve. Pedí uno nuevo.» y la pantalla sin grupo.
 
@@ -107,13 +108,15 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 5. Beto toca «Cerrar sesión». Ve la pantalla de entrada, sin nada de «Casa».
 6. Ana entra de nuevo en el celular. Ve la pestaña Calendario. Toca el botón del grupo en el encabezado: ve «Casa», con ella como miembro y el mismo link.
 
-## Flujo 9: sin conexión no cambia nada
+## Flujo 9: si falla, no cambia nada; sin conexión, los botones se apagan
 
 1. Ana entra y toca «Crear un grupo». Se queda sin conexión, escribe «Casa» y confirma. Ve un aviso de que no se pudo hacer.
 2. Vuelve la conexión y Ana abre la app. Sigue sin grupo.
 3. Ana crea «Casa» y Beto se suma con el link.
-4. Ana se queda sin conexión y prueba, una por una: «Nuevo link», «Sacar» junto a Beto (confirmando) y «Salir del grupo» (confirmando). Cada vez ve un aviso de que no se pudo hacer.
-5. Vuelve la conexión y Ana abre la app: ve la pestaña Calendario. Toca el botón del grupo en el encabezado: siguen Ana y Beto, con el mismo link, y Ana conserva «Sacar» junto a Beto.
+4. Ana tiene un corte sin aviso y prueba, una por una: «Nuevo link», «Sacar» junto a Beto (confirmando) y «Salir del grupo» (confirmando). Cada vez ve un aviso de que no se pudo hacer.
+5. Vuelve la señal y Ana abre la app: ve la pestaña Calendario. Toca el botón del grupo en el encabezado: siguen Ana y Beto, con el mismo link, y Ana conserva «Sacar» junto a Beto.
+6. Ana se queda sin conexión. Ve «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.» debajo del encabezado, y «Nuevo link», «Sacar» junto a Beto y «Salir del grupo» apagados: tocarlos no hace nada. «Copiar link» y «Cerrar sesión» siguen prendidos.
+7. Vuelve la conexión. Sin recargar, el aviso desaparece y los tres botones se prenden.
 
 ## Aparte: con Google de verdad
 

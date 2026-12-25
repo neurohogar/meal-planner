@@ -11,7 +11,8 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 - «Agrega la receta X» quiere decir: en la pestaña Recetas toca «+», escribe X en el nombre y toca «Guardar».
 - «Sin recargar» quiere decir que nadie toca ese celular: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
 - «Toca «Editar» en X» quiere decir: abre X desde la lista y toca «Editar».
-- «Sin conexión» es el modo sin conexión del navegador. Acá solo sirve para que una acción falle.
+- «Sin conexión» es el modo sin conexión del navegador.
+- «Corte sin aviso» quiere decir: el navegador bloquea los pedidos a Supabase sin pasar a modo sin conexión (en DevTools, bloquear los pedidos al dominio de Supabase; en el script, `route` que aborta los pedidos HTTP a Supabase). La app cree que tiene conexión y lo que manda falla. «Vuelve la señal» es quitar el bloqueo. Con el modo sin conexión, en cambio, la app sabe que no hay conexión y apaga lo que cambia algo (`qa/sin-conexion.md`).
 - «·» es un espacio. Los textos largos se escriben con una sola letra repetida: «81 letras» es «a» 81 veces.
 - Ningún paso necesita cambiar la hora.
 
@@ -132,9 +133,10 @@ Todo se hace y se comprueba desde la pantalla, en tamaño de celular y contra la
 ## Flujo 11: si falla, no cambia nada
 
 1. Ana y Beto en «Casa». Ana agrega «Limonada».
-2. Ana toca «+», escribe «Tarta de zapallo», se queda sin conexión y toca «Guardar». Ve un aviso de que no se pudo hacer.
-3. Sin conexión, abre «Limonada», toca «Editar», cambia el nombre a «Jugo» y guarda: el mismo aviso. Toca «Borrar» y confirma: el mismo aviso.
-4. Vuelve la conexión y Ana recarga: ve la pestaña Calendario. Toca «Recetas»: la lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.
+2. Ana toca «+», escribe «Tarta de zapallo», tiene un corte sin aviso y toca «Guardar». Ve un aviso de que no se pudo hacer.
+3. Con el corte, abre «Limonada», toca «Editar», cambia el nombre a «Jugo» y guarda: el mismo aviso. Toca «Borrar» y confirma: el mismo aviso.
+4. Vuelve la señal y Ana recarga: ve la pestaña Calendario. Toca «Recetas»: la lista tiene solo «Limonada», sin cambios. Beto ve lo mismo.
+5. Ana se queda sin conexión: «+» está apagado. Abre «Limonada»: «Editar» y «Borrar» están apagados. Vuelve la conexión: sin recargar, se prenden.
 
 ## Flujo 12: el formulario abierto cuando otro miembro guarda la misma receta
 

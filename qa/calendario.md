@@ -17,7 +17,8 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 - «Vuelve atrás» quiere decir: toca el botón para volver de la pantalla que se ve.
 - «Toca afuera» quiere decir: toca un lugar vacío del detalle del día, fuera de cualquier campo.
 - «Sin recargar» quiere decir que nadie toca ese navegador: el cambio tiene que aparecer solo, en menos de 10 segundos. El primer cambio sin recargar después de arrancar Supabase local puede tardar hasta 40 segundos, porque Realtime arranca en frío.
-- «Sin conexión» es el modo sin conexión del navegador. Acá solo sirve para que una acción falle.
+- «Sin conexión» es el modo sin conexión del navegador.
+- «Corte sin aviso» quiere decir: el navegador bloquea los pedidos a Supabase sin pasar a modo sin conexión (en DevTools, bloquear los pedidos al dominio de Supabase; en el script, `route` que aborta los pedidos HTTP a Supabase). La app cree que tiene conexión y lo que manda falla. «Vuelve la señal» es quitar el bloqueo. Con el modo sin conexión, en cambio, la app sabe que no hay conexión y apaga lo que cambia algo (`qa/sin-conexion.md`).
 - «·» es un espacio.
 
 ## Flujo 1: al abrir la app se ve la pestaña Calendario
@@ -173,8 +174,9 @@ Todo se hace y se comprueba desde la pantalla, contra la app en modo qa.
 ## Flujo 14: si falla, no cambia nada
 
 1. Ana y Beto en «Casa». Ana agrega las recetas «Tarta de zapallo» y «Ensalada». Agrega «Tarta de zapallo» en el almuerzo del 17 de diciembre de 2026 y escribe «4» en «Personas» del almuerzo. Se queda en el detalle.
-2. Ana se queda sin conexión. Toca el buscador de la cena y toca «Ensalada»: ve un aviso de que no se pudo hacer, y la cena no tiene recetas.
-3. Sin conexión, toca la cruz de «Tarta de zapallo» en el almuerzo: el mismo aviso, y «Tarta de zapallo» sigue en el almuerzo.
-4. Sin conexión, escribe «6» en «Personas» del almuerzo y toca afuera: el mismo aviso.
-5. Sin conexión, escribe «Ñoquis» en el buscador del almuerzo, toca «Crear «Ñoquis»» y toca «Guardar»: el mismo aviso.
-6. Vuelve la conexión y Ana recarga. Abre el día 17 de diciembre de 2026: el almuerzo tiene solo «Tarta de zapallo», la cena no tiene recetas y «Personas» del almuerzo tiene «4». Toca «Recetas»: ve «Ensalada» y «Tarta de zapallo», sin «Ñoquis». Beto, después de recargar, ve lo mismo.
+2. Ana tiene un corte sin aviso. Toca el buscador de la cena y toca «Ensalada»: ve un aviso de que no se pudo hacer, y la cena no tiene recetas.
+3. Con el corte, toca la cruz de «Tarta de zapallo» en el almuerzo: el mismo aviso, y «Tarta de zapallo» sigue en el almuerzo.
+4. Con el corte, escribe «6» en «Personas» del almuerzo y toca afuera: el mismo aviso.
+5. Con el corte, escribe «Ñoquis» en el buscador del almuerzo, toca «Crear «Ñoquis»» y toca «Guardar»: el mismo aviso.
+6. Vuelve la señal y Ana recarga. Abre el día 17 de diciembre de 2026: el almuerzo tiene solo «Tarta de zapallo», la cena no tiene recetas y «Personas» del almuerzo tiene «4». Toca «Recetas»: ve «Ensalada» y «Tarta de zapallo», sin «Ñoquis». Beto, después de recargar, ve lo mismo.
+7. Ana abre el día 17 de diciembre de 2026 y se queda sin conexión: los buscadores del almuerzo y de la cena, la cruz de «Tarta de zapallo» y los dos «Personas» están apagados. Vuelve la conexión: sin recargar, se prenden.
