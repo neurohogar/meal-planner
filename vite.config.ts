@@ -39,7 +39,7 @@ function servicioDeArchivos(): Plugin {
   }
 }
 
-function codigoDelServicio(version: string, direcciones: string[]): string {
+export function codigoDelServicio(version: string, direcciones: string[]): string {
   return `// Generado por vite.config.ts: no se edita a mano.
 const CACHE = 'menu-${version}'
 const RAIZ = ${JSON.stringify(direcciones[0])}
