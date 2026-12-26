@@ -425,7 +425,44 @@ function esEquivalenteDeLaEntrada(feature: Feature, candidate: Candidato): boole
   return nuevo.length > 0 && !CON_GRUPO_DE_LA_ENTRADA.includes(nuevo)
 }
 
+/** Las personas de `atras` que tienen grupo o son conocidas del Background; Dani no es de ningún grupo. */
+const CONOCIDAS_DEL_ATRAS = ['Ana', 'Beto', 'Caro', 'Eli']
+
+/**
+ * atras 6: `persona` alimenta todos los pasos de la fila y nadie más actúa. Dani no es de ningún grupo: llamarla de otro
+ * modo que no sea el de alguien conocido del Background (todos con grupo o ya definidos) no cambia lo que se ve.
+ * atras-nunca-confirma 4: el buscador no distingue mayúsculas (S8), y el atrás lo cierra sin importar lo escrito.
+ */
+function esEquivalenteDelAtras(feature: Feature, candidate: Candidato): boolean {
+  const escenario = escenarioDe(feature, candidate)
+  if (feature.name === 'atras' && escenario === 'atras 6' && candidate.key === 'persona') {
+    if (ejemploDe(feature, candidate).persona !== 'Dani') return false
+    const nuevo = candidate.mutated.trim()
+    return nuevo.length > 0 && !CONOCIDAS_DEL_ATRAS.includes(nuevo)
+  }
+  if (feature.name === 'atras-nunca-confirma' && escenario === 'atras-nunca-confirma 4' && candidate.key === 'texto') {
+    const original = ejemploDe(feature, candidate).texto ?? ''
+    return candidate.mutated !== original && candidate.mutated.toLowerCase() === original.toLowerCase()
+  }
+  if (feature.name === 'atras-nunca-confirma' && escenario === 'atras-nunca-confirma 2' && candidate.key === 'formulario') {
+    // El nombre que puso «Crear «texto»» no cuenta como cambio: escrito con otras mayúsculas el atrás sigue saliendo sin preguntar.
+    const crear = /^(.*«Crear «)([^»]*)(»».*)$/
+    const antes = crear.exec(ejemploDe(feature, candidate).formulario ?? '')
+    const despues = crear.exec(candidate.mutated)
+    return (
+      antes !== null &&
+      despues !== null &&
+      antes[1] === despues[1] &&
+      antes[3] === despues[3] &&
+      antes[2] !== despues[2] &&
+      antes[2].toLowerCase() === despues[2].toLowerCase()
+    )
+  }
+  return false
+}
+
 export function isEquivalent(feature: Feature, candidate: Candidato): boolean {
+  if (esEquivalenteDelAtras(feature, candidate)) return true
   if (esEquivalenteDeLaEntrada(feature, candidate)) return true
   if (esEquivalenteDeSinConexion(feature, candidate)) return true
   if (esEquivalenteDeRecetas(feature, candidate)) return true
