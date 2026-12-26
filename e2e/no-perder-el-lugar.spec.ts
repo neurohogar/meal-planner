@@ -3,14 +3,15 @@ import { limpiarLaBase } from './ayuda'
 import {
   anotaElLugar, bajaAlMedio, bajaAlFinal, botonDeReceta, botonEditar, botonVolver, buscador, casaConMuchasRecetas, cierra, encabezado, esEntero, hoyEnElMes,
   maximo, nombreDeReceta, ponePantallaAncha, ponePantallaAngosta, pregunta, recetasDeLaLista, seVeDesdeArriba, tabPasaALoQueSigue, tituloDeLaLista, tocaPestana, atras,
-  celularConReloj, anaYBetoEnCasa, atrasHastaSalir, casillaDe, irA, nombreDeIngrediente, veDondeEstabaOLoMasAbajo, FRIO, juntoA, abreElDia, d, detalle, noSeMovio, saleDeLaApp, tituloDelDia, bajaALaMitad, botonDelDia, captura, diasDelMes, fechasDelRango, itemsDeCompras, tocaFlecha, tocaRango, verElegido, verMes, verEntero, verFoco, veDondeEstaba, y, queSeVe, type Equipo,
+  celularConReloj, anaYBetoEnCasa, atrasHastaSalir, atrasHastaSalirConCargas, type VistaConCarga, casillaDe, irA, nombreDeIngrediente, veDondeEstabaOLoMasAbajo, FRIO, juntoA, abreElDia, d, detalle, noSeMovio, saleDeLaApp, tituloDelDia, bajaALaMitad, botonDelDia, captura, diasDelMes, fechasDelRango, itemsDeCompras, tocaFlecha, tocaRango, verElegido, verMes, verEntero, verFoco, veDondeEstaba, y, queSeVe, type Equipo,
 } from './no-perder-el-lugar-ayuda'
 import { abreLaListaDeRecetas, agregaRecetaYVuelveAlCalendario, buscadorDe, comida, cruzDe, crearDe, personasDe, recetasDe, resultadosDe, verComida } from './calendario-ayuda'
 import { RECETA_BORRADA, mas, campoNombre, campoPorciones, cancelarForm, campoNota, DESCARTAR, ERROR_CANTIDAD, ERROR_NOMBRE_VACIO, ERROR_PORCIONES, filas, indiceDeFila, ingCantidad, guardar, preguntaBorrar, tocaEditar, verReceta } from './recetas-ayuda'
-import { cancela, abreElGrupo, copiaElLink, creaGrupo, entra, verSinGrupo, ACCION_FALLIDA, confirma, confirmacion, sacarJuntoA, verGrupo, verMiembros, type Celular } from './ayuda'
+import { abreYEntra, abreElGrupo, copiaElLink, creaGrupo, entra, verSinGrupo, ACCION_FALLIDA, confirma, confirmacion, sacarJuntoA, verGrupo, verMiembros, type Celular } from './ayuda'
 import { conexionLenta, conexionNormal, corteSinAviso, vuelveLaSenal } from './sin-conexion-ayuda'
 import { agrega, seccion } from './compras-ayuda'
 
+const CALENDARIO = 'calendario: Diciembre 2026'
 test.beforeEach(limpiarLaBase)
 test.use({ actionTimeout: 15_000 })
 test.setTimeout(600_000)
@@ -195,7 +196,7 @@ const sinTapar = (p: Page, loc: Locator): Promise<boolean> =>
   })
 
 /** Pasos 3 y 4 del flujo 3: el buscador del almuerzo del 17 con todos los resultados. */
-async function buscadorConResultados(p: Page): Promise<void> {
+async function buscadorConResultados(p: Page, tocaLaUltima = false): Promise<void> {
   await abreElDia(p, d(17))
   const panel = comida(p, 'almuerzo').locator('.resultados')
   const alto = await y(p)
@@ -208,8 +209,16 @@ async function buscadorConResultados(p: Page): Promise<void> {
   expect(await resultadosDe(p, 'almuerzo').count(), 'el resto se desliza adentro').toBeGreaterThan(enteros)
   const caja = (await panel.boundingBox())!
   await p.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2)
-  await p.mouse.wheel(0, 120)
-  await expect.soft.poll(() => panel.locator('ul').evaluate((el) => el.scrollTop), { message: 'DEFECTO: el resto de los resultados se desliza dentro de la lista' }).toBeGreaterThan(0)
+  // la rueda lleva hasta el final del panel: la última receta queda entera dentro del panel y la pantalla no se mueve
+  await p.mouse.wheel(0, 100_000)
+  await expect.poll(() => panel.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop), { message: 'el panel llega al final' }).toBeLessThanOrEqual(2)
+  expect(await panel.evaluate((el) => el.scrollTop), 'el panel se desliza').toBeGreaterThan(0)
+  const ultima = resultadosDe(p, 'almuerzo').last()
+  const dentro = async () => {
+    const [r, c] = [(await ultima.boundingBox())!, (await panel.boundingBox())!]
+    return r.y >= c.y - 0.5 && r.y + r.height <= c.y + c.height + 0.5
+  }
+  expect(await dentro(), 'la última receta queda entera dentro del panel').toBe(true)
   await noSeMovio(p, alto)
   await captura(p, 'f3-buscador-del-dia')
   // 4
@@ -225,6 +234,25 @@ async function buscadorConResultados(p: Page): Promise<void> {
   await expect(recetasDe(p, 'cena')).toHaveText(['Receta 02✕'.replace('✕', '')])
   for (const campo of [personasDe(p, 'almuerzo'), buscadorDe(p, 'cena'), recetasDe(p, 'cena').first()]) {
     if (await esEntero(p, campo)) expect(await sinTapar(p, campo), 'nada lo tapa').toBe(true)
+  }
+  // con teclado: Tab llega a los resultados que están fuera de la vista
+  await panel.evaluate((el) => { el.scrollTop = 0 })
+  await buscadorDe(p, 'almuerzo').focus()
+  const nombreUltima = ((await ultima.textContent()) ?? '').trim()
+  let llego = false
+  for (let i = 0; i < 80 && !llego; i++) {
+    await p.keyboard.press('Tab')
+    llego = await p.evaluate((n) => document.activeElement?.textContent?.trim() === n && !!document.activeElement.closest('.resultados'), nombreUltima)
+  }
+  expect(llego, 'Tab llega a la última receta').toBe(true)
+  expect(await dentro(), 'al llegar con Tab la última receta se ve entera dentro del panel').toBe(true)
+  await panel.evaluate((el) => { el.scrollTop = 0 })
+  await buscadorDe(p, 'almuerzo').focus()
+  if (tocaLaUltima) {
+    await p.mouse.wheel(0, 100_000)
+    await expect.poll(() => dentro()).toBe(true)
+    await ultima.click()
+    await expect(recetasDe(p, 'almuerzo').filter({ hasText: nombreUltima })).toHaveCount(1)
   }
 }
 
@@ -344,7 +372,7 @@ test('Flujo 3: el día, el mes y el buscador del día', async ({ browser }) => {
   await abreElDia(p, d(17))
   await cruzDe(p, 'cena', 'Milanesas').click()
   await verComida(p, 'cena', ['Receta 02'])
-  await buscadorConResultados(p)
+  await buscadorConResultados(p, true)
   await ponePantallaAngosta(p)
   await cierra(ana, beto)
 })
@@ -846,9 +874,8 @@ test('Flujo 7: el atrás dentro de la app', async ({ browser }) => {
 test('Flujo 8: la primera pantalla, los links y el grupo anterior', async ({ browser }) => {
   const dani = await celularConReloj(browser)
   const eli = await celularConReloj(browser)
-  const sinCasa = (vistas: string[], permitidas: string[]) => expect.soft(vistas.filter((v) => !permitidas.includes(v)), `pantallas de más: ${vistas.join(' > ')}`).toEqual([])
+  const sinCasa = (vistas: string[], permitidas: string[]) => expect(vistas.filter((v) => !permitidas.includes(v)), `pantallas de más: ${vistas.join(' > ')}`).toEqual([])
   const SIN_GRUPO = 'sin grupo'
-  const CALENDARIO = 'calendario: Diciembre 2026'
 
   // 1
   await dani.page.goto('/')
@@ -860,7 +887,7 @@ test('Flujo 8: la primera pantalla, los links y el grupo anterior', async ({ bro
   await dani.page.goto('/')
   await entra(dani.page, 'Dani')
   await verSinGrupo(dani.page)
-  expect.soft(await atrasHastaSalir(dani.page), 'sale de la app sin ver la pantalla de entrada').toEqual([])
+  expect(await atrasHastaSalir(dani.page), 'sale de la app sin ver la pantalla de entrada').toEqual([])
 
   // 3
   await dani.page.goto('/')
@@ -870,14 +897,14 @@ test('Flujo 8: la primera pantalla, los links y el grupo anterior', async ({ bro
   await atras(dani.page)
   await verSinGrupo(dani.page)
   await creaGrupo(dani.page, 'Club')
-  expect.soft(await atrasHastaSalir(dani.page)).toEqual([CALENDARIO])
+  expect(await atrasHastaSalir(dani.page)).toEqual([CALENDARIO])
 
   // 4
   const { ana, beto, link } = await anaYBetoEnCasa(browser)
   await eli.page.goto(link)
   await entra(eli.page, 'Eli')
   await verGrupo(eli.page, 'Casa')
-  expect.soft(await atrasHastaSalir(eli.page)).toEqual([CALENDARIO])
+  expect(await atrasHastaSalir(eli.page)).toEqual([CALENDARIO])
   await abreElGrupo(ana.page, 'Casa')
   await verMiembros(ana.page, ['Ana', 'Beto', 'Eli'])
 
@@ -902,13 +929,11 @@ test('Flujo 8: la primera pantalla, los links y el grupo anterior', async ({ bro
   await ana.page.goto(linkClub)
   await expect(confirmacion(ana.page)).toContainText('Vas a dejar «Casa» y pasar a «Club». ¿Seguro?')
   await atras(ana.page)
-  await expect.soft(confirmacion(ana.page), 'la pregunta se cierra con el atrás').toHaveCount(0)
-  await expect.soft(ana.page.locator('header.encabezado').getByRole('button', { name: 'Casa', exact: true })).toBeVisible()
-  // (Si el atrás no cerró la pregunta, se contesta «Cancelar» para que los pasos siguientes arranquen sin ella; la falla ya quedó anotada.)
-  if (await confirmacion(ana.page).isVisible()) await cancela(ana.page)
-  const vistas6 = await atrasHastaSalir(ana.page)
-  expect.soft(vistas6.filter((v) => v.startsWith('pregunta')), 'no vuelve a ver la pregunta').toEqual([])
-  expect.soft(vistas6.filter((v) => /Club/.test(v)), 'sigue en «Casa»').toEqual([])
+  await expect(confirmacion(ana.page), 'la pregunta se cierra con el atrás').toHaveCount(0)
+  await expect(ana.page.locator('header.encabezado').getByRole('button', { name: 'Casa', exact: true })).toBeVisible()
+  // Misma distinción que en el paso 9: un segundo Calendario solo vale si viene de una carga nueva del documento (recargar es abrir la app).
+  const vistas6 = await atrasHastaSalirConCargas(ana.page)
+  admiteCalendariosPorCarga(vistas6, 'Casa')
 
   // 7
   await beto.page.goto('/')
@@ -943,7 +968,30 @@ test('Flujo 8: la primera pantalla, los links y el grupo anterior', async ({ bro
   await expect(confirmacion(ana.page)).toContainText('se borra')
   await confirma(ana.page)
   await verGrupo(ana.page, 'Club')
-  const vistas9 = await atrasHastaSalir(ana.page)
-  expect.soft(vistas9, 'el Calendario de «Club» y nada de «Casa»').toEqual([CALENDARIO])
-  await cierra(dani, eli, ana, beto)
+  const vistas9 = await atrasHastaSalirConCargas(ana.page)
+  admiteCalendariosPorCarga(vistas9, 'Club')
+
+  // 9b: quien toca el link en WhatsApp lo abre en una pestaña nueva: confirma, atrás = Calendario de «Club», atrás = fuera, exacto.
+  const caro = await celularConReloj(browser)
+  await abreYEntra(caro.page, 'Caro')
+  await creaGrupo(caro.page, 'Oficina')
+  const pestana = await caro.contexto.newPage()
+  await pestana.goto(linkClub)
+  await expect(confirmacion(pestana)).toContainText('Vas a dejar «Oficina» y pasar a «Club». ¿Seguro?')
+  await confirma(pestana)
+  await verGrupo(pestana, 'Club')
+  expect(await atrasHastaSalir(pestana)).toEqual([CALENDARIO])
+  await cierra(dani, eli, ana, beto, caro)
 })
+
+/** Los Calendarios que se ven con el atrás: uno del grupo; un segundo solo si viene de otra carga de documento. Nada más. */
+function admiteCalendariosPorCarga(vistas: VistaConCarga[], grupo: string): void {
+  const resumen = vistas.map((v) => `${v.vista}${v.cargo ? ' (carga nueva)' : ''} [${v.grupo}]`).join(' > ')
+  expect(vistas.length, `uno o dos Calendarios: ${resumen}`).toBeGreaterThanOrEqual(1)
+  expect(vistas.length, `uno o dos Calendarios: ${resumen}`).toBeLessThanOrEqual(2)
+  vistas.forEach((v, i) => {
+    expect(v.vista, `solo el Calendario: ${resumen}`).toBe(CALENDARIO)
+    expect(v.grupo, `el grupo del encabezado: ${resumen}`).toBe(grupo)
+    if (i > 0) expect(v.cargo, `un segundo Calendario seguido solo vale si viene de una carga nueva: ${resumen}`).toBe(true)
+  })
+}

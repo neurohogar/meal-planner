@@ -220,6 +220,29 @@ export async function atrasHastaSalir(p: Page): Promise<string[]> {
   throw new Error(`Después de 6 atrás sigue en la app. Vio: ${vistas.join(' > ')}`)
 }
 
+export interface VistaConCarga { vista: string; cargo: boolean; grupo: string }
+
+/** Como «atrás hasta salir», y anota de cada pantalla si vino de una carga nueva de documento (recargar es abrir la app) y el grupo del encabezado. */
+export async function atrasHastaSalirConCargas(p: Page): Promise<VistaConCarga[]> {
+  let cargas = 0
+  const contar = () => void cargas++
+  p.on('domcontentloaded', contar)
+  const vistas: VistaConCarga[] = []
+  try {
+    for (let i = 0; i < 6; i++) {
+      const antes = cargas
+      await atras(p)
+      if (p.url() === 'about:blank') return vistas
+      if (cargas !== antes) await p.waitForTimeout(800)
+      const grupo = await p.locator('header.encabezado .del-grupo').innerText({ timeout: 3000 }).catch(() => '')
+      vistas.push({ vista: await queSeVe(p), cargo: cargas !== antes, grupo })
+    }
+  } finally {
+    p.off('domcontentloaded', contar)
+  }
+  throw new Error(`Después de 6 atrás sigue en la app. Vio: ${vistas.map((v) => v.vista).join(' > ')}`)
+}
+
 // ---------- la ventana ----------
 
 export async function ponePantallaAncha(p: Page): Promise<void> {

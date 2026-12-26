@@ -119,6 +119,7 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 7. Beto abre el día 17 de diciembre de 2026, toca el botón «Casa» del encabezado y toca «Cerrar sesión»: ve la pantalla de entrada. Atrás hasta salir: en el camino no ve ninguna pantalla de «Casa».
 8. Beto entra de nuevo, abre el día 17 de diciembre de 2026, toca el botón «Casa», toca «Salir del grupo» y confirma: ve la pantalla sin grupo. Atrás hasta salir: en el camino no ve ninguna pantalla de «Casa».
 9. Ana, que quedó sola en «Casa», abre el día 17 de diciembre de 2026, abre otra vez el link de «Club» y confirma el cambio (la pregunta avisa además que «Casa» se borra): ve la pantalla de «Club». Atrás hasta salir: ve el Calendario de «Club» y sale de la app; en el camino no ve el día 17 de «Casa» ni nada de «Casa», ni la pregunta de cambio de grupo.
+   Ana abrió el link en la misma pestaña donde tenía la app: después del Calendario de «Club» puede verse un segundo Calendario de «Club» solo si viene de una carga nueva del documento (recargar es abrir la app); dos Calendarios seguidos dentro del mismo documento son una falla. Lo mismo vale en el paso 6 para el Calendario de «Casa». Después, Caro (en «Oficina») toca el link de «Club» en una pestaña nueva, como desde WhatsApp, y confirma: atrás = Calendario de «Club», atrás = fuera, exacto.
 
 ## Aparte: el atrás en un teléfono
 
