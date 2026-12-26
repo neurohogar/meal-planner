@@ -54,27 +54,38 @@ export type Foco =
  * abierto y en las primeras pantallas (la de entrada y la sin grupo), donde el atrás queda para el navegador.
  */
 export function pantallaAnterior(lugar: Lugar): Lugar | null {
-  switch (lugar.pantalla) {
-    case 'entrada':
-    case 'sin-grupo':
-    case 'calendario':
-      return null
+  return anteriorFija(lugar.pantalla) ?? anteriorSegunDondeSeAbrio(lugar)
+}
+
+/** Las pantallas que siempre vuelven al mismo lugar. */
+function anteriorFija(pantalla: Lugar['pantalla']): Lugar | null {
+  switch (pantalla) {
     case 'crear-grupo':
       return { pantalla: 'sin-grupo' }
     case 'recetas':
     case 'compras':
     case 'dia':
       return { pantalla: 'calendario' }
+    case 'receta-nueva':
+      return { pantalla: 'recetas' }
+    default:
+      return null
+  }
+}
+
+/** Las que vuelven según de dónde se abrieron; las primeras pantallas y el Calendario no tienen anterior. */
+function anteriorSegunDondeSeAbrio(lugar: Lugar): Lugar | null {
+  switch (lugar.pantalla) {
     case 'grupo':
       return { pantalla: lugar.pestanaAnterior ?? 'calendario' }
     case 'receta':
       return lugar.dia ? { pantalla: 'dia', fecha: lugar.dia } : { pantalla: 'recetas' }
     case 'editar':
       return { pantalla: 'receta', recetaId: lugar.recetaId, dia: lugar.dia }
-    case 'receta-nueva':
-      return { pantalla: 'recetas' }
     case 'crear-desde-el-buscador':
       return { pantalla: 'dia', fecha: lugar.dia }
+    default:
+      return null
   }
 }
 

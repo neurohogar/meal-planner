@@ -9,14 +9,14 @@
   import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
   import { avisoSinConexion, estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
-  import { alAtras, alCambiarElLugar, hacenFaltaEntradasDelHistorial, lugarActual, recordarLosToques } from './ui/lugar.svelte'
+  import { alAtras, alCambiarElLugar, hayAlgoQueDeshacer, lugarActual, recordarLosToques } from './ui/lugar.svelte'
 
   const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas', compras: 'Compras' }
 
   onMount(() => {
     void iniciar()
     const dejarDeRecordar = recordarLosToques()
-    const dejarDeEscuchar = escucharElAtras({ hacenFaltaLaEntrada: hacenFaltaEntradasDelHistorial, alAtras })
+    const dejarDeEscuchar = escucharElAtras({ hayAlgoQueDeshacer: hayAlgoQueDeshacer, alAtras })
     return () => {
       dejarDeRecordar()
       dejarDeEscuchar()
@@ -28,10 +28,10 @@
   $effect.pre(() => {
     alCambiarElLugar(JSON.parse(lugar))
   })
-  // S19 a S26: el historial tiene la entrada extra mientras la app tenga algo que deshacer con el atrás.
+  // S19 a S26: el historial tiene la reserva de entradas mientras la app tenga algo que deshacer con el atrás.
   $effect(() => {
     // Se lee siempre, para que el efecto dependa de lo que se ve aunque el historial esté ocupado.
-    const hacenFalta = hacenFaltaEntradasDelHistorial()
+    const hacenFalta = hayAlgoQueDeshacer()
     sincronizarElHistorial(hacenFalta)
   })
 

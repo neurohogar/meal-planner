@@ -91,8 +91,8 @@ function situacion(): SituacionDelAtras {
   }
 }
 
-/** La app tiene algo que deshacer con el atrás: hace falta la entrada extra del historial. */
-export function hacenFaltaEntradasDelHistorial(): boolean {
+/** La app tiene algo que deshacer con el atrás: hace falta la reserva de entradas del historial. */
+export function hayAlgoQueDeshacer(): boolean {
   // Mientras algo se guarda el atrás no hace nada (S24), pero en una primera pantalla no hay nada que deshacer: es del navegador (S25).
   return !atrasQuedaParaElNavegador({ ...situacion(), ocupado: false })
 }

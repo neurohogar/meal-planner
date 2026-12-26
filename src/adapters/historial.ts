@@ -14,7 +14,7 @@ export const RESERVA = 5
 
 interface Pedidos {
   /** La app tiene algo que deshacer con el atrás: hace falta la reserva. */
-  hacenFaltaLaEntrada: () => boolean
+  hayAlgoQueDeshacer: () => boolean
   /** La persona tocó atrás: la app hace lo que corresponde, una vez. */
   alAtras: () => void
 }
@@ -61,7 +61,7 @@ function alPopState(evento: PopStateEvent): void {
   } else {
     posicion = nueva
   }
-  hacenFalta = pedidos.hacenFaltaLaEntrada()
+  hacenFalta = pedidos.hayAlgoQueDeshacer()
   sincronizar()
 }
 
@@ -82,7 +82,7 @@ export function escucharElAtras(nuevos: Pedidos): () => void {
   posicion = posicionDe(history.state)
   consumiendo = false
   hayToque = false
-  hacenFalta = nuevos.hacenFaltaLaEntrada()
+  hacenFalta = nuevos.hayAlgoQueDeshacer()
   addEventListener('popstate', alPopState)
   for (const toque of TOQUES) addEventListener(toque, alTocar, true)
   sincronizar()

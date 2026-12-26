@@ -317,7 +317,7 @@ label.personas input { width: 100%; }
   border: 0;
 }
 
-/* Buscador del día: unos cinco resultados a la vista y el resto se desliza adentro; lo demás del día queda debajo. */
+/* Buscador del día: unos cuatro resultados enteros a la vista y el resto se desliza adentro; lo demás del día queda debajo. */
 .buscador-de-comida .resultados { max-height: 9.5rem; overflow-y: auto; overscroll-behavior: contain; }
 .buscador-de-comida .resultados button.sugerencia,
 .buscador-de-comida .resultados button.crear { min-height: 2rem; padding-block: 0.25rem; }
