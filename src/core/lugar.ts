@@ -57,6 +57,22 @@ export function pantallaAnterior(lugar: Lugar): Lugar | null {
   return anteriorFija(lugar.pantalla) ?? anteriorSegunDondeSeAbrio(lugar)
 }
 
+const PESTANAS_Y_GRUPO: readonly Lugar['pantalla'][] = ['calendario', 'recetas', 'compras', 'grupo']
+
+/** S20: las pantallas que se cierran al volver de `desde` hasta `hasta`; null si `hasta` no está en ese camino. */
+export function pantallasHasta(desde: Lugar, hasta: Lugar): Lugar[] | null {
+  if (PESTANAS_Y_GRUPO.includes(desde.pantalla)) return null
+  const cerradas = [desde]
+  let actual = pantallaAnterior(desde)
+  while (actual) {
+    if (actual.pantalla === hasta.pantalla) return cerradas
+    if (PESTANAS_Y_GRUPO.includes(actual.pantalla)) return null
+    cerradas.push(actual)
+    actual = pantallaAnterior(actual)
+  }
+  return null
+}
+
 /** Las pantallas que siempre vuelven al mismo lugar. */
 function anteriorFija(pantalla: Lugar['pantalla']): Lugar | null {
   switch (pantalla) {

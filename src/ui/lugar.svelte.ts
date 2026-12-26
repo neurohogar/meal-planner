@@ -18,7 +18,7 @@ import {
   focoAlAbrir,
   focoAlCerrarElBuscador,
   focoAlVolver,
-  pantallaAnterior,
+  pantallasHasta,
   primerError,
   queHaceElAtras,
   type Foco,
@@ -38,7 +38,6 @@ import {
 
 const PANTALLAS_CON_FORMULARIO = ['editar', 'receta-nueva', 'crear-desde-el-buscador']
 const PANTALLAS_DE_RECETA = ['receta', ...PANTALLAS_CON_FORMULARIO]
-const PESTANAS_Y_GRUPO = ['calendario', 'recetas', 'compras', 'grupo']
 
 /** Qué pantalla se ve, con lo que `core` necesita para saber adónde vuelve (S20). */
 export function lugarActual(): Lugar {
@@ -159,21 +158,6 @@ function volverUnaPantalla(lugar: Lugar): void {
 // --- Altura y foco al cambiar de pantalla (S11 a S14, S17) -------------------------------------------------------
 
 const claveDeAltura = (lugar: Lugar): string => (lugar.pantalla === 'calendario' ? ALTURA_DEL_CALENDARIO : lugar.pantalla)
-const esPestana = (lugar: Lugar): boolean => PESTANAS_Y_GRUPO.includes(lugar.pantalla)
-
-/** Las pantallas que se cierran para llegar de `desde` a `hasta` yendo para atrás; null si `hasta` no está en ese camino. */
-function pantallasHasta(desde: Lugar, hasta: Lugar): Lugar[] | null {
-  if (esPestana(desde)) return null
-  const cerradas = [desde]
-  let actual = pantallaAnterior(desde)
-  while (actual) {
-    if (actual.pantalla === hasta.pantalla) return cerradas
-    if (esPestana(actual)) return null
-    cerradas.push(actual)
-    actual = pantallaAnterior(actual)
-  }
-  return null
-}
 
 const SIN_GRUPO = ['entrada', 'sin-grupo']
 const empiezaOTerminaSinGrupo = (a: Lugar, b: Lugar): boolean =>
