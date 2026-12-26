@@ -40,6 +40,11 @@ function vistaVacia(): Vista {
     origen: 'lista',
     errorPersonas: {},
     compras: rangoAlAbrir(),
+    foco: null,
+    pestanaAnterior: null,
+    creandoGrupo: false,
+    enviando: null,
+    atras: null,
   }
 }
 
@@ -154,6 +159,11 @@ export function reiniciarVista(w: World, nombre: string): void {
   v.origen = 'lista'
   v.errorPersonas = {}
   v.compras = rangoAlAbrir()
+  v.foco = null
+  v.pestanaAnterior = null
+  v.creandoGrupo = false
+  v.enviando = null
+  v.atras = null
   v.recetaId = null
   v.formulario = null
   v.buscador = ''
@@ -185,8 +195,9 @@ export function cerrarYReabrir(w: World, nombre: string): void {
 
 /** La pantalla del grupo se abre desde el encabezado. */
 export function abrirElGrupo(w: World, nombre: string): void {
-  limpiar(w, nombre)
-  vista(w, nombre).destino = 'grupo'
+  const v = limpiar(w, nombre)
+  v.pestanaAnterior = v.destino === 'calendario' || v.destino === 'dia' ? 'calendario' : v.destino === 'recetas' || v.destino === 'compras' ? v.destino : null
+  v.destino = 'grupo'
 }
 
 export function cerrarLaApp(w: World, nombre: string): void {
@@ -201,6 +212,13 @@ export function aplicar(w: World, nombre: string, cambio: () => void): void {
   const d = dispositivo(w, nombre)
   if (d.conexion === 'no' || d.envioCortado) {
     vista(w, nombre).aviso = ACCION_FALLIDA
+    return
+  }
+  if (d.conexion === 'lenta') {
+    vista(w, nombre).enviando = () => {
+      cambio()
+      sincronizarTodos(w)
+    }
     return
   }
   cambio()
@@ -267,7 +285,7 @@ export function crearGrupo(w: World, nombre: string, escrito: string): void {
     const g: Grupo = { id: `grupo-${w.contador}`, nombre: validado.nombre, codigo: nuevoCodigo(w), miembros: [p] }
     registrar(w, g)
     w.codigosIniciales.set(g.id, g.codigo)
-    vista(w, nombre).destino = 'grupo'
+    llegarAlGrupo(vista(w, nombre))
   })
 }
 
@@ -294,9 +312,11 @@ export function abrirLinkConCodigo(w: World, nombre: string, codigo: string): vo
       alAbrir(w, nombre)
       return
     case 'link-no-sirve':
+      reiniciarVista(w, nombre)
       v.mensaje = resultado.mensaje
       return
     case 'preguntar':
+      reiniciarVista(w, nombre)
       mostrar(v, resultado.confirmacion)
       v.pendiente = { tipo: 'cambio', codigo, vioAvisoDeBorrado: resultado.confirmacion.avisoDeBorrado !== null }
       return
@@ -307,7 +327,18 @@ function unirse(w: World, p: Persona, codigo: string): void {
   const destino = grupoDelLink(w, codigo)
   if (!destino) return
   registrar(w, sumarMiembro(destino, p))
-  vista(w, p.id).destino = 'grupo'
+  llegarAlGrupo(vista(w, p.id))
+}
+
+/** Al terminar de crear un grupo, de unirse o de pasarse, se ve la pantalla del grupo sin nada de antes detrás. */
+function llegarAlGrupo(v: Vista): void {
+  v.destino = 'grupo'
+  v.pestanaAnterior = null
+  v.creandoGrupo = false
+  v.dia = null
+  v.recetaId = null
+  v.formulario = null
+  v.buscadorDia = null
 }
 
 export function codigoVigente(w: World, nombreDelGrupo: string): string {

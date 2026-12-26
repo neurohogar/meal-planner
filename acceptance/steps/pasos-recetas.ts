@@ -1,7 +1,7 @@
 import * as r from './recetas'
 import { tenerAbiertaLaPestanaCompras } from './compras'
-import { abrirElGrupo, abrirLaApp } from './repositorio'
-import { abrirElDia, buscarEnLaComida } from './calendario'
+import { abrirElGrupo, abrirLaApp, tocarSacar, tocarSalir, vista } from './repositorio'
+import { abrirElDia, buscarEnLaComida, tocarCrear, tocarLaPestana } from './calendario'
 import type { StepDefinition, World } from './world'
 
 const CAMPO = '(.+)'
@@ -16,6 +16,47 @@ function tenerAbierta(w: World, persona: string, pantalla: string): void {
   abrirLaApp(w, persona)
   if (pantalla === 'la pestaña Calendario') return
   if (pantalla === 'la pantalla del grupo') return abrirElGrupo(w, persona)
+  if (pantalla === 'la pantalla sin grupo') return
+  if (pantalla === 'la pantalla «Crear un grupo»') return void (vista(w, persona).creandoGrupo = true)
+  let m = /^la pantalla del grupo desde la pestaña (Recetas|Compras)$/.exec(pantalla)
+  if (m) {
+    tocarLaPestana(w, persona, m[1])
+    return abrirElGrupo(w, persona)
+  }
+  if (pantalla === 'el formulario de receta nueva') {
+    r.tenerAbiertaLaPestana(w, persona)
+    return r.tocarMas(w, persona)
+  }
+  m = /^el formulario de «Crear «(.+)»» en el día (.+)$/.exec(pantalla)
+  if (m) {
+    abrirElDia(w, persona, m[2])
+    buscarEnLaComida(w, persona, m[1], 'el almuerzo')
+    return tocarCrear(w, persona, m[1])
+  }
+  m = /^la receta "([^"]+)" desde el día (.+)$/.exec(pantalla)
+  if (m) {
+    abrirElDia(w, persona, m[2])
+    return r.tocarReceta(w, persona, m[1])
+  }
+  m = /^la pregunta de borrar "([^"]+)"(?: desde el día (.+))?$/.exec(pantalla)
+  if (m) {
+    if (m[2] === undefined) {
+      r.tenerAbiertaLaPestana(w, persona)
+      return r.tocarBorrar(w, persona, m[1])
+    }
+    abrirElDia(w, persona, m[2])
+    r.tocarReceta(w, persona, m[1])
+    return r.tocarBorrarLaAbierta(w, persona)
+  }
+  if (pantalla === 'la pregunta de salir del grupo') {
+    abrirElGrupo(w, persona)
+    return tocarSalir(w, persona)
+  }
+  m = /^la pregunta de sacar a (\S+)$/.exec(pantalla)
+  if (m) {
+    abrirElGrupo(w, persona)
+    return tocarSacar(w, persona, m[1])
+  }
   if (pantalla.startsWith('la pestaña Calendario en el día ')) return abrirElDia(w, persona, pantalla.slice('la pestaña Calendario en el día '.length))
   if (pantalla.startsWith('la pestaña Calendario con el buscador del almuerzo del ')) {
     abrirElDia(w, persona, pantalla.slice('la pestaña Calendario con el buscador del almuerzo del '.length))

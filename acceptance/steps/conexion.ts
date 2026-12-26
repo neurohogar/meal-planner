@@ -19,6 +19,9 @@ function seQuedaSinConexion(w: World, persona: string): void {
 function llegaLaConexion(w: World, persona: string, rechazado: boolean): void {
   const eraSoloAviso = recibido(w, persona).pantalla === 'solo-aviso'
   dispositivo(w, persona).conexion = 'si'
+  const enviado = vista(w, persona).enviando
+  vista(w, persona).enviando = null
+  enviado?.()
   ponerseAlDia(w, persona, { conAviso: true, rechazado })
   alLlegarLosDatos(w, persona)
   if (eraSoloAviso && vista(w, persona).appAbierta) reiniciarVista(w, persona)

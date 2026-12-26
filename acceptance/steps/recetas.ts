@@ -26,11 +26,13 @@ import {
   type Receta,
 } from '../../src/core/receta'
 import { agregarALaComida, mensajeDelBuscador } from '../../src/core/dia'
+import { primerError } from '../../src/core/lugar'
 import { RECETA_BORRADA, preguntaDeBorrarReceta } from '../../src/core/textos'
 import { diaDeLaPersona, diaDelGrupo, guardarDia, quitarRecetaDeLosDias } from './diario'
 import { mensajeDeCompras } from './compras'
 import { reconciliarTildes } from './tildes'
 import { conexionDe, loVisto, mensajeDelMesVisto, recetasConocidas } from './dispositivo'
+import { enfocarAlAbrir, enfocarAlVolver, lugarDe } from './lugar'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { FormularioAbierto, Vista, World } from './world'
 
@@ -162,6 +164,7 @@ function abrirReceta(w: World, persona: string, nombre: string, origen: 'lista' 
   v.recetaId = receta.id
   v.formulario = null
   v.sugiriendo = null
+  enfocarAlAbrir(w, persona)
 }
 
 /** «P toca la receta "R"»: desde el detalle de un día abre R desde ese día; si no, desde la lista. */
@@ -181,6 +184,7 @@ export function tocarMas(w: World, persona: string): void {
   grupoDeLaPersona(w, persona)
   v.origen = 'lista'
   abrirFormulario(v, { formulario: formularioNuevo(), recetaId: null, errores: null, aviso: null, reservadas: new Set(), agregarA: null })
+  enfocarAlAbrir(w, persona)
 }
 
 /** «P toca "Editar"»: en la receta que está abierta. */
@@ -195,6 +199,7 @@ export function tocarEditarLaAbierta(w: World, persona: string): void {
     reservadas: new Set(),
     agregarA: null,
   })
+  enfocarAlAbrir(w, persona)
 }
 
 /** «P toca "Editar" en "R"»: abre R desde la lista. */
@@ -238,6 +243,12 @@ function ultimaFila(abierto: FormularioAbierto): FilaEscrita {
   return fila
 }
 
+/** «El campo cantidad» es el de la última fila de ingrediente: la última con un nombre escrito, o la última si ninguna lo tiene. */
+export function filaDeLaCantidad(abierto: FormularioAbierto): FilaEscrita {
+  const conNombre = abierto.formulario.filas.filter((f) => f.nombre !== '')
+  return conNombre[conNombre.length - 1] ?? ultimaFila(abierto)
+}
+
 export function escribirEnElCampo(w: World, persona: string, valor: string, campo: string): void {
   const abierto = formularioDe(w, persona)
   const texto = escrito(valor)
@@ -247,7 +258,8 @@ export function escribirEnElCampo(w: World, persona: string, valor: string, camp
   }
   if (!(campo in CAMPOS_DE_FILA)) throw new Error(`Campo desconocido: "${campo}"`)
   const delCampo = CAMPOS_DE_FILA[campo]
-  abierto.formulario = escribirEnFila(abierto.formulario, ultimaFila(abierto).clave, delCampo, texto)
+  const fila = delCampo === 'cantidad' ? filaDeLaCantidad(abierto) : ultimaFila(abierto)
+  abierto.formulario = escribirEnFila(abierto.formulario, fila.clave, delCampo, texto)
   vista(w, persona).sugiriendo = delCampo === 'nombre' || delCampo === 'unidad' ? delCampo : null
 }
 
@@ -306,19 +318,21 @@ export function elegirSugerencia(w: World, persona: string, sugerencia: string):
 
 // Guardar, cancelar y borrar
 
-function cerrarFormulario(v: Vista): void {
+function cerrarFormulario(w: World, persona: string, v: Vista): void {
+  const desde = lugarDe(w, persona)
   const volverA = v.formulario?.recetaId ?? null
   const desdeElBuscador = v.formulario?.agregarA != null
   v.formulario = null
   v.sugiriendo = null
   v.recetaId = volverA
   v.destino = volverA ? 'receta' : desdeElBuscador ? 'dia' : 'recetas'
+  enfocarAlVolver(w, persona, desde)
 }
 
 export function tocarCancelar(w: World, persona: string): void {
   const v = limpiar(w, persona)
   const pregunta = preguntaAlCancelar(formularioDe(w, persona).formulario)
-  if (pregunta === null) return cerrarFormulario(v)
+  if (pregunta === null) return cerrarFormulario(w, persona, v)
   v.pregunta = pregunta
   v.pendiente = { tipo: 'descartar' }
 }
@@ -349,12 +363,14 @@ function repartirElBorrado(w: World, autora: string, grupoId: string, recetaId: 
 
 function verQueSeBorro(w: World, persona: string): void {
   const v = vista(w, persona)
+  const desde = lugarDe(w, persona)
   v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
   v.recetaId = null
   v.formulario = null
   v.pregunta = null
   v.pendiente = null
   v.mensaje = RECETA_BORRADA
+  enfocarAlVolver(w, persona, desde)
 }
 
 /** S27: al llegar los datos, la receta que se ve o se edita se actualiza con lo que guardó otro miembro, o se vuelve a la lista si se borró. */
@@ -381,6 +397,7 @@ export function tocarGuardar(w: World, persona: string): void {
   const validada = validarReceta(abierto.formulario)
   if (!validada.ok) {
     abierto.errores = validada.errores
+    v.foco = primerError(validada.errores, abierto.formulario.filas)
     return
   }
   abierto.errores = null
@@ -392,6 +409,7 @@ export function tocarGuardar(w: World, persona: string): void {
     return
   }
   aplicar(w, persona, () => {
+    const desde = lugarDe(w, persona)
     const anterior = lista.find((r) => r.id === abierto.recetaId)
     if (abierto.recetaId && !anterior) throw new Error('La receta que se edita ya no existe')
     recordarComoEstaba(w, anterior)
@@ -414,9 +432,12 @@ export function tocarGuardar(w: World, persona: string): void {
       guardarDia(w, grupoId, v.dia, agregarALaComida(diaDelGrupo(w, grupoId, v.dia), abierto.agregarA, guardada.id))
       v.recetaId = null
       v.destino = 'dia'
+      enfocarAlVolver(w, persona, desde)
     } else {
       v.recetaId = guardada.id
       v.destino = 'receta'
+      if (abierto.recetaId) enfocarAlVolver(w, persona, desde)
+      else enfocarAlAbrir(w, persona)
     }
     repartirLoGuardado(w, persona, grupoId, guardada)
   })
@@ -426,6 +447,7 @@ function borrarReceta(w: World, persona: string, recetaId: string): void {
   const grupoId = grupoDeLaPersona(w, persona)
   const v = limpiar(w, persona)
   aplicar(w, persona, () => {
+    const desde = lugarDe(w, persona)
     recordarComoEstaba(w, (w.recetas.get(grupoId) ?? []).find((r) => r.id === recetaId))
     w.recetas.set(grupoId, (w.recetas.get(grupoId) ?? []).filter((r) => r.id !== recetaId))
     quitarRecetaDeLosDias(w, grupoId, recetaId)
@@ -433,6 +455,7 @@ function borrarReceta(w: World, persona: string, recetaId: string): void {
     v.destino = v.origen === 'dia' && v.dia ? 'dia' : 'recetas'
     v.recetaId = null
     v.formulario = null
+    enfocarAlVolver(w, persona, desde)
     repartirElBorrado(w, persona, grupoId, recetaId)
   })
 }
@@ -441,7 +464,7 @@ function borrarReceta(w: World, persona: string, recetaId: string): void {
 export function confirmarDeRecetas(w: World, persona: string): boolean {
   const pendiente = vista(w, persona).pendiente
   if (pendiente?.tipo === 'descartar') {
-    cerrarFormulario(limpiar(w, persona))
+    cerrarFormulario(w, persona, limpiar(w, persona))
     return true
   }
   if (pendiente?.tipo === 'borrar-receta') {

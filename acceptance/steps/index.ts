@@ -1,4 +1,5 @@
 import { pasosDeAcciones } from './acciones'
+import { pasosDeAtras } from './atras'
 import { pasosDeCalendario } from './calendario'
 import { pasosDeCompras } from './compras'
 import { pasosDeConexion } from './conexion'
@@ -10,4 +11,4 @@ import type { StepDefinition } from './world'
 
 export { createWorld, type StepDefinition, type World } from './world'
 
-export const steps: StepDefinition[] = [...pasosDeEstado, ...pasosDeAcciones, ...pasosDeResultados, ...pasosDeRecetas, ...pasosDeCalendario, ...pasosDeCompras, ...pasosDeConexion, ...pasosDePistas]
+export const steps: StepDefinition[] = [...pasosDeEstado, ...pasosDeAcciones, ...pasosDeResultados, ...pasosDeRecetas, ...pasosDeCalendario, ...pasosDeCompras, ...pasosDeConexion, ...pasosDePistas, ...pasosDeAtras]

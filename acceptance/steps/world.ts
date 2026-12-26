@@ -6,6 +6,8 @@ import type { TildeDeCompras } from '../../src/core/compras'
 import type { LoGuardado } from '../../src/core/sin-conexion'
 import type { Rango, OpcionDeRango } from '../../src/core/rango'
 import type { ErroresDeReceta, Receta } from '../../src/core/receta'
+import type { Atras, Foco } from '../../src/core/lugar'
+import type { Pestana } from '../../src/core/pantalla'
 
 /** Dónde está la persona con grupo; sin valor, en la pantalla del grupo. */
 export type Destino = 'grupo' | 'calendario' | 'dia' | 'recetas' | 'receta' | 'formulario' | 'compras'
@@ -60,6 +62,16 @@ export interface Vista {
   errorPersonas: Partial<Record<NombreDeComida, string>>
   /** El rango de Compras: se recuerda mientras la app sigue abierta. */
   compras: EleccionDeRango
+  /** Dónde está el foco, según `core`, tras lo último que abrió, cerró o tocó; null si nada lo movió. */
+  foco: Foco | null
+  /** La pestaña que se veía antes de abrir la pantalla del grupo; null si no había ninguna (al crear un grupo, unirse o pasarse). */
+  pestanaAnterior: Pestana | null
+  /** La persona sin grupo tocó «Crear un grupo» y ve esa pantalla. */
+  creandoGrupo: boolean
+  /** Lo que la persona mandó con una conexión lenta: llega, y se aplica, con «a P le llegan los datos». */
+  enviando: (() => void) | null
+  /** Lo que hizo el último atrás. */
+  atras: Atras | null
 }
 
 export type Pendiente =

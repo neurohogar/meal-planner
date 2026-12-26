@@ -20,6 +20,7 @@ import {
   tocarSalir,
 } from './repositorio'
 import { fallandoEnElDetalle } from './calendario'
+import { hacerComoElPaso } from './atras'
 import { dispositivo } from './dispositivo'
 import { agregarLaReceta, borrarLaReceta, confirmarDeRecetas, editarLaReceta } from './recetas'
 import type { StepDefinition, World } from './world'
@@ -52,7 +53,9 @@ function pasarseA(w: World, persona: string, grupo: string): void {
 
 function seVa(w: World, persona: string, accion: string): void {
   if (accion === 'sale del grupo') return salirYConfirmar(w, persona)
-  pasarseA(w, persona, entreComillas(accion, /^se pasa a "([^"]+)"$/))
+  const m = /^se pasa a "([^"]+)"$/.exec(accion)
+  if (m) return pasarseA(w, persona, m[1])
+  hacerComoElPaso(w, `${persona} ${accion}`)
 }
 
 function fallando(w: World, persona: string, accion: string): void {

@@ -15,6 +15,7 @@ import { elegirFechas, NOMBRE_DE_RANGO, OPCIONES_DE_RANGO, rangoDe, textoDelRang
 import { anotarPendiente, rangoParaMostrar, siFallaElEnvio } from '../../src/core/sin-conexion'
 import { conConexion, conexionDe, dispositivo, loVisto, sincronizar } from './dispositivo'
 import { fechaEscrita } from './diario'
+import { focoAlTildar } from '../../src/core/lugar'
 import { abrirLaApp, aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { StepDefinition, Vista, World } from './world'
 
@@ -135,6 +136,7 @@ function cambiarTilde(w: World, persona: string, texto: string, accion: 'tildar'
   assert.ok(accionesDeLaLinea(linea).includes(accion), `${persona} no puede ${accion} "${texto}"`)
   const d = dispositivo(w, persona)
   const v = limpiar(w, persona)
+  v.foco = focoAlTildar(linea.item)
   const pendiente = (): void => {
     assert.ok(d.guardado, `${persona} no tiene nada guardado donde anotar el tilde`)
     d.guardado = { ...d.guardado, pendientes: anotarPendiente(d.guardado.pendientes, accion, rango, linea.item) }
@@ -173,6 +175,14 @@ function notada(lineas: LineaDeCompras[]): string {
 function veLaLista(w: World, persona: string, esperada: string): void {
   enCompras(w, persona)
   assert.equal(notada(listaDeLaPersona(w, persona).lineas), esperada)
+}
+
+/** La clave del ítem que se ve con ese texto, tildado o no. */
+export function claveDelItem(w: World, persona: string, texto: string): string {
+  enCompras(w, persona)
+  const linea = listaDeLaPersona(w, persona).lineas.find((l) => l.item.texto === texto)
+  assert.ok(linea, `${persona} no ve el ítem "${texto}"`)
+  return linea.item.clave
 }
 
 function noVeNingunaLista(w: World, persona: string): void {

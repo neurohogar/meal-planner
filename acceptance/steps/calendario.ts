@@ -37,6 +37,7 @@ import { diaDeLaPersona, diaDelGrupo, fechaEscrita, guardarDia } from './diario'
 import { loVisto, mensajeDelMesVisto, sincronizar } from './dispositivo'
 import { tocarLaPestanaCompras } from './compras'
 import { borrarLaReceta, escrito, recetasDeLaPersona, tenerAbiertaLaPestana, tocarBorrarLaAbierta, tocarEditarLaAbierta, tocarGuardar } from './recetas'
+import { enfocarAlAbrir, enfocarAlVolver, lugarDe } from './lugar'
 import { aplicar, grupoDe, grupoNombrado, limpiar, recibido, vista } from './repositorio'
 import type { StepDefinition, Vista, World } from './world'
 
@@ -161,20 +162,23 @@ export function abrirElDia(w: World, persona: string, texto: string): void {
   v.dia = fecha
   v.destino = 'dia'
   v.errorPersonas = {}
+  enfocarAlAbrir(w, persona)
 }
 
 function volverAtras(w: World, persona: string): void {
   const v = limpiar(w, persona)
   const { pantalla } = recibido(w, persona)
+  const desde = lugarDe(w, persona)
   if (pantalla === 'dia') {
     v.destino = 'calendario'
     v.dia = null
     v.buscadorDia = null
-    return
+    return enfocarAlVolver(w, persona, desde)
   }
   assert.equal(pantalla, 'receta', `${persona} no ve un botón para volver atrás`)
   v.recetaId = null
   v.destino = v.origen === 'dia' ? 'dia' : 'recetas'
+  enfocarAlVolver(w, persona, desde)
 }
 
 function enElDetalle(w: World, persona: string): { v: Vista; fecha: Fecha; dia: Dia; grupoId: string } {
@@ -268,7 +272,7 @@ function escribirPersonas(w: World, persona: string, texto: string, comida: stri
   aplicar(w, persona, () => guardarDia(w, grupoId, fecha, cambiarPersonas(diaDelGrupo(w, grupoId, fecha), c, validado.personas)))
 }
 
-function tocarCrear(w: World, persona: string, texto: string): void {
+export function tocarCrear(w: World, persona: string, texto: string): void {
   const { v, dia } = enElDetalle(w, persona)
   assert.ok(v.buscadorDia, `${persona} no tiene el buscador abierto`)
   const opcion = opcionDeCrear(recetasDeLaPersona(w, persona), dia[v.buscadorDia.comida], v.buscadorDia.texto)
@@ -282,6 +286,7 @@ function tocarCrear(w: World, persona: string, texto: string): void {
   v.recetaId = null
   v.sugiriendo = null
   v.formulario = { formulario: formularioDesdeElBuscador(buscado), recetaId: null, errores: null, aviso: null, reservadas: new Set(), agregarA: comida }
+  enfocarAlAbrir(w, persona)
 }
 
 function agregarEnElDia(w: World, persona: string, nombre: string, fecha: string, comida: string): void {
