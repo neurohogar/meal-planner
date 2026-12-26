@@ -26,6 +26,8 @@ Pedido del usuario: «hace todo», sobre los puntos de la revisión de pantallas
 - D18 (2026-12-25, analyst): D6. Escape cierra el buscador del día igual que se cierra hoy, y el foco queda en ese campo «Buscar o crear receta». Porque es lo convencional en un buscador con lista de resultados.
 - D19 (2026-12-25, analyst): D6. Al abrir un día, una receta o un formulario, el foco va al título de esa pantalla (la fecha, el nombre de la receta, el primer campo del formulario como hoy en «Crear un grupo»); al volver, el foco vuelve a lo que se tocó para abrirla (el día en el mes, la receta en la lista o en el día). Si eso ya no está (la receta se borró), va al título de la pantalla a la que se volvió. Al tildar o destildar en Compras, el foco sigue en el mismo ítem aunque pase a la otra parte de la lista. Porque así el teclado y el lector de pantalla confirman qué pasó sin textos nuevos, y es lo convencional.
 - D20 (2026-12-25, analyst): D5. Los resultados del buscador del día muestran como mucho unos seis a la vez y el resto se ve deslizando dentro de la lista; lo demás del día queda debajo, en su lugar. Porque con eso, en un teléfono, la cena queda a menos de media pantalla del buscador del almuerzo; el número exacto puede ajustarlo el diseño.
+- D21 (2026-12-25, usuario): «Ir al Calendario (Recomendada)». Sin nada abierto, el atrás desde Recetas o Compras lleva al Calendario; desde el Calendario sale de la app. Las pestañas que se tocaron no se van guardando.
+- D22 (2026-12-25, orquestador): mover el foco nunca desplaza la pantalla por sí solo, salvo para llevar al primer error (D11). Al tildar en Compras, el ítem se va a la parte de los tildados y la pantalla se queda donde estaba, aunque el foco siga en ese ítem. Porque en el súper se tildan varios seguidos y saltar al final de la lista haría perder el lugar, que es lo que se está arreglando.
 
 ## Artifacts
 
@@ -43,3 +45,4 @@ Allowed edits:
 ## Log
 
 - L1 (2026-12-25): hace todo
+- L2 (2026-12-25): respuesta del usuario a la pregunta del analyst: D21.
