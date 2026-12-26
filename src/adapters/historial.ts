@@ -6,6 +6,10 @@
  * Chromium saltea con el botón atrás las entradas que un documento agrega sin un toque de la persona, y después de un
  * atrás la activación anterior ya no vale: por eso la reserva se completa solo en el primer toque (click, pointerup o
  * keydown) posterior al último atrás de la persona o a la última salida propia, y no en la respuesta al atrás.
+ * Excepción: si un atrás de la persona la deja en la base (posición 0) y todavía hay algo que deshacer, la reserva se
+ * completa sin esperar un toque, porque cada atrás baja una posición y sin ella el siguiente atrás sale de la app (y con un
+ * formulario con cambios pierde lo escrito). En Chromium esas entradas pueden quedar salteables hasta el próximo toque, así que
+ * no está garantizado que protejan; nunca es peor que no tenerlas. Con posición > 0, o al arrancar, sin un toque no se agrega nada.
  * Cuando ya no hay nada que deshacer, las entradas que sobran se consumen de una vez con history.go(-n), que no pasa por
  * el salteo, así desde el Calendario un solo atrás sale de la app.
  */
@@ -27,6 +31,8 @@ let consumiendo = false
 /** Hubo un toque de la persona después del último atrás suyo o del último history.go() propio. */
 let hayToque = false
 let hacenFalta = false
+/** El atrás de la persona que se está atendiendo la dejó en la base. */
+let llegoALaBase = false
 
 function posicionDe(estado: unknown): number {
   if (typeof estado !== 'object' || estado === null || !(MARCA in estado)) return 0
@@ -34,11 +40,11 @@ function posicionDe(estado: unknown): number {
   return typeof n === 'number' && n > 0 ? n : 0
 }
 
-function sincronizar(): void {
+function sincronizar(sinToque = false): void {
   if (!pedidos || consumiendo) return
   if (hacenFalta) {
     // Solo con un toque (la entrada creada sin él queda para que el atrás la saltee); misma dirección.
-    if (!hayToque) return
+    if (!hayToque && !sinToque) return
     while (posicion < RESERVA) history.pushState({ [MARCA]: ++posicion }, '')
   } else if (posicion > 0) {
     consumiendo = true
@@ -58,11 +64,16 @@ function alPopState(evento: PopStateEvent): void {
     posicion = nueva
     hayToque = false
     pedidos.alAtras()
+    llegoALaBase = nueva === 0
   } else {
     posicion = nueva
   }
   hacenFalta = pedidos.hayAlgoQueDeshacer()
-  sincronizar()
+  // En la base, si todavía hay algo que deshacer, se completa la reserva aunque no haya habido un toque: el próximo atrás
+  // saldría de la app (y con un formulario con cambios, perdería lo escrito). Solo como respuesta a un atrás de la persona.
+  const sinToque = llegoALaBase
+  llegoALaBase = false
+  sincronizar(sinToque)
 }
 
 const alTocar = () => {

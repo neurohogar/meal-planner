@@ -7,6 +7,7 @@ function navegadorFalso(estadoInicial: unknown = null) {
   let indice = entradas.length - 1
   const oyentes: Record<string, ((e: unknown) => void)[]> = {}
   let pushes = 0
+  let salio = false
   const history = {
     scrollRestoration: 'auto',
     get state() {
@@ -19,6 +20,8 @@ function navegadorFalso(estadoInicial: unknown = null) {
       pushes++
     },
     go(d: number) {
+      // Ir más atrás de la base es salir de la app: queda anotado en vez de taparlo.
+      if (indice + d < 0) salio = true
       indice = Math.max(0, Math.min(entradas.length - 1, indice + d))
       emitir('popstate', { state: entradas[indice] })
     },
@@ -37,6 +40,7 @@ function navegadorFalso(estadoInicial: unknown = null) {
   return {
     posicion: () => indice,
     pushes: () => pushes,
+    salio: () => salio,
     toca: () => emitir('click', {}),
     atras: () => history.go(-1),
     adelante: () => history.go(1),
@@ -87,6 +91,28 @@ describe('historial: reserva de entradas', () => {
     n.toca()
     sincronizarElHistorial(true)
     expect(n.posicion()).toBe(RESERVA)
+  })
+
+  it('tras un atrás que llega a la base con algo que deshacer, completa la reserva sin un toque', () => {
+    const n = navegadorFalso()
+    iniciar()
+    hay = true
+    n.toca()
+    sincronizarElHistorial(true)
+    for (let i = 0; i < RESERVA; i++) n.atras()
+    expect(n.posicion()).toBe(RESERVA)
+    expect(n.pushes()).toBe(RESERVA * 2)
+  })
+
+  it('un toque y seis atrás con algo que deshacer: la app actúa las seis veces y nunca se sale', () => {
+    const n = navegadorFalso()
+    iniciar()
+    hay = true
+    n.toca()
+    sincronizarElHistorial(true)
+    for (let i = 0; i < 6; i++) n.atras()
+    expect(alAtras).toHaveBeenCalledTimes(6)
+    expect(n.salio()).toBe(false)
   })
 
   it('cuando no hay nada que deshacer consume lo que sobra de una vez, sin llamar a la app', () => {
