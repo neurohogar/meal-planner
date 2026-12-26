@@ -1,7 +1,6 @@
 <script lang="ts">
   import { accionesEnElGrupo, aQuienesPuedeSacar } from '../core/grupo'
   import Avatar from './Avatar.svelte'
-  import Avisos from './Avisos.svelte'
   import Confirmacion from './Confirmacion.svelte'
   import { pistaDelGrupo } from '../core/pistas'
   import { prendido } from './conexion.svelte'
@@ -18,8 +17,18 @@
 {#if grupo}
   <section>
     <h2>{grupo.nombre}</h2>
-    <Avisos />
-    <Confirmacion />
+    <!-- S15: los avisos y las preguntas de salir, sacar y cambiar de grupo se ven sin desplazarse. -->
+    {#if estado.aviso || estado.mensaje || estado.pendiente}
+      <div class="a-la-vista">
+        {#if estado.aviso}
+          <p class="aviso" role="alert">{estado.aviso}</p>
+        {/if}
+        {#if estado.mensaje}
+          <p class="aviso" role="alert">{estado.mensaje}</p>
+        {/if}
+        <Confirmacion />
+      </div>
+    {/if}
 
     {#if pista}
       <div class="pista-del-grupo">

@@ -65,6 +65,8 @@ export const estado = $state({
   sabeSinGrupo: false,
   /** Con grupo, qué se ve: una pestaña o la pantalla del grupo (S1). */
   vista: 'calendario' as Pestana | 'grupo',
+  /** La pestaña que se veía antes de abrir la pantalla del grupo; null si no había ninguna (S20). */
+  pestanaAnterior: null as Pestana | null,
   pendiente: null as Pendiente | null,
   /** Aviso de entrada fallida (S4). */
   avisoDeEntrada: null as string | null,
@@ -102,7 +104,20 @@ export function pantalla(): Pantalla | 'solo-aviso' {
 }
 
 export function verElGrupo() {
+  if (estado.vista !== 'grupo') estado.pestanaAnterior = estado.vista
   estado.vista = 'grupo'
+}
+
+/** S20: terminar de crear un grupo o de unirse deja la pantalla del grupo sin pestaña a la que volver más que el Calendario. */
+function verElGrupoRecienEntrado() {
+  estado.pestanaAnterior = null
+  estado.vista = 'grupo'
+}
+
+/** S20: el atrás desde la pantalla del grupo vuelve a la pestaña que se veía antes, o al Calendario. */
+export function volverDelGrupo() {
+  estado.vista = estado.pestanaAnterior ?? 'calendario'
+  estado.pestanaAnterior = null
 }
 
 export function verLasRecetas() {
@@ -275,7 +290,7 @@ async function unirseConLink(codigo: string, vioAviso: boolean): Promise<void> {
   if (resultado !== 'preguntar') descartarInvitacion()
   await leerTodo(false)
   // S2: después de unirse se ve la pantalla del grupo.
-  if (resultado === 'unido' || resultado === 'cambiado') estado.vista = 'grupo'
+  if (resultado === 'unido' || resultado === 'cambiado') verElGrupoRecienEntrado()
   if (resultado === 'preguntar') await resolverInvitacion()
 }
 
@@ -290,6 +305,7 @@ function olvidarLoDeLaSesion() {
   estado.grupo = null
   estado.sabeSinGrupo = false
   estado.vista = 'calendario'
+  estado.pestanaAnterior = null
   estado.pendiente = null
 }
 
@@ -458,7 +474,7 @@ export async function crearGrupo(escrito: string): Promise<void> {
     estado.creando = false
     await leerTodo(false)
     // S2: después de crear un grupo se ve la pantalla del grupo.
-    estado.vista = 'grupo'
+    verElGrupoRecienEntrado()
   })
 }
 

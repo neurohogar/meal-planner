@@ -2,6 +2,7 @@
   import { sugerencias } from '../core/receta'
   import type { CampoDeFila } from '../core/receta'
   import { prendido } from './conexion.svelte'
+  import { irAlPrimerError } from './lugar.svelte'
   import PreguntaDeRecetas from './PreguntaDeRecetas.svelte'
   import {
     agregarUnaFila,
@@ -38,22 +39,31 @@
   <form
     onsubmit={(e) => {
       e.preventDefault()
-      void guardar()
+      void guardar().then(() => {
+        // S16: con errores, la pantalla va al primero y el foco queda en su campo.
+        if (recetasEstado.errores || recetasEstado.errorDeNombre) void irAlPrimerError()
+      })
     }}
   >
     <h2>{recetasEstado.abierta === null ? 'Agregar receta' : 'Editar receta'}</h2>
+    <!-- S1, S15: los avisos y la pregunta se ven sin desplazarse, aunque el formulario esté desplazado. -->
     {#if recetasEstado.avisoDelFormulario}
       <p class="aviso" role="status">{recetasEstado.avisoDelFormulario}</p>
     {/if}
-    {#if recetasEstado.aviso}
-      <p class="aviso" role="alert">{recetasEstado.aviso}</p>
+    {#if recetasEstado.aviso || recetasEstado.pregunta}
+      <div class="a-la-vista">
+        {#if recetasEstado.aviso}
+          <p class="aviso" role="alert">{recetasEstado.aviso}</p>
+        {/if}
+        <PreguntaDeRecetas />
+      </div>
     {/if}
-    <PreguntaDeRecetas />
     <fieldset disabled={bloqueado}>
       <label>
         Nombre de la receta
         <input
           name="nombre"
+          data-foco="campo:nombre"
           autocomplete="off"
           value={formulario.campos.nombre}
           oninput={(e) => escribirEnElCampo('nombre', e.currentTarget.value)}
@@ -70,6 +80,7 @@
             <div class="con-sugerencias">
               <input
                 class="nombre-del-ingrediente"
+                data-foco="fila:{fila.clave}:nombre"
                 aria-label="Nombre del ingrediente"
                 placeholder="Ingrediente"
                 autocomplete="off"
@@ -90,6 +101,7 @@
             </div>
             <input
               class="cantidad"
+              data-foco="fila:{fila.clave}:cantidad"
               aria-label="Cantidad"
               placeholder="Cantidad"
               inputmode="decimal"
@@ -100,6 +112,7 @@
             <div class="con-sugerencias">
               <input
                 class="unidad"
+                data-foco="fila:{fila.clave}:unidad"
                 aria-label="Unidad"
                 placeholder="Unidad"
                 autocomplete="off"
@@ -133,6 +146,7 @@
         Porciones
         <input
           name="porciones"
+          data-foco="campo:porciones"
           inputmode="numeric"
           autocomplete="off"
           value={formulario.campos.porciones}
@@ -147,6 +161,7 @@
         Carbohidratos por porción (g)
         <input
           name="carbohidratos"
+          data-foco="campo:carbohidratosPorPorcion"
           inputmode="numeric"
           autocomplete="off"
           value={formulario.campos.carbohidratosPorPorcion}
@@ -161,6 +176,7 @@
         Nota
         <textarea
           name="nota"
+          data-foco="campo:nota"
           rows="3"
           value={formulario.campos.nota}
           oninput={(e) => escribirEnElCampo('nota', e.currentTarget.value)}

@@ -16,7 +16,7 @@
 <section>
   <Avisos />
   {#if estado.pendiente}
-    <Confirmacion />
+    <div class="a-la-vista"><Confirmacion /></div>
   {:else if estado.creando}
     <form
       onsubmit={(e) => {

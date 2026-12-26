@@ -278,3 +278,54 @@ label.personas input { width: 100%; }
 .pista-del-grupo { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--borde); border-radius: 0.8rem; background: var(--superficie); }
 .pista-del-grupo p { margin: 0; }
 .destacado { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+
+/* Lugar en la pantalla, foco y atrás */
+
+/* Lo que ocupa la barra fija de abajo (pantalla angosta); en pantalla ancha no hay barra abajo. */
+:root { --alto-barra: calc(3.75rem + 1px + env(safe-area-inset-bottom)); }
+
+/* Lo que sale por algo que tocó la persona (preguntas y avisos) se ve sin desplazarse: queda fijo en la ventana, sobre la barra
+   de abajo, y no ocupa lugar en la pantalla, así lo que está detrás no se mueve. */
+.a-la-vista {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(var(--alto-barra) + 0.75rem);
+  transform: translateX(-50%);
+  width: min(100% - 2rem, 28rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Un aviso no tapa lo que tiene debajo: los toques lo atraviesan. La pregunta sí se toca. */
+.a-la-vista { pointer-events: none; }
+.a-la-vista .confirmacion { pointer-events: auto; }
+.a-la-vista .confirmacion { box-shadow: 0 6px 18px rgb(0 0 0 / 55%); }
+.a-la-vista .aviso { box-shadow: 0 6px 18px rgb(0 0 0 / 45%); }
+
+/* El título recibe el foco por código: sin recuadro. Para el lector de pantalla y el teclado. */
+[tabindex='-1']:focus { outline: none; }
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buscador del día: unos cinco resultados a la vista y el resto se desliza adentro; lo demás del día queda debajo. */
+.buscador-de-comida .resultados { max-height: 9.5rem; overflow-y: auto; overscroll-behavior: contain; }
+.buscador-de-comida .resultados button.sugerencia,
+.buscador-de-comida .resultados button.crear { min-height: 2rem; padding-block: 0.25rem; }
+
+/* Al tildar, el ítem cambia de lugar y la pantalla se queda donde estaba: el navegador no la ajusta solo. */
+.lista-de-compras { overflow-anchor: none; }
+
+@media (min-width: 768px) {
+  :root { --alto-barra: 0px; }
+  .a-la-vista { bottom: 1rem; width: min(100% - 3rem, 40rem); }
+}

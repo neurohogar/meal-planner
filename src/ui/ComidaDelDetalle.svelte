@@ -8,6 +8,7 @@
     textoDePersonas,
     type NombreDeComida,
   } from '../core/dia'
+  import { soltarElFoco } from '../adapters/pantalla'
   import type { Fecha } from '../core/mes'
   import { BUSCAR_O_CREAR_RECETA } from '../core/textos'
   import {
@@ -24,6 +25,7 @@
   } from './calendario.svelte'
   import { sinRecetasSabido } from '../core/pistas'
   import { prendido } from './conexion.svelte'
+  import { cerrarConFoco } from './lugar.svelte'
   import { abrirReceta, recetasConocidas, recetasEstado } from './recetas.svelte'
 
   const { comida, fecha }: { comida: NombreDeComida; fecha: Fecha } = $props()
@@ -51,7 +53,7 @@
 
   /** Al elegir, el buscador se cierra y el campo suelta el foco. */
   function elegir(recetaId: string) {
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    soltarElFoco()
     void agregarReceta(comida, recetaId)
   }
 </script>
@@ -63,7 +65,7 @@
     <ul class="recetas-de-la-comida">
       {#each recetas as receta (receta.id)}
         <li>
-          <button type="button" class="receta" onclick={() => abrirReceta(receta.id, { fecha, crearEn: null })}>{receta.nombre}</button>
+          <button type="button" class="receta" data-vuelve="receta:{receta.id}:{comida}" onclick={() => abrirReceta(receta.id, { fecha, crearEn: null })}>{receta.nombre}</button>
           <button type="button" class="cruz" aria-label="Quitar {receta.nombre}" title="Quitar" disabled={!prendido('quitar-de-comida')} onclick={() => quitarReceta(comida, receta.id)}>✕</button>
         </li>
       {/each}
@@ -84,11 +86,18 @@
     <input
       type="search"
       name="buscador-{comida}"
+      data-foco="buscador:{comida}"
       aria-label="Buscador {DE[comida]}"
       placeholder={BUSCAR_O_CREAR_RECETA}
       autocomplete="off"
       disabled={!buscadorPrendido}
       value={buscado}
+      onkeydown={(evento) => {
+        // S7: «Escape» cierra el buscador y el foco queda en el campo (sin que el navegador vacíe el campo de búsqueda).
+        if (evento.key !== 'Escape' || !abierto) return
+        evento.preventDefault()
+        cerrarConFoco(comida)
+      }}
       onfocus={() => abrirElBuscador(comida)}
       onclick={() => abrirElBuscador(comida)}
       oninput={(evento) => {

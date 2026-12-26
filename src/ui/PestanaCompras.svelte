@@ -3,6 +3,8 @@
   import { NOMBRE_DE_RANGO, OPCIONES_DE_RANGO, textoDelRango, type Rango } from '../core/rango'
   import Avisos from './Avisos.svelte'
   import { cambiarElTilde, comprasEstado, elegirElRango, escribirLaFecha, listaDeCompras, rangoElegido } from './compras.svelte'
+  import { focoAlTildar } from '../core/lugar'
+  import { conservarElLugarAlTildar } from './lugar.svelte'
 
   const elegido = $derived(rangoElegido())
   const lista = $derived(listaDeCompras())
@@ -10,7 +12,11 @@
   // La casilla muestra lo que confirmó la base: se deja como estaba y la lista cambia cuando llega la confirmación.
   function alTocar(evento: Event & { currentTarget: HTMLInputElement }, rango: Rango, linea: LineaDeCompras) {
     evento.currentTarget.checked = linea.tildado
-    void cambiarElTilde(rango, linea.item, accionesDeLaLinea(linea)[0] === 'tildar')
+    // S10, S14, S18: el ítem cambia de lugar en la lista; la pantalla se queda donde estaba y el foco sigue en él.
+    void conservarElLugarAlTildar(
+      () => cambiarElTilde(rango, linea.item, accionesDeLaLinea(linea)[0] === 'tildar'),
+      focoAlTildar(linea.item),
+    )
   }
 </script>
 
@@ -69,7 +75,7 @@
         {#each lista.lineas as linea (linea.item.clave)}
           <li class:tildado={linea.tildado}>
             <label>
-              <input type="checkbox" checked={linea.tildado} onchange={(e) => alTocar(e, lista.rango, linea)} />
+              <input type="checkbox" data-foco="item:{linea.item.clave}" checked={linea.tildado} onchange={(e) => alTocar(e, lista.rango, linea)} />
               <span class="texto-del-item">{linea.item.texto}</span>
             </label>
           </li>

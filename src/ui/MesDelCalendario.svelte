@@ -3,8 +3,9 @@
   import { alCambiarElAncho, enPantallaAncha } from '../adapters/navegador'
   import { hoy as hoyDelDispositivo } from '../adapters/reloj'
   import { pistaDelCalendario } from '../core/pistas'
-  import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, titulosDeColumnas, type Fecha } from '../core/mes'
+  import { diaDondeArrancaLaLista, diaMarcado, diasDelMes, fechaISO, nombreDelDiaEnLaLista, semanasDelMes, tituloDelMes, titulosDeColumnas, type Fecha } from '../core/mes'
   import { abrirElDia, calendarioEstado, diaDelCalendario, irAlMesAnterior, irAlMesSiguiente, mensajeDelMesQueSeMira } from './calendario.svelte'
+  import { ALTURA_DEL_CALENDARIO, alturaGuardada } from './alturas'
   import ComidasDelDia from './ComidasDelDia.svelte'
   import { recetasConocidas } from './recetas.svelte'
 
@@ -25,20 +26,20 @@
   const columnas = titulosDeColumnas()
 
   function abrir(fecha: Fecha) {
-    abrirElDia(fecha, window.scrollY)
+    abrirElDia(fecha)
   }
 
-  // S18: la lista arranca mostrando hoy en el mes actual; al volver de un día, donde estaba.
+  // S5: la lista arranca mostrando hoy en el mes actual, al abrir la app y al cambiar de mes. Con una altura recordada (al
+  // volver de un día o de otra pestaña) no se toca: la repone `lugar.svelte.ts`, que sirve igual para todas las pantallas.
   $effect(() => {
     void mes
     if (ancha) return
-    // sin suscribirse: borrarlo acá volvería a correr el efecto, que ya sin posición guardada saltaría a hoy
-    const guardado = untrack(() => calendarioEstado.desplazamiento)
-    calendarioEstado.desplazamiento = null
+    // sin suscribirse: es solo una consulta, no algo que deba volver a correr este efecto
+    const recordada = untrack(() => alturaGuardada(ALTURA_DEL_CALENDARIO))
+    if (recordada !== null) return
     queueMicrotask(() => {
       const hoyEnLaLista = document.querySelector('[data-arranque]')
-      if (guardado !== null) window.scrollTo(0, guardado)
-      else if (hoyEnLaLista) hoyEnLaLista.scrollIntoView({ block: 'start' })
+      if (hoyEnLaLista) hoyEnLaLista.scrollIntoView({ block: 'start' })
       else window.scrollTo(0, 0)
     })
   })
@@ -62,7 +63,7 @@
   <div class="mes-cabecera">
     <div class="mes-encabezado">
       <button type="button" class="chico" onclick={irAlMesAnterior}>◀</button>
-      <h2>{tituloDelMes(mes)}</h2>
+      <h2 tabindex="-1" data-foco="titulo">{tituloDelMes(mes)}</h2>
       <button type="button" class="chico" onclick={irAlMesSiguiente}>▶</button>
     </div>
     {#if pista}
@@ -87,7 +88,7 @@
             {:else}
               {@const fecha = { ...mes, dia: numero }}
               <div class="celda" role="gridcell">
-                <button type="button" class="dia" aria-current={numero === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
+                <button type="button" class="dia" data-vuelve="dia:{fechaISO(fecha)}" aria-current={numero === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
                   <span class="numero">{numero}</span>
                   <ComidasDelDia dia={diaDelCalendario(fecha)} />
                 </button>
@@ -101,7 +102,7 @@
     <ol class="lista-de-dias">
       {#each dias as fecha (fecha.dia)}
         <li data-arranque={fecha.dia === arranque ? '' : undefined}>
-          <button type="button" class="dia" aria-current={fecha.dia === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
+          <button type="button" class="dia" data-vuelve="dia:{fechaISO(fecha)}" aria-current={fecha.dia === marcado ? 'date' : undefined} onclick={() => abrir(fecha)}>
             <span class="nombre-del-dia">{nombreDelDiaEnLaLista(fecha)}</span>
             <ComidasDelDia dia={diaDelCalendario(fecha)} />
           </button>

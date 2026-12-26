@@ -13,11 +13,16 @@
 {#if receta}
   <section>
     <button type="button" class="secundario volver" onclick={volverALaListaDeRecetas} disabled={recetasEstado.ocupado}>Volver</button>
-    {#if recetasEstado.aviso}
-      <p class="aviso" role="alert">{recetasEstado.aviso}</p>
+    <!-- S1, S15: la pregunta y el aviso se ven sin desplazarse. -->
+    {#if recetasEstado.aviso || recetasEstado.pregunta}
+      <div class="a-la-vista">
+        {#if recetasEstado.aviso}
+          <p class="aviso" role="alert">{recetasEstado.aviso}</p>
+        {/if}
+        <PreguntaDeRecetas />
+      </div>
     {/if}
-    <PreguntaDeRecetas />
-    <h2>{receta.nombre}</h2>
+    <h2 tabindex="-1" data-foco="titulo">{receta.nombre}</h2>
     {#if porciones}
       <p class="dato">{porciones}</p>
     {/if}
@@ -37,7 +42,7 @@
       <p class="nota">{receta.nota}</p>
     {/if}
     <div class="botones pie">
-      <button type="button" onclick={editarReceta} disabled={ocupada || !prendido('editar-receta')}>Editar</button>
+      <button type="button" data-foco="boton:Editar" onclick={editarReceta} disabled={ocupada || !prendido('editar-receta')}>Editar</button>
       <button type="button" onclick={pedirBorrar} disabled={ocupada || !prendido('borrar-receta')}>Borrar</button>
     </div>
   </section>

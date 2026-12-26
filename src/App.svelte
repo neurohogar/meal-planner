@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { escucharElAtras, sincronizarElHistorial } from './adapters/historial'
   import { PESTANAS, type Pestana } from './core/pantalla'
   import Entrada from './ui/Entrada.svelte'
   import PantallaDelGrupo from './ui/PantallaDelGrupo.svelte'
@@ -8,11 +9,28 @@
   import PestanaRecetas from './ui/PestanaRecetas.svelte'
   import SinGrupo from './ui/SinGrupo.svelte'
   import { avisoSinConexion, estado, iniciar, pantalla, verElGrupo, verLaPestana } from './ui/estado.svelte'
+  import { alAtras, alCambiarElLugar, hacenFaltaEntradasDelHistorial, lugarActual, recordarLosToques } from './ui/lugar.svelte'
 
   const NOMBRE_DE_PESTANA: Record<Pestana, string> = { calendario: 'Calendario', recetas: 'Recetas', compras: 'Compras' }
 
   onMount(() => {
     void iniciar()
+    const dejarDeRecordar = recordarLosToques()
+    const dejarDeEscuchar = escucharElAtras({ hacenFaltaLaEntrada: hacenFaltaEntradasDelHistorial, alAtras })
+    return () => {
+      dejarDeRecordar()
+      dejarDeEscuchar()
+    }
+  })
+
+  // S11 a S14, S17: al cambiar lo que se ve, la altura y el foco; se lee antes de que se dibuje la pantalla nueva.
+  const lugar = $derived(JSON.stringify(lugarActual()))
+  $effect.pre(() => {
+    alCambiarElLugar(JSON.parse(lugar))
+  })
+  // S19 a S26: el historial tiene la entrada extra mientras la app tenga algo que deshacer con el atrás.
+  $effect(() => {
+    sincronizarElHistorial()
   })
 
   const conGrupo = $derived(!estado.cargando && estado.sesion !== null && estado.grupo !== null)

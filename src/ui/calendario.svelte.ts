@@ -11,6 +11,7 @@ import { cantidadDeDias, fechaISO, mesAnterior, mesDe, mesSiguiente, type Fecha,
 import type { Rango } from '../core/rango'
 import { mensajeDelMes, periodoParaGuardar } from '../core/sin-conexion'
 import { ACCION_FALLIDA } from '../core/textos'
+import { ALTURA_DEL_CALENDARIO, olvidarLaAltura, olvidarLasAlturas } from './alturas'
 import { avisarQueCambioLaLista } from './cambios-de-la-lista'
 import { conConexion, marcarFalloDeLaRed, marcarLecturaOk, puedeLeer } from './conexion.svelte'
 import { guardado, guardarLosDiasRecibidos } from './guardado.svelte'
@@ -31,8 +32,6 @@ export const calendarioEstado = $state({
   errorDePersonas: sinBorrador(),
   /** Aviso de acción fallida. */
   aviso: null as string | null,
-  /** Dónde estaba desplazada la lista del mes al abrir un día, para volver ahí. */
-  desplazamiento: null as number | null,
 })
 
 let grupoActual: string | null = null
@@ -111,7 +110,7 @@ function reiniciar() {
   const e = calendarioEstado
   e.mes = mesDe(hoy())
   e.dia = null
-  e.desplazamiento = null
+  olvidarLasAlturas()
   limpiarElDia()
 }
 
@@ -141,19 +140,20 @@ export function olvidarElCalendario(): void {
 
 /** S14: ▶ y ◀ pasan de mes sin límite. */
 export function irAlMesSiguiente(): void {
+  olvidarLaAltura(ALTURA_DEL_CALENDARIO)
   calendarioEstado.mes = mesSiguiente(calendarioEstado.mes)
   programarLaLectura()
 }
 
 export function irAlMesAnterior(): void {
+  olvidarLaAltura(ALTURA_DEL_CALENDARIO)
   calendarioEstado.mes = mesAnterior(calendarioEstado.mes)
   programarLaLectura()
 }
 
 /** S20 */
-export function abrirElDia(fecha: Fecha, desplazamiento: number | null = null): void {
+export function abrirElDia(fecha: Fecha): void {
   limpiarElDia()
-  calendarioEstado.desplazamiento = desplazamiento
   recetasEstado.avisoDeLista = null
   calendarioEstado.dia = fecha
 }

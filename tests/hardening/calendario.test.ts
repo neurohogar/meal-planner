@@ -98,12 +98,11 @@ describe('ui/calendario lectura', () => {
     m.leerLosDias.mockResolvedValueOnce({ '2026-05-03': dia(['a']) })
     c.usarElGrupoDelCalendario('g1')
     await flush()
-    c.abrirElDia({ anio: 2026, mes: 5, dia: 3 }, 40)
+    c.abrirElDia({ anio: 2026, mes: 5, dia: 3 })
     const lectura = diferida<Record<string, unknown>>()
     m.leerLosDias.mockReturnValueOnce(lectura.promesa)
     c.usarElGrupoDelCalendario('g2')
     expect(c.calendarioEstado.dia).toBeNull()
-    expect(c.calendarioEstado.desplazamiento).toBeNull()
     expect(m.leerLosDias).toHaveBeenCalledTimes(2)
   })
 
