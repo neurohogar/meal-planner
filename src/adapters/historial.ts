@@ -27,17 +27,17 @@ let pedidos: Pedidos | null = null
 /** Posición en la reserva: 0 es la entrada de base. */
 let posicion = 0
 /** Se llamó a history.go() propio para consumir la reserva y todavía no llegó su popstate. */
-let consumiendo = false
+let consumiendo: boolean
 /** Hubo un toque de la persona después del último atrás suyo o del último history.go() propio. */
-let hayToque = false
-let hacenFalta = false
+let hayToque: boolean
+let hacenFalta: boolean
 /** El atrás de la persona que se está atendiendo la dejó en la base. */
 let llegoALaBase = false
 
 function posicionDe(estado: unknown): number {
   if (typeof estado !== 'object' || estado === null || !(MARCA in estado)) return 0
   const n = (estado as Record<string, unknown>)[MARCA]
-  return typeof n === 'number' && n > 0 ? n : 0
+  return Math.max(0, Number.isFinite(n) ? (n as number) : 0)
 }
 
 function sincronizar(sinToque = false): void {
@@ -102,9 +102,6 @@ export function escucharElAtras(nuevos: Pedidos): () => void {
     for (const toque of TOQUES) removeEventListener(toque, alTocar, true)
     pedidos = null
     posicion = 0
-    consumiendo = false
-    hayToque = false
-    hacenFalta = false
   }
 }
 
