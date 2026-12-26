@@ -185,3 +185,4 @@ Resultados.
 
 - L1 (2026-12-25): hace todo
 - L2 (2026-12-25): respuesta del usuario a la pregunta del analyst: D21.
+- L3 (2026-12-25): el usuario aprobó los escenarios y el procedimiento QA: «si».
