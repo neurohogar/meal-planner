@@ -71,8 +71,9 @@ describe('historial con el popstate diferido', () => {
   let hay = false
   let alAtras: ReturnType<typeof vi.fn<() => void>>
   let dejar: (() => void) | null = null
+  let retiene = false
   const iniciar = () => {
-    dejar = h.escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras, retener: () => false })
+    dejar = h.escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras, retener: () => retiene })
   }
   const cambia = (valor: boolean) => {
     hay = valor
@@ -82,6 +83,7 @@ describe('historial con el popstate diferido', () => {
     vi.resetModules()
     h = await import('../../src/adapters/historial')
     hay = false
+    retiene = false
     alAtras = vi.fn()
   })
   afterEach(() => {
@@ -169,6 +171,73 @@ describe('historial con el popstate diferido', () => {
     expect(n.pushes()).toBe(antes)
     cambia(false)
     cambia(true)
+    n.llegan()
+    expect(n.posicion()).toBe(5)
+  })
+
+  it('consumir la reserva olvida el toque: si el primer popstate llega en posición > 0, sin un toque nuevo no se agrega nada', () => {
+    const n = navegador()
+    iniciar()
+    hay = true
+    n.toca()
+    h.sincronizarElHistorial(true)
+    expect(n.posicion()).toBe(5)
+    n.atras()
+    cambia(false)
+    cambia(true)
+    const antes = n.pushes()
+    n.llegan(1)
+    expect(n.posicion()).toBe(4)
+    expect(n.pushes()).toBe(antes)
+    n.toca()
+    expect(n.posicion()).toBe(5)
+  })
+
+  it('reteniendo, con nada que deshacer y posición > 0, ni sincronizar ni un toque consumen; al soltar y sincronizar sí', () => {
+    const n = navegador()
+    iniciar()
+    hay = true
+    n.toca()
+    h.sincronizarElHistorial(true)
+    retiene = true
+    cambia(false)
+    n.toca()
+    cambia(false)
+    expect(n.enVuelo()).toBe(0)
+    retiene = false
+    cambia(false)
+    expect(n.enVuelo()).toBe(1)
+    n.llegan()
+    expect(n.posicion()).toBe(0)
+  })
+
+  it('con el go propio en vuelo, retener no rompe nada: no hay un segundo go y al llegar queda en la base', () => {
+    const n = enLaPosicionTres()
+    cambia(false)
+    retiene = true
+    cambia(false)
+    n.toca()
+    expect(n.enVuelo()).toBe(1)
+    n.llegan()
+    expect(n.posicion()).toBe(0)
+    expect(n.salio()).toBe(false)
+  })
+
+  it('en la base la reserva se completa sin toque al arrancar, al sincronizar y tras un atrás a la base, aunque retenga', () => {
+    retiene = true
+    hay = true
+    const n = navegador()
+    iniciar()
+    expect(n.posicion()).toBe(5)
+    cambia(false)
+    expect(n.posicion()).toBe(5)
+    retiene = false
+    cambia(false)
+    n.llegan()
+    expect(n.posicion()).toBe(0)
+    cambia(true)
+    expect(n.posicion()).toBe(5)
+    for (let i = 0; i < 5; i++) n.atras()
     n.llegan()
     expect(n.posicion()).toBe(5)
   })
