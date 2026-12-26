@@ -21,8 +21,8 @@ const unaComida = fc.record({ recetas: fc.uniqueArray(ids, { maxLength: 5 }), pe
 const dias = fc.record({ almuerzo: unaComida, cena: unaComida }) as fc.Arbitrary<Dia>
 
 describe('la grilla del mes', () => {
-  it('tiene de 4 a 6 semanas de 7 lugares y cada día del mes aparece una vez y en orden', () => {
-    fc.assert(
+  it('tiene de 4 a 6 semanas de 7 lugares y cada día del mes aparece una vez y en orden', async () => {
+    await fc.assert(
       fc.property(meses, (m) => {
         const semanas = semanasDelMes(m)
         expect(semanas.length).toBeGreaterThanOrEqual(4)
@@ -34,8 +34,8 @@ describe('la grilla del mes', () => {
     )
   })
 
-  it('el 1 cae en la columna del día de la semana que dice el calendario (domingo primero)', () => {
-    fc.assert(
+  it('el 1 cae en la columna del día de la semana que dice el calendario (domingo primero)', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1900, max: 2200 }), fc.integer({ min: 1, max: 12 }), (anio, mes) => {
         const columna = semanasDelMes({ anio, mes })[0].indexOf(1)
         expect(columna).toBe(new Date(Date.UTC(anio, mes - 1, 1)).getUTCDay())
@@ -43,8 +43,8 @@ describe('la grilla del mes', () => {
     )
   })
 
-  it('la cantidad de días coincide con la del calendario real', () => {
-    fc.assert(
+  it('la cantidad de días coincide con la del calendario real', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1900, max: 2200 }), fc.integer({ min: 1, max: 12 }), (anio, mes) => {
         expect(diasDelMes({ anio, mes })).toHaveLength(new Date(Date.UTC(anio, mes, 0)).getUTCDate())
       }),
@@ -53,8 +53,8 @@ describe('la grilla del mes', () => {
 })
 
 describe('navegación entre meses', () => {
-  it('▶ y ◀ se deshacen en los dos sentidos', () => {
-    fc.assert(
+  it('▶ y ◀ se deshacen en los dos sentidos', async () => {
+    await fc.assert(
       fc.property(meses, (m) => {
         expect(mesAnterior(mesSiguiente(m))).toEqual(m)
         expect(mesSiguiente(mesAnterior(m))).toEqual(m)
@@ -62,8 +62,8 @@ describe('navegación entre meses', () => {
     )
   })
 
-  it('el mes de llegada siempre va de 1 a 12', () => {
-    fc.assert(
+  it('el mes de llegada siempre va de 1 a 12', async () => {
+    await fc.assert(
       fc.property(meses, (m) => {
         for (const otro of [mesSiguiente(m), mesAnterior(m)]) {
           expect(otro.mes).toBeGreaterThanOrEqual(1)
@@ -75,12 +75,12 @@ describe('navegación entre meses', () => {
 })
 
 describe('fechas en texto', () => {
-  it('fechaDeISO deshace a fechaISO', () => {
-    fc.assert(fc.property(fechas, (f) => { expect(fechaDeISO(fechaISO(f))).toEqual(f) }))
+  it('fechaDeISO deshace a fechaISO', async () => {
+    await fc.assert(fc.property(fechas, (f) => { expect(fechaDeISO(fechaISO(f))).toEqual(f) }))
   })
 
-  it('el texto ordena como las fechas', () => {
-    fc.assert(
+  it('el texto ordena como las fechas', async () => {
+    await fc.assert(
       fc.property(fechas, fechas, (a, b) => {
         const porFecha = a.anio - b.anio || a.mes - b.mes || a.dia - b.dia
         expect(Math.sign(fechaISO(a).localeCompare(fechaISO(b)))).toBe(Math.sign(porFecha))
@@ -90,8 +90,8 @@ describe('fechas en texto', () => {
 })
 
 describe('las comidas de un día', () => {
-  it('agregar dos veces la misma receta es lo mismo que agregarla una', () => {
-    fc.assert(
+  it('agregar dos veces la misma receta es lo mismo que agregarla una', async () => {
+    await fc.assert(
       fc.property(dias, comidas, ids, (d, c, id) => {
         const una = agregarALaComida(d, c, id)
         expect(agregarALaComida(una, c, id)).toEqual(una)
@@ -99,8 +99,8 @@ describe('las comidas de un día', () => {
     )
   })
 
-  it('agregar deja la receta al final si era nueva, no reordena y no toca la otra comida', () => {
-    fc.assert(
+  it('agregar deja la receta al final si era nueva, no reordena y no toca la otra comida', async () => {
+    await fc.assert(
       fc.property(dias, comidas, ids, (d, c, id) => {
         const nuevo = agregarALaComida(d, c, id)
         const antes = d[c].recetas
@@ -111,8 +111,8 @@ describe('las comidas de un día', () => {
     )
   })
 
-  it('quitar saca solo esa receta, en orden, y es idempotente', () => {
-    fc.assert(
+  it('quitar saca solo esa receta, en orden, y es idempotente', async () => {
+    await fc.assert(
       fc.property(dias, comidas, ids, (d, c, id) => {
         const q = quitarDeLaComida(d, c, id)
         expect(q[c].recetas).toEqual(d[c].recetas.filter((x) => x !== id))
@@ -122,8 +122,8 @@ describe('las comidas de un día', () => {
     )
   })
 
-  it('quitar una receta del día la saca de las dos comidas y no toca las personas', () => {
-    fc.assert(
+  it('quitar una receta del día la saca de las dos comidas y no toca las personas', async () => {
+    await fc.assert(
       fc.property(dias, ids, (d, id) => {
         const q = quitarRecetaDelDia(d, id)
         for (const c of COMIDAS) {
@@ -134,8 +134,8 @@ describe('las comidas de un día', () => {
     )
   })
 
-  it('cambiar las personas no toca las recetas y la última escritura manda', () => {
-    fc.assert(
+  it('cambiar las personas no toca las recetas y la última escritura manda', async () => {
+    await fc.assert(
       fc.property(dias, comidas, personas, personas, (d, c, p, q) => {
         const una = cambiarPersonas(d, c, p)
         expect(una[c].recetas).toEqual(d[c].recetas)
@@ -144,34 +144,34 @@ describe('las comidas de un día', () => {
     )
   })
 
-  it('el día vacío no cambia al quitar algo que no tiene', () => {
-    fc.assert(fc.property(comidas, ids, (c, id) => { expect(quitarDeLaComida(DIA_VACIO, c, id)).toEqual(DIA_VACIO) }))
+  it('el día vacío no cambia al quitar algo que no tiene', async () => {
+    await fc.assert(fc.property(comidas, ids, (c, id) => { expect(quitarDeLaComida(DIA_VACIO, c, id)).toEqual(DIA_VACIO) }))
   })
 })
 
 describe('validarPersonas', () => {
-  it('acepta los enteros de 1 a 50 y devuelve ese número', () => {
-    fc.assert(
+  it('acepta los enteros de 1 a 50 y devuelve ese número', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 50 }), (n) => {
         expect(validarPersonas(String(n))).toEqual({ ok: true, personas: n })
       }),
     )
   })
 
-  it('rechaza los enteros fuera de rango', () => {
-    fc.assert(
+  it('rechaza los enteros fuera de rango', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.integer({ min: -1000, max: 0 }), fc.integer({ min: 51, max: 100000 })), (n) => {
         expect(validarPersonas(String(n)).ok).toBe(false)
       }),
     )
   })
 
-  it('un campo en blanco es vacío', () => {
-    fc.assert(fc.property(fc.stringMatching(/^[ \t]*$/), (b) => { expect(validarPersonas(b)).toEqual({ ok: true, personas: null }) }))
+  it('un campo en blanco es vacío', async () => {
+    await fc.assert(fc.property(fc.stringMatching(/^[ \t]*$/), (b) => { expect(validarPersonas(b)).toEqual({ ok: true, personas: null }) }))
   })
 
-  it('o es válido y en rango, o trae un error', () => {
-    fc.assert(
+  it('o es válido y en rango, o trae un error', async () => {
+    await fc.assert(
       fc.property(fc.string(), (t) => {
         const r = validarPersonas(t)
         if (r.ok) expect(r.personas === null || (Number.isInteger(r.personas) && r.personas >= 1 && r.personas <= 50)).toBe(true)

@@ -23,8 +23,8 @@ const exactas = cantidades.map(cantidadExacta)
 const enteros = fc.integer({ min: 1, max: 50 })
 
 describe('cantidades exactas', () => {
-  it('la suma es conmutativa y asociativa, y CERO es neutro', () => {
-    fc.assert(
+  it('la suma es conmutativa y asociativa, y CERO es neutro', async () => {
+    await fc.assert(
       fc.property(exactas, exactas, exactas, (a, b, c) => {
         expect(sumar(a, b)).toEqual(sumar(b, a))
         expect(sumar(sumar(a, b), c)).toEqual(sumar(a, sumar(b, c)))
@@ -33,16 +33,16 @@ describe('cantidades exactas', () => {
     )
   })
 
-  it('ajustar por p/q y después por q/p devuelve la cantidad original', () => {
-    fc.assert(
+  it('ajustar por p/q y después por q/p devuelve la cantidad original', async () => {
+    await fc.assert(
       fc.property(exactas, enteros, enteros, (a, p, q) => {
         expect(ajustar(ajustar(a, p, q), q, p)).toEqual(a)
       }),
     )
   })
 
-  it('se muestra con a lo sumo 2 decimales, con coma, sin ceros de más y nunca como «0»', () => {
-    fc.assert(
+  it('se muestra con a lo sumo 2 decimales, con coma, sin ceros de más y nunca como «0»', async () => {
+    await fc.assert(
       fc.property(exactas, enteros, enteros, (a, p, q) => {
         const texto = textoDeCantidadExacta(ajustar(a, p, q))
         expect(texto).toMatch(/^\d+(,\d{1,2})?$/)
@@ -52,8 +52,8 @@ describe('cantidades exactas', () => {
     )
   })
 
-  it('un decimal de hasta 2 cifras se ve igual que se escribió', () => {
-    fc.assert(
+  it('un decimal de hasta 2 cifras se ve igual que se escribió', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 1000000 }), (centesimos) => {
         const texto = textoDeCantidadExacta(cantidadExacta(centesimos / 100))
         expect(Number(texto.replace(',', '.'))).toBeCloseTo(centesimos / 100, 10)
@@ -63,8 +63,8 @@ describe('cantidades exactas', () => {
 })
 
 describe('los rangos', () => {
-  it('«Esta semana» va de domingo a sábado y contiene hoy; la siguiente empieza el domingo que sigue', () => {
-    fc.assert(
+  it('«Esta semana» va de domingo a sábado y contiene hoy; la siguiente empieza el domingo que sigue', async () => {
+    await fc.assert(
       fc.property(fechas, (hoy) => {
         const { inicio, fin } = rangoDe('esta-semana', hoy)
         expect(diaDeLaSemana(inicio)).toBe(0)
@@ -76,8 +76,8 @@ describe('los rangos', () => {
     )
   })
 
-  it('«Este mes» cubre del 1 al último día del mes de hoy', () => {
-    fc.assert(
+  it('«Este mes» cubre del 1 al último día del mes de hoy', async () => {
+    await fc.assert(
       fc.property(fechas, (hoy) => {
         const { inicio, fin } = rangoDe('este-mes', hoy)
         const dias = diasDelMes(hoy)
@@ -87,8 +87,8 @@ describe('los rangos', () => {
     )
   })
 
-  it('«Elegir fechas» acepta inicio ≤ fin (también un día) y rechaza el resto', () => {
-    fc.assert(
+  it('«Elegir fechas» acepta inicio ≤ fin (también un día) y rechaza el resto', async () => {
+    await fc.assert(
       fc.property(fechas, fechas, (a, b) => {
         const r = elegirFechas(a, b)
         expect(r.ok).toBe(fechaISO(a) <= fechaISO(b))
@@ -118,8 +118,8 @@ const SIGUIENTE = rangoDe('semana-que-viene', HOY)
 const enLaSemana = (ds: Dia[]): [string, Dia][] => ds.map((d, i) => [fechaISO(sumarDias(SEMANA.inicio, i)), d])
 
 describe('la lista de compras', () => {
-  it('cada clave aparece una vez y el orden es alfabético por nombre', () => {
-    fc.assert(
+  it('cada clave aparece una vez y el orden es alfabético por nombre', async () => {
+    await fc.assert(
       fc.property(escenario, ({ rs, ds }) => {
         const items = itemsDelRango(SEMANA, enLaSemana(ds), rs)
         expect(new Set(items.map((i) => i.clave)).size).toBe(items.length)
@@ -129,8 +129,8 @@ describe('la lista de compras', () => {
     )
   })
 
-  it('sin comidas o sin recetas en los días no hay ítems', () => {
-    fc.assert(
+  it('sin comidas o sin recetas en los días no hay ítems', async () => {
+    await fc.assert(
       fc.property(recetas, (rs) => {
         expect(itemsDelRango(SEMANA, [], rs)).toEqual([])
         expect(itemsDelRango(SEMANA, [['2026-12-17', DIA_VACIO]], rs)).toEqual([])
@@ -138,8 +138,8 @@ describe('la lista de compras', () => {
     )
   })
 
-  it('el total de un ítem es la suma de sus partes: la misma receta en dos comidas suma dos veces', () => {
-    fc.assert(
+  it('el total de un ítem es la suma de sus partes: la misma receta en dos comidas suma dos veces', async () => {
+    await fc.assert(
       fc.property(cantidades, (c) => {
         const receta = { id: 'r', porciones: null, ingredientes: [{ nombre: 'Pan', cantidad: c, unidad: 'g' }] } as unknown as RecetaDeCompras
         const comida = { recetas: ['r'], personas: null }
@@ -150,8 +150,8 @@ describe('la lista de compras', () => {
     )
   })
 
-  it('las líneas tienen todos los ítems, los pendientes antes que los tildados', () => {
-    fc.assert(
+  it('las líneas tienen todos los ítems, los pendientes antes que los tildados', async () => {
+    await fc.assert(
       fc.property(escenario, fc.array(fc.boolean(), { maxLength: 30 }), ({ rs, ds }, marcas) => {
         const items = itemsDelRango(SEMANA, enLaSemana(ds), rs)
         const tildes = items.reduce<TildeDeCompras[]>((t, item, i) => (marcas[i] ? tildar(t, SEMANA, item) : t), [])
@@ -167,8 +167,8 @@ describe('la lista de compras', () => {
 describe('los tildes', () => {
   const casos = escenario.chain(({ rs, ds }) => diasPara(rs).map((despues) => ({ rs, antes: ds, despues })))
 
-  it('tildesQueQuedan es idempotente, nunca agrega y conserva los que ven la misma cantidad', () => {
-    fc.assert(
+  it('tildesQueQuedan es idempotente, nunca agrega y conserva los que ven la misma cantidad', async () => {
+    await fc.assert(
       fc.property(casos, ({ rs, antes, despues }) => {
         const itemsAntes = itemsDelRango(SEMANA, enLaSemana(antes), rs)
         const tildes = itemsAntes.reduce<TildeDeCompras[]>((t, item) => tildar(t, SEMANA, item), [])
@@ -184,8 +184,8 @@ describe('los tildes', () => {
     )
   })
 
-  it('no toca los tildes de otros rangos', () => {
-    fc.assert(
+  it('no toca los tildes de otros rangos', async () => {
+    await fc.assert(
       fc.property(escenario, ({ rs, ds }) => {
         const tildes = itemsDelRango(SEMANA, enLaSemana(ds), rs).map((i) => tildeDe(SIGUIENTE, i))
         expect(tildesQueQuedan(tildes, SEMANA, [])).toEqual(tildes)
@@ -193,8 +193,8 @@ describe('los tildes', () => {
     )
   })
 
-  it('revisar todos los rangos es idempotente, no agrega y el período cubre todos los tildes', () => {
-    fc.assert(
+  it('revisar todos los rangos es idempotente, no agrega y el período cubre todos los tildes', async () => {
+    await fc.assert(
       fc.property(casos, ({ rs, antes, despues }) => {
         const tildes = [
           ...itemsDelRango(SEMANA, enLaSemana(antes), rs).map((i) => tildeDe(SEMANA, i)),

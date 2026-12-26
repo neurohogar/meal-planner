@@ -48,8 +48,8 @@ const recetasConId = fc
 const receta = recetas.map((r): Receta => ({ id: 'r', ...r }))
 
 describe('clave de comparación', () => {
-  it('es idempotente y no distingue mayúsculas, acentos ni espacios de los bordes', () => {
-    fc.assert(
+  it('es idempotente y no distingue mayúsculas, acentos ni espacios de los bordes', async () => {
+    await fc.assert(
       fc.property(textoConAcentos, (t) => {
         const clave = claveDeComparacion(t)
         expect(claveDeComparacion(clave)).toBe(clave)
@@ -59,8 +59,8 @@ describe('clave de comparación', () => {
     )
   })
 
-  it('contiene encuentra cualquier trozo del texto y el texto vacío está en todo', () => {
-    fc.assert(
+  it('contiene encuentra cualquier trozo del texto y el texto vacío está en todo', async () => {
+    await fc.assert(
       fc.property(texto, fc.nat(12), fc.nat(12), (t, a, b) => {
         const [desde, hasta] = [Math.min(a, b), Math.max(a, b)]
         expect(contiene(t, t.slice(desde, hasta))).toBe(true)
@@ -71,8 +71,8 @@ describe('clave de comparación', () => {
 })
 
 describe('validación al guardar', () => {
-  it('los textos se guardan recortados y validar lo ya validado no cambia nada', () => {
-    fc.assert(
+  it('los textos se guardan recortados y validar lo ya validado no cambia nada', async () => {
+    await fc.assert(
       fc.property(receta, fc.nat(3), (r, espacios) => {
         const borde = ' '.repeat(espacios)
         const filas = r.ingredientes.map((i, n) => ({
@@ -101,8 +101,8 @@ describe('validación al guardar', () => {
     )
   })
 
-  it('las porciones válidas son los enteros de 1 a 50 y nada más', () => {
-    fc.assert(
+  it('las porciones válidas son los enteros de 1 a 50 y nada más', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -20, max: 100 }), (n) => {
         const resultado = validarReceta({
           campos: { nombre: 'X', porciones: String(n), carbohidratosPorPorcion: '', nota: '' },
@@ -113,8 +113,8 @@ describe('validación al guardar', () => {
     )
   })
 
-  it('una cantidad es válida si y solo si es mayor que cero', () => {
-    fc.assert(
+  it('una cantidad es válida si y solo si es mayor que cero', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -100, max: 100 }), (n) => {
         const resultado = validarReceta({
           campos: { nombre: 'X', porciones: '', carbohidratosPorPorcion: '', nota: '' },
@@ -127,8 +127,8 @@ describe('validación al guardar', () => {
 })
 
 describe('la lista', () => {
-  it('está en orden alfabético, no inventa recetas y buscar vacío las muestra todas', () => {
-    fc.assert(
+  it('está en orden alfabético, no inventa recetas y buscar vacío las muestra todas', async () => {
+    await fc.assert(
       fc.property(recetasConId, (lista) => {
         const visibles = recetasDeLaLista(lista, '')
         expect(visibles).toHaveLength(lista.length)
@@ -138,8 +138,8 @@ describe('la lista', () => {
     )
   })
 
-  it('buscar encuentra la receta por su nombre, por un ingrediente o por la nota, y no la altera', () => {
-    fc.assert(
+  it('buscar encuentra la receta por su nombre, por un ingrediente o por la nota, y no la altera', async () => {
+    await fc.assert(
       fc.property(recetasConId, fc.nat(5), (lista, n) => {
         fc.pre(lista.length > 0)
         const elegida = lista[n % lista.length]
@@ -152,8 +152,8 @@ describe('la lista', () => {
     )
   })
 
-  it('el mensaje aparece solo cuando no hay nada que mostrar', () => {
-    fc.assert(
+  it('el mensaje aparece solo cuando no hay nada que mostrar', async () => {
+    await fc.assert(
       fc.property(recetasConId, texto, fc.boolean(), (lista, buscado, conConexion) => {
         const conocidas = { recetas: lista, sabidas: true, conConexion }
         expect(mensajeDeLista(conocidas, buscado) === null).toBe(recetasDeLaLista(lista, buscado).length > 0)
@@ -163,8 +163,8 @@ describe('la lista', () => {
 })
 
 describe('nombre repetido', () => {
-  it('una receta no choca consigo misma y sí con otra de igual clave', () => {
-    fc.assert(
+  it('una receta no choca consigo misma y sí con otra de igual clave', async () => {
+    await fc.assert(
       fc.property(recetasConId, textoConAcentos, (lista, nombre) => {
         const otras = lista.filter((r) => claveDeComparacion(r.nombre) !== claveDeComparacion(nombre))
         expect(errorDeNombreRepetido(nombre, otras, null)).toBeNull()
@@ -178,8 +178,8 @@ describe('nombre repetido', () => {
 })
 
 describe('sugerencias', () => {
-  it('no repiten por clave, salen de lo guardado y todas contienen lo escrito', () => {
-    fc.assert(
+  it('no repiten por clave, salen de lo guardado y todas contienen lo escrito', async () => {
+    await fc.assert(
       fc.property(recetasConId, texto, fc.constantFrom('nombre', 'unidad'), (lista, escrito, campo) => {
         const dadas = sugerencias(lista, campo, escrito)
         const claves = dadas.map(claveDeComparacion)
@@ -198,8 +198,8 @@ describe('sugerencias', () => {
 describe('formulario abierto', () => {
   const abierto = (r: Receta): Formulario => formularioParaEditar(r)
 
-  it('si el otro guarda lo mismo, el formulario no cambia y no hay aviso', () => {
-    fc.assert(
+  it('si el otro guarda lo mismo, el formulario no cambia y no hay aviso', async () => {
+    await fc.assert(
       fc.property(receta, (r) => {
         const { formulario, aviso } = actualizarConLoGuardado(abierto(r), r)
         expect(aviso).toBeNull()
@@ -208,8 +208,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('actualizar dos veces con lo mismo es igual que una, y sin aviso la segunda', () => {
-    fc.assert(
+  it('actualizar dos veces con lo mismo es igual que una, y sin aviso la segunda', async () => {
+    await fc.assert(
       fc.property(receta, receta, texto, (r, otra, escrito) => {
         const guardada = { ...otra, id: r.id }
         const editado = escribirCampo(abierto(r), 'nota', escrito)
@@ -221,8 +221,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('lo que quien edita tocó se queda aunque el otro cambie el mismo campo', () => {
-    fc.assert(
+  it('lo que quien edita tocó se queda aunque el otro cambie el mismo campo', async () => {
+    await fc.assert(
       fc.property(receta, receta, texto, (r, otra, escrito) => {
         fc.pre(escrito !== (r.nota ?? ''))
         const guardada = { ...otra, id: r.id }
@@ -232,8 +232,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('lo que el otro cambió y quien edita no tocó se actualiza', () => {
-    fc.assert(
+  it('lo que el otro cambió y quien edita no tocó se actualiza', async () => {
+    await fc.assert(
       fc.property(receta, receta, (r, otra) => {
         const guardada = { ...otra, id: r.id }
         const { formulario } = actualizarConLoGuardado(abierto(r), guardada)
@@ -243,8 +243,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('cancelar sin cambios no pregunta, también después de actualizar', () => {
-    fc.assert(
+  it('cancelar sin cambios no pregunta, también después de actualizar', async () => {
+    await fc.assert(
       fc.property(receta, receta, (r, otra) => {
         expect(preguntaAlCancelar(abierto(r))).toBeNull()
         const { formulario } = actualizarConLoGuardado(abierto(r), { ...otra, id: r.id })
@@ -253,8 +253,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('cancelar pregunta cuando quien edita cambió un campo, y deja de hacerlo si lo deshace', () => {
-    fc.assert(
+  it('cancelar pregunta cuando quien edita cambió un campo, y deja de hacerlo si lo deshace', async () => {
+    await fc.assert(
       fc.property(receta, texto, (r, escrito) => {
         fc.pre(escrito !== (r.nota ?? ''))
         const cambiado = escribirCampo(abierto(r), 'nota', escrito)
@@ -264,8 +264,8 @@ describe('formulario abierto', () => {
     )
   })
 
-  it('una fila tocada por quien edita sobrevive, y una quitada sigue quitada', () => {
-    fc.assert(
+  it('una fila tocada por quien edita sobrevive, y una quitada sigue quitada', async () => {
+    await fc.assert(
       fc.property(receta, receta, (r, otra) => {
         fc.pre(r.ingredientes.length > 1)
         const f0 = abierto(r)

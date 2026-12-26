@@ -44,8 +44,8 @@ const tildesDelGrupo = fc.array(
 )
 
 describe('tildes pendientes', () => {
-  it('queda a lo sumo un pendiente por ítem y rango, y es el último que se hizo', () => {
-    fc.assert(
+  it('queda a lo sumo un pendiente por ítem y rango, y es el último que se hizo', async () => {
+    await fc.assert(
       fc.property(hechos, (hecho) => {
         const pendientes = anotar(hecho)
         const vistos = pendientes.map((p) => `${p.inicio}|${p.fin}|${p.item}`)
@@ -59,8 +59,8 @@ describe('tildes pendientes', () => {
     )
   })
 
-  it('sin pendientes los tildes no cambian, y aplicar los pendientes dos veces es lo mismo que una', () => {
-    fc.assert(
+  it('sin pendientes los tildes no cambian, y aplicar los pendientes dos veces es lo mismo que una', async () => {
+    await fc.assert(
       fc.property(tildesDelGrupo, hechos, (tildes, hecho) => {
         expect(tildesConPendientes(tildes, [])).toEqual(tildes)
         const pendientes = anotar(hecho)
@@ -70,8 +70,8 @@ describe('tildes pendientes', () => {
     )
   })
 
-  it('un ítem tildado al final se ve tildado, y uno destildado, no', () => {
-    fc.assert(
+  it('un ítem tildado al final se ve tildado, y uno destildado, no', async () => {
+    await fc.assert(
       fc.property(tildesDelGrupo, hechos, (tildes, hecho) => {
         const pendientes = anotar(hecho)
         const vistos = tildesConPendientes(tildes, pendientes)
@@ -83,8 +83,8 @@ describe('tildes pendientes', () => {
     )
   })
 
-  it('al mandar, un ítem que no está en la lista conserva su tilde: sin días ni recetas queda lo mismo que se veía', () => {
-    fc.assert(
+  it('al mandar, un ítem que no está en la lista conserva su tilde: sin días ni recetas queda lo mismo que se veía', async () => {
+    await fc.assert(
       fc.property(tildesDelGrupo, hechos, (tildes, hecho) => {
         const pendientes = anotar(hecho)
         expect(tildesAlMandar(tildes, pendientes, [], [])).toEqual(tildesConPendientes(tildes, pendientes))
@@ -98,8 +98,8 @@ describe('lo guardado', () => {
     .array(fechas, { maxLength: 20 })
     .map((lista): DiasGuardados => Object.fromEntries(lista.map((f) => [fechaISO(f), DIA_VACIO])))
 
-  it('después de guardar un periodo, él y todos sus subrangos están guardados, y lo demás no cambia', () => {
-    fc.assert(
+  it('después de guardar un periodo, él y todos sus subrangos están guardados, y lo demás no cambia', async () => {
+    await fc.assert(
       fc.property(diasGuardados, rangos, fc.nat(60), fc.nat(60), (previos, periodo, a, b) => {
         const despues = guardarDias(previos, periodo, [])
         const todas = [...fechasDelRango(periodo)]
@@ -113,8 +113,8 @@ describe('lo guardado', () => {
     )
   })
 
-  it('guardar dos veces lo mismo es guardar una vez', () => {
-    fc.assert(
+  it('guardar dos veces lo mismo es guardar una vez', async () => {
+    await fc.assert(
       fc.property(diasGuardados, rangos, (previos, periodo) => {
         const una = guardarDias(previos, periodo, [])
         expect(guardarDias(una, periodo, [])).toEqual(una)
@@ -122,8 +122,8 @@ describe('lo guardado', () => {
     )
   })
 
-  it('el periodo para guardar incluye siempre esta semana, la que viene y este mes', () => {
-    fc.assert(
+  it('el periodo para guardar incluye siempre esta semana, la que viene y este mes', async () => {
+    await fc.assert(
       fc.property(fechas, (hoy) => {
         const guardados = guardarDias({}, periodoParaGuardar(hoy), [])
         for (const opcion of ['esta-semana', 'semana-que-viene', 'este-mes'] as const) {
@@ -135,8 +135,8 @@ describe('lo guardado', () => {
 })
 
 describe('cuándo se borra lo guardado', () => {
-  it('si se pueden mandar los pendientes, lo guardado sigue', () => {
-    fc.assert(
+  it('si se pueden mandar los pendientes, lo guardado sigue', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom('p1', 'p2'),
         fc.constantFrom('g1', 'g2'),

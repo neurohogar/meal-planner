@@ -21,8 +21,8 @@ const conocidas = fc.record({
 })
 
 describe('pistas', () => {
-  it('se ven solo si las recetas se saben, no hay ninguna y hay conexión; y la del calendario coincide con la del grupo', () => {
-    fc.assert(
+  it('se ven solo si las recetas se saben, no hay ninguna y hay conexión; y la del calendario coincide con la del grupo', async () => {
+    await fc.assert(
       fc.property(conocidas, (c: RecetasConocidas<unknown>) => {
         const visible = c.sabidas && c.recetas.length === 0 && c.conConexion
         expect(pistaDelGrupo(c) !== null).toBe(visible)
@@ -32,8 +32,8 @@ describe('pistas', () => {
     )
   })
 
-  it('mientras no se sabe si hay recetas, ni la lista ni el buscador dicen nada', () => {
-    fc.assert(
+  it('mientras no se sabe si hay recetas, ni la lista ni el buscador dicen nada', async () => {
+    await fc.assert(
       fc.property(fc.boolean(), fc.string({ maxLength: 8 }), (conConexion, buscado) => {
         const c = { recetas: [], sabidas: false, conConexion }
         expect(mensajeDeLista(c, buscado)).toBeNull()
@@ -53,8 +53,8 @@ const diaConIds = (almuerzo: string[], cena: string[]): Dia => ({
 
 describe('mensaje de Compras', () => {
   const ids = fc.array(fc.constantFrom('a', 'b', 'inexistente'), { maxLength: 3 })
-  it('es null si y solo si hay ítems, y si no depende de si hay comida con recetas en el rango', () => {
-    fc.assert(
+  it('es null si y solo si hay ítems, y si no depende de si hay comida con recetas en el rango', async () => {
+    await fc.assert(
       fc.property(ids, ids, fc.integer({ min: 0, max: 2 }), fc.option(fc.integer({ min: 1, max: 50 })), (almuerzo, cena, sinIngredientes, personas) => {
         const recetas = [receta('a'), receta('b')].map((r, i) => (i < sinIngredientes ? { ...r, ingredientes: [] } : r))
         const dia = diaConIds(almuerzo, cena)
@@ -70,8 +70,8 @@ describe('mensaje de Compras', () => {
     )
   })
 
-  it('Personas sin recetas no cuenta como comida elegida, ni un día fuera del rango', () => {
-    fc.assert(
+  it('Personas sin recetas no cuenta como comida elegida, ni un día fuera del rango', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 50 }), fc.integer({ min: 1, max: diasDelMes({ anio: 2026, mes: 3 }).length }), (personas, d) => {
         fc.pre(d !== fecha.dia)
         const vacioConPersonas: Dia = { ...DIA_VACIO, almuerzo: { recetas: [], personas }, cena: { recetas: [], personas } }

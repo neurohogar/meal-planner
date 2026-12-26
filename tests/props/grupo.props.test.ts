@@ -23,16 +23,16 @@ const grupoNoVacio = grupos.filter((g) => g.miembros.length > 0)
 const idsDe = (g: Grupo) => g.miembros.map((m) => m.id)
 
 describe('orden de llegada', () => {
-  it('sumar deja a quien llega al final y no toca el orden anterior', () => {
-    fc.assert(
+  it('sumar deja a quien llega al final y no toca el orden anterior', async () => {
+    await fc.assert(
       fc.property(grupos, fc.constant({ id: 'nueva', nombre: 'Nueva', foto: null }), (g, p) => {
         expect(idsDe(sumarMiembro(g, p))).toEqual([...idsDe(g), 'nueva'])
       }),
     )
   })
 
-  it('sumar a quien ya es miembro no cambia nada (idempotente)', () => {
-    fc.assert(
+  it('sumar a quien ya es miembro no cambia nada (idempotente)', async () => {
+    await fc.assert(
       fc.property(grupoNoVacio, fc.nat(), (g, i) => {
         const p = g.miembros[i % g.miembros.length]!
         expect(sumarMiembro(g, p)).toEqual(g)
@@ -41,8 +41,8 @@ describe('orden de llegada', () => {
     )
   })
 
-  it('quitar no reordena a los demás y conserva el link', () => {
-    fc.assert(
+  it('quitar no reordena a los demás y conserva el link', async () => {
+    await fc.assert(
       fc.property(grupos, fc.nat(100), (g, n) => {
         const quitado = quitarMiembro(g, `p${n}`)
         expect(idsDe(quitado)).toEqual(idsDe(g).filter((id) => id !== `p${n}`))
@@ -52,8 +52,8 @@ describe('orden de llegada', () => {
     )
   })
 
-  it('sacar quita a la persona y reemplaza el link', () => {
-    fc.assert(
+  it('sacar quita a la persona y reemplaza el link', async () => {
+    await fc.assert(
       fc.property(grupos, fc.nat(100), fc.string(), (g, n, codigo) => {
         const sacado = sacarMiembro(g, `p${n}`, codigo)
         expect(sacado.codigo).toBe(codigo)
@@ -64,16 +64,16 @@ describe('orden de llegada', () => {
 })
 
 describe('permiso de sacar', () => {
-  it('lo tiene siempre la primera persona', () => {
-    fc.assert(
+  it('lo tiene siempre la primera persona', async () => {
+    await fc.assert(
       fc.property(grupos, (g) => {
         expect(quienPuedeSacar(g)).toBe(g.miembros[0])
       }),
     )
   })
 
-  it('solo la primera puede sacar, y a todos los demás', () => {
-    fc.assert(
+  it('solo la primera puede sacar, y a todos los demás', async () => {
+    await fc.assert(
       fc.property(grupoNoVacio, (g) => {
         for (const m of g.miembros) {
           const sacables = aQuienesPuedeSacar(g, m.id).map((p) => p.id)
@@ -83,8 +83,8 @@ describe('permiso de sacar', () => {
     )
   })
 
-  it('al sumar a alguien quien lo tenía lo conserva; al irse la primera pasa al que sigue', () => {
-    fc.assert(
+  it('al sumar a alguien quien lo tenía lo conserva; al irse la primera pasa al que sigue', async () => {
+    await fc.assert(
       fc.property(grupoNoVacio, (g) => {
         const primera = g.miembros[0]!
         expect(quienPuedeSacar(sumarMiembro(g, { id: 'nueva', nombre: 'N', foto: null }))).toBe(primera)
@@ -95,8 +95,8 @@ describe('permiso de sacar', () => {
 })
 
 describe('nombre del grupo', () => {
-  it('acepta solo recortado y de 1 a 40 puntos de código', () => {
-    fc.assert(
+  it('acepta solo recortado y de 1 a 40 puntos de código', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary', maxLength: 90 }), (escrito) => {
         const r = validarNombreDeGrupo(escrito)
         const recortado = escrito.trim()
@@ -107,8 +107,8 @@ describe('nombre del grupo', () => {
     )
   })
 
-  it('es idempotente: validar un nombre aceptado lo devuelve igual', () => {
-    fc.assert(
+  it('es idempotente: validar un nombre aceptado lo devuelve igual', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), (escrito) => {
         const r = validarNombreDeGrupo(escrito)
         if (r.ok) expect(validarNombreDeGrupo(r.nombre)).toEqual(r)
@@ -116,8 +116,8 @@ describe('nombre del grupo', () => {
     )
   })
 
-  it('los espacios en las puntas no cambian el resultado', () => {
-    fc.assert(
+  it('los espacios en las puntas no cambian el resultado', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), fc.constantFrom('', ' ', '  ', '\t', '\n '), (escrito, espacio) => {
         expect(validarNombreDeGrupo(espacio + escrito + espacio)).toEqual(validarNombreDeGrupo(escrito))
       }),
@@ -126,8 +126,8 @@ describe('nombre del grupo', () => {
 })
 
 describe('nunca se borra sin aviso visto', () => {
-  it('salir borra el grupo solo si era la última persona y vio el aviso', () => {
-    fc.assert(
+  it('salir borra el grupo solo si era la última persona y vio el aviso', async () => {
+    await fc.assert(
       fc.property(grupoNoVacio, fc.nat(), fc.boolean(), (g, i, vio) => {
         const yo = g.miembros[i % g.miembros.length]!.id
         const r = confirmarSalida(g, yo, vio)
@@ -143,8 +143,8 @@ describe('nunca se borra sin aviso visto', () => {
     )
   })
 
-  it('cambiar de grupo borra el anterior solo si era la última persona y vio el aviso', () => {
-    fc.assert(
+  it('cambiar de grupo borra el anterior solo si era la última persona y vio el aviso', async () => {
+    await fc.assert(
       fc.property(grupoNoVacio, fc.nat(), fc.boolean(), fc.boolean(), (g, i, vio, existe) => {
         const yo = g.miembros[i % g.miembros.length]!.id
         const destino = existe ? { id: 'otro', nombre: 'Otro' } : null
