@@ -65,7 +65,7 @@ Pedido del usuario: «hace todo», sobre los puntos de la revisión de pantallas
 
 ## Artifacts
 
-- Gherkin, todos nuevos: `features/atras.feature` (S19, S20, S21, S23, S25, S26: a qué pantalla lleva el atrás y cuándo sale de la app), `features/atras-nunca-confirma.feature` (S8, S22, S23, S24: formulario con y sin cambios, preguntas abiertas, buscador del día, mientras se guarda o se borra), `features/foco.feature` (S7, S10, S11, S15, S16, S17, S18: dónde queda el foco al abrir, al volver, con el primer error, con «Escape» y al tildar), `features/lo-escrito-al-volver.feature` (S2, S3, S12 y D23: el buscador de Recetas conserva lo escrito al volver de una receta; el del día se cierra).
+- Gherkin: `features/atras.feature` (S4, S5, S9, S13, S19, S20, S21, S23, S25, S26: a qué pantalla lleva el atrás y cuándo sale de la app; las pestañas siguen recordando su mes y su rango), `features/atras-nunca-confirma.feature` (S6, S8, S22, S23, S24: formulario con y sin cambios, preguntas abiertas, buscador del día, mientras se guarda o se borra; S6 solo en QA), `features/foco.feature` (S1, S7, S10, S11, S14, S15, S16, S17, S18: dónde queda el foco al abrir, al volver, con el primer error, con «Escape» y al tildar), `features/lo-escrito-al-volver.feature` (S2, S3, S12 y D23: el buscador de Recetas conserva lo escrito al volver de una receta; el del día se cierra). Los cuatro son nuevos.
 - QA: `qa/no-perder-el-lugar.md` (8 flujos con 44 recetas y listas largas, en 390 × 844 y 1280 × 800, y un aparte a mano en teléfonos). Los demás `qa/*.md` no cambian.
 - No cambian y siguen valiendo: `mes 3` y `mes 6` (S4, S5, S13: el mes que se miraba al volver a la pestaña; en el mes actual la lista arranca en hoy), `rango 6` y `rango 7` (S9: el rango al volver a la pestaña), `crear-desde-el-buscador 6` y `7` (S8: «Cancelar» vuelve al día sin crear nada), `editar-receta 6` y `7` (S1: «Cancelar» y «¿Descartar los cambios?»), `recetas-del-grupo 7`, `calendario-del-grupo 10` y `11` (S3: «Esta receta se borró.» al volver), `dia 2` y `dia 3` («Volver» del día y de la receta).
 
@@ -95,15 +95,15 @@ Solo en QA, porque se ven solo en el navegador (alturas, desplazamiento, foco re
 - S2: lo-escrito-al-volver «lo-escrito-al-volver 1, lo-escrito-al-volver 2, lo-escrito-al-volver 3»; foco «foco 2»; QA no-perder-el-lugar flujo 1
 - S3: lo-escrito-al-volver «lo-escrito-al-volver 4»; foco «foco 3»; recetas-del-grupo «recetas-del-grupo 7»; calendario-del-grupo «calendario-del-grupo 10, calendario-del-grupo 11»; QA no-perder-el-lugar flujo 5
 - S4: atras «atras 4»; mes «mes 3»; QA no-perder-el-lugar flujo 2
-- S5: mes «mes 6»; QA no-perder-el-lugar flujo 2
+- S5: atras «atras 11»; mes «mes 6»; QA no-perder-el-lugar flujo 2
 - S6: atras-nunca-confirma (ningún escenario: el alto de la lista solo se ve en el navegador); QA no-perder-el-lugar flujo 3
 - S7: foco «foco 6»; QA no-perder-el-lugar flujo 3
 - S8: atras-nunca-confirma «atras-nunca-confirma 2»; foco «foco 2»; crear-desde-el-buscador «crear-desde-el-buscador 6, crear-desde-el-buscador 7»; QA no-perder-el-lugar flujo 3
-- S9: rango «rango 6, rango 7»; QA no-perder-el-lugar flujo 2
+- S9: atras «atras 4»; rango «rango 6, rango 7»; QA no-perder-el-lugar flujo 2
 - S10: foco «foco 7»; QA no-perder-el-lugar flujo 6
 - S11: foco «foco 1»; QA no-perder-el-lugar flujos 1, 3 y 4
 - S12: lo-escrito-al-volver «lo-escrito-al-volver 1, lo-escrito-al-volver 2, lo-escrito-al-volver 3, lo-escrito-al-volver 4, lo-escrito-al-volver 5»; atras «atras 1, atras 2»; foco «foco 2»; QA no-perder-el-lugar flujos 1 y 3
-- S13: atras «atras 4»; mes «mes 3, mes 6»; QA no-perder-el-lugar flujo 2
+- S13: atras «atras 4, atras 11»; mes «mes 3, mes 6»; QA no-perder-el-lugar flujo 2
 - S14: foco «foco 5» (la excepción: el foco en el primer error); QA no-perder-el-lugar flujos 3, 4 y 6
 - S15: foco «foco 3»; lo-escrito-al-volver «lo-escrito-al-volver 4»; QA no-perder-el-lugar flujos 4 y 5
 - S16: foco «foco 5»; QA no-perder-el-lugar flujo 4
@@ -154,7 +154,7 @@ Resultados.
 - `P sale de la app`: el último atrás quedó para el navegador.
 - `P tiene el foco en X`: lo que `core` dice que tiene el foco, con los valores de «Notaciones». Siempre viene entero de una columna (`<foco>`).
 - `P ve <pantalla>`: con la columna entera, resuelve `P ve ` + el valor con el paso existente de ese texto (`ve el mes "…"`, `ve la receta "…"`, `ve la pestaña Recetas`, `ve la pantalla sin grupo`, `ve "T" en el campo C`, etc.). Columnas: `<llega>`, `<vuelta>`, `<despues>`, `<pantalla>`, `<vuelve>`.
-- Se reusan `P vuelve atrás`, `P ve el mes | el detalle del día | la receta | la pestaña Recetas | la pantalla del grupo | la pestaña Calendario en el mes actual`, `P ve la pregunta "…"`, `P no ve ninguna pregunta ni aviso`, `P ve el buscador cerrado`, `P ve las recetas: …`, `P ve la lista: …`, `P ve un error en el campo …`, `P ve "T" en el campo C`, `P ve el mensaje "Esta receta se borró."`, `P ve estos miembros: …`, `P queda en "G"`, `las recetas de "G" son: …`, `la receta "R" sigue como estaba`, `en "G", el F tiene: …`, `P saca a P`, `P abre el grupo desde el encabezado`, `P toca "Entrar con Google" y elige su cuenta`, `P todavía no entró`, `P cierra la app y la vuelve a abrir`.
+- Se reusan `P ve la lista arrancando en "Jueves 17"`, `P ve la pestaña Compras en "<rango>"`, `P toca la pestaña Compras | Recetas`, `P elige el rango "…"`, `P busca "…"`, `P toca "◀" N veces`, `P vuelve atrás`, `P ve el mes | el detalle del día | la receta | la pestaña Recetas | la pantalla del grupo | la pestaña Calendario en el mes actual`, `P ve la pregunta "…"`, `P no ve ninguna pregunta ni aviso`, `P ve el buscador cerrado`, `P ve las recetas: …`, `P ve la lista: …`, `P ve un error en el campo …`, `P ve "T" en el campo C`, `P ve el mensaje "Esta receta se borró."`, `P ve estos miembros: …`, `P queda en "G"`, `las recetas de "G" son: …`, `la receta "R" sigue como estaba`, `en "G", el F tiene: …`, `P saca a P`, `P abre el grupo desde el encabezado`, `P toca "Entrar con Google" y elige su cuenta`, `P todavía no entró`, `P cierra la app y la vuelve a abrir`.
 
 **Notes**:
 - El runtime solo reemplaza una captura que sea entera un `<columna>`. Ninguno de los patrones de hoy captura `P ve <x>`, `P tiene el foco en <x>` ni `P usa el atrás`; `seVa` ya acepta `P <columna>` y tiene que seguir sin capturar `P ve <x>`.

@@ -72,7 +72,7 @@ Feature: atras
       | Dani    | la pantalla «Crear un grupo»                            | crea un grupo con el nombre "Club" | Club    |
       | Ana     | la pestaña Calendario en el día 17 de diciembre de 2026 | se pasa a "Oficina"                | Oficina |
 
-  # atras 4: cambiar de mes, elegir un rango, escribir en un buscador y tocar pestañas no cuentan: desde Recetas el atrás va directo al Calendario, en el mes que se miraba, y desde ahí sale de la app
+  # atras 4: cambiar de mes, elegir un rango, escribir en un buscador y tocar pestañas no cuentan: desde Recetas o Compras el atrás va directo al Calendario, en el mes que se miraba, y desde ahí sale de la app; cada pestaña sigue recordando su mes y su rango
   Scenario Outline: atras 4
     Given Ana tiene abierta la pestaña Calendario
     When Ana toca "<flecha>" <veces> veces
@@ -81,6 +81,10 @@ Feature: atras
     And Ana toca la pestaña Recetas
     And Ana busca "<texto>"
     And Ana usa el atrás
+    Then Ana ve el mes "<mes>"
+    When Ana toca la pestaña Compras
+    Then Ana ve la pestaña Compras en "<rango>"
+    When Ana usa el atrás
     Then Ana ve el mes "<mes>"
     When Ana usa el atrás
     Then Ana sale de la app
@@ -175,11 +179,12 @@ Feature: atras
       | la pestaña Calendario en el día 17 de diciembre de 2026 |
       | la receta "Ensalada"                                    |
 
-  # atras 11: recargar es abrir la app: se ve el Calendario en el mes actual y el atrás arranca de cero desde ahí
+  # atras 11: recargar es abrir la app: se ve el Calendario en el mes actual, con la lista arrancando en hoy, y el atrás arranca de cero desde ahí
   Scenario Outline: atras 11
     Given Ana tiene abierta <pantalla>
     When Ana cierra la app y la vuelve a abrir
     Then Ana ve la pestaña Calendario en el mes actual
+    And Ana ve la lista arrancando en "Jueves 17"
     When Ana usa el atrás
     Then Ana sale de la app
 
