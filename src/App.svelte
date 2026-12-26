@@ -30,7 +30,9 @@
   })
   // S19 a S26: el historial tiene la entrada extra mientras la app tenga algo que deshacer con el atrás.
   $effect(() => {
-    sincronizarElHistorial()
+    // Se lee siempre, para que el efecto dependa de lo que se ve aunque el historial esté ocupado.
+    const hacenFalta = hacenFaltaEntradasDelHistorial()
+    sincronizarElHistorial(hacenFalta)
   })
 
   const conGrupo = $derived(!estado.cargando && estado.sesion !== null && estado.grupo !== null)

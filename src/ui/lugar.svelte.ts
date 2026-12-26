@@ -1,5 +1,6 @@
 import { tick, untrack } from 'svelte'
 import {
+  alDesplazarse,
   alTocarAlgoQueSeRecuerda,
   alturaActual,
   elFocoSePerdio,
@@ -272,14 +273,23 @@ export async function irAlPrimerError(): Promise<void> {
 
 /** S18: al tildar o destildar, el foco sigue en ese ítem aunque haya cambiado de lugar, y la pantalla no se mueve. */
 export async function conservarElLugarAlTildar(hacer: () => Promise<void>, foco: Foco): Promise<void> {
-  const altura = alturaActual()
+  // La altura que vale es la última en que la persona dejó la pantalla, no la del toque: con mala señal la respuesta tarda y
+  // ella puede seguir desplazándose mientras tanto.
+  let altura = alturaActual()
+  const dejarDeSeguir = alDesplazarse(() => (altura = alturaActual()))
   const lugar = ultimoLugar
-  await hacer()
-  await tick()
+  try {
+    await hacer()
+    await tick()
+  } finally {
+    dejarDeSeguir()
+  }
   // Si en el medio la persona pasó a otra pantalla, esa ya se acomodó sola.
   if (ultimoLugar !== lugar) return
-  irALaAltura(altura)
-  // Si en el medio la persona tocó otro ítem, el foco ya es de ese; si el navegador lo perdió al mover el ítem, vuelve.
-  if (elFocoSePerdio()) enfocarEn(foco, null)
-  irALaAltura(altura)
+  if (Math.abs(alturaActual() - altura) > 1) irALaAltura(altura)
+  // El foco solo se repone si se perdió (el navegador lo suelta al mover el ítem): si la persona tocó otro ítem o control, es de él.
+  if (elFocoSePerdio()) {
+    enfocarEn(foco, null)
+    if (Math.abs(alturaActual() - altura) > 1) irALaAltura(altura)
+  }
 }

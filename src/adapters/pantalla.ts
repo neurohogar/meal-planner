@@ -55,3 +55,9 @@ export function elFocoSePerdio(): boolean {
 export function soltarElFoco(): void {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
+
+/** Llama cada vez que se desplaza la ventana. */
+export function alDesplazarse(alDesplazar: () => void): () => void {
+  addEventListener('scroll', alDesplazar, { passive: true })
+  return () => removeEventListener('scroll', alDesplazar)
+}
