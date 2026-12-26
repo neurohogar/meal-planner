@@ -201,6 +201,9 @@ const BUSCAN_SIN_DISTINGUIR = new Set([
   'lo-guardado 9',
   // S17: las sugerencias de un formulario abierto sin conexión tampoco distinguen mayúsculas ni acentos.
   'cambios-sin-conexion 2',
+  // S12: la lista de Recetas sigue con lo escrito en el buscador, que encuentra sin distinguir mayúsculas, y el del día se cierra igual.
+  'lo-escrito-al-volver 1',
+  'lo-escrito-al-volver 5',
 ])
 
 /** S31: Personas es un número entero de 1 a 50, como Porciones; lo demás (negativos, decimales, letras) es un error. */
@@ -287,6 +290,11 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
       const orden = ['nombre', 'cantidad', 'porciones', 'carbohidratos']
       const conFoco = orden.indexOf((ejemplo.foco ?? '').replace('el campo ', ''))
       return conFoco >= 0 && orden.indexOf(key) > conFoco && campo !== ejemplo.otro
+    }
+    case 'lo-escrito-al-volver:lo-escrito-al-volver 2': {
+      // S12: con otras mayúsculas el nombre nuevo encuentra lo mismo con «tarta»; si no está en la lista, no se ve cómo está escrito.
+      const original = ejemplo.nombre ?? '\u0000'
+      return key === 'nombre' && clave(mutated) === clave(original) && !(ejemplo.lista ?? '').includes(original)
     }
     case 'foco:foco 6':
       // S7, S23: «Escape» cierra el buscador sea lo que sea que se escribió en él.
