@@ -72,7 +72,7 @@ describe('historial con el popstate diferido', () => {
   let alAtras: ReturnType<typeof vi.fn<() => void>>
   let dejar: (() => void) | null = null
   const iniciar = () => {
-    dejar = h.escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras })
+    dejar = h.escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras, retener: () => false })
   }
   const cambia = (valor: boolean) => {
     hay = valor

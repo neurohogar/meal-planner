@@ -52,7 +52,7 @@ describe('historial: reserva de entradas', () => {
   let alAtras: ReturnType<typeof vi.fn<() => void>>
   let dejar: (() => void) | null = null
   const iniciar = () => {
-    dejar = escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras })
+    dejar = escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras, retener: () => false })
   }
   beforeEach(() => {
     hay = false

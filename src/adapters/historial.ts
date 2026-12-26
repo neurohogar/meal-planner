@@ -3,13 +3,12 @@
  * que deshacer con el atrás, mantiene una RESERVA de entradas numeradas sobre la de base (posición 0), así cada atrás
  * de la persona cae en una entrada de la app y se le pregunta a la app qué hacer.
  *
- * Chromium saltea con el botón atrás las entradas que un documento agrega sin un toque de la persona, y después de un
- * atrás la activación anterior ya no vale: por eso la reserva se completa solo en el primer toque (click, pointerup o
- * keydown) posterior al último atrás de la persona o a la última salida propia, y no en la respuesta al atrás.
- * Excepción: en la base (posición 0) con algo que deshacer, la reserva se completa sin esperar un toque, también al arrancar y
- * cuando cambia lo que se ve: en esa posición nunca es peor que no tenerla (sin ella el atrás sale de la app o pierde lo escrito)
- * y, según el documento de Chromium, un toque posterior vuelve válidas todas las entradas del documento; hasta ese toque, en
- * Chromium el atrás puede salir de la app. Con posición > 0 sigue haciendo falta el toque.
+ * Chromium saltea con el botón atrás las entradas que un documento agrega sin un toque de la persona. Por eso, con
+ * posición > 0, la reserva se completa en el primer toque (click, pointerup o keydown) posterior al último atrás de la
+ * persona o a la última salida propia, y no en la respuesta al atrás.
+ * En la base (posición 0) con algo que deshacer se completa sin esperar el toque, también al arrancar y cuando cambia lo
+ * que se ve: ahí nunca es peor que no tenerla, y un toque posterior vuelve válidas todas las entradas del documento (hasta
+ * entonces, en Chromium, el atrás puede salir de la app).
  * Cuando ya no hay nada que deshacer, las entradas que sobran se consumen de una vez con history.go(-n), que no pasa por
  * el salteo, así desde el Calendario un solo atrás sale de la app.
  */
@@ -20,7 +19,7 @@ interface Pedidos {
   /** La app tiene algo que deshacer con el atrás: hace falta la reserva. */
   hayAlgoQueDeshacer: () => boolean
   /** Algo se guarda o se borra: no se consume la reserva (lo que se ve en el medio puede ser transitorio). */
-  retener?: () => boolean
+  retener: () => boolean
   /** La persona tocó atrás: la app hace lo que corresponde, una vez. */
   alAtras: () => void
 }
@@ -48,7 +47,7 @@ function sincronizar(): void {
     if (posicion > 0 && !hayToque) return
     while (posicion < RESERVA) history.pushState({ [MARCA]: ++posicion }, '')
   } else if (posicion > 0) {
-    if (pedidos.retener?.()) return
+    if (pedidos.retener()) return
     consumiendo = true
     hayToque = false
     history.go(-posicion)
