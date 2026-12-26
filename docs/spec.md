@@ -110,7 +110,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 
 **Lista y buscador**
 
-- La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
+- La lista muestra solo el nombre de cada receta, en orden alfabético sin distinguir mayúsculas ni acentos. Al volver de una receta, la lista se ve donde estaba (sección «Lugar en la pantalla, foco y atrás»). Tocar una receta la abre con todos sus datos y los botones «Editar» y «Borrar».
 - El buscador filtra mientras se escribe, sin distinguir mayúsculas ni acentos, y encuentra el texto en cualquier parte, no solo al principio. Con el buscador vacío se ven todas.
 - Busca en el nombre de la receta, en los nombres de sus ingredientes y en la nota; no busca en cantidades, unidades, porciones ni carbohidratos por porción. Los resultados siguen el orden de la lista y muestran solo el nombre, aunque el texto esté en un ingrediente o en la nota.
 - El botón «+» tiene el nombre accesible «Agregar receta».
@@ -129,9 +129,9 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 
 **Agregar, editar y borrar**
 
-- «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?».
+- «Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?». Esa pregunta y los errores al guardar se ven sin desplazarse, y al tocar «Guardar» con errores se va al primero (sección «Lugar en la pantalla, foco y atrás»).
 - «Borrar» pide confirmación: «¿Borrar «X»? También se quita de los días del calendario donde está. No se puede deshacer.» Si confirma, la receta desaparece del grupo y se quita de todos los días del calendario donde estaba, pasados y futuros.
-- Si falla agregar, editar o borrar, se avisa y no cambia nada. Sin conexión no se pueden agregar, editar ni borrar recetas (sección 10).
+- Si falla agregar, editar o borrar, se avisa y no cambia nada; el aviso se ve sin desplazarse. Sin conexión no se pueden agregar, editar ni borrar recetas (sección 10).
 - Los cambios de recetas de otro miembro aparecen sin recargar en la lista y en la receta abierta. Una receta abierta sin editar se actualiza entera.
 
 **Formulario abierto cuando otro miembro guarda la misma receta**
@@ -152,7 +152,7 @@ Las recetas son del grupo. La pestaña Recetas las muestra.
 - Al guardar queda lo que muestra el formulario, no lo último que guardó cada uno por separado.
 - Si con esa actualización cambia algo de lo que se ve en el formulario, arriba del formulario sale el aviso «Otro miembro cambió esta receta.». Si lo que guardó el otro no cambia nada de lo que se ve (por ejemplo, solo cambió campos que quien edita también tocó), no sale ningún aviso.
 - Si el formulario se actualizó con lo que guardó otro miembro, «Cancelar» pide «¿Descartar los cambios?» solo si quien edita cambió algo; lo que trajo la actualización no cuenta como cambio de quien edita.
-- Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.» y lo que se estaba editando no se guarda. Si la receta se había abierto desde el detalle de un día (sección 8), se vuelve a ese detalle con el mismo aviso.
+- Si otro miembro borra una receta mientras alguien la ve o la edita, se vuelve a la lista con el aviso «Esta receta se borró.», que se ve sin desplazarse, y lo que se estaba editando no se guarda. Si la receta se había abierto desde el detalle de un día (sección 8), se vuelve a ese detalle con el mismo aviso.
 
 Ejemplos: «  Limón  » como ingrediente se guarda como «Limón». Una cantidad «1,5» o «1.5» se guarda igual y se muestra «1,5»; «0» o «mucho» no se aceptan. «Lechuga» con cantidad 1 y sin unidad se acepta. Si existe «Tarta de zapallo», guardar otra receta «tarta de zapállo » da «Ya hay una receta «Tarta de zapallo».». Con «Limón» como ingrediente de «Limonada», buscar «limon» muestra «Limonada». Porciones «4» se muestra «Rinde 4 porciones»; «0», «1,5» y «60» no se aceptan. Ana edita «Tarta de zapallo» (porciones 4, carbohidratos por porción 30, nota «Horno fuerte») y cambia los carbohidratos por porción a 35. Mientras tanto Agus guarda la receta con porciones 6 y carbohidratos por porción 28. El formulario de Ana pasa a porciones 6 (solo lo cambió Agus), conserva carbohidratos por porción 35 (los dos lo cambiaron) y muestra «Otro miembro cambió esta receta.». Si Ana guarda, la receta queda con porciones 6 y carbohidratos por porción 35.
 
@@ -172,24 +172,26 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 
 **El mes**
 
-- Al abrir la app se ve el mes actual; mientras la app sigue abierta, al volver a la pestaña se ve el mes que se estaba mirando. «Hoy» es la fecha del dispositivo.
+- Al abrir la app se ve el mes actual; mientras la app sigue abierta, al volver a la pestaña se ve el mes que se estaba mirando, a la altura en que se lo dejó (sección «Lugar en la pantalla, foco y atrás»). «Hoy» es la fecha del dispositivo.
 - El mes se navega con ◀ y ▶, sin límite hacia atrás ni hacia adelante. No hay botón para volver al mes actual.
 - El título es el nombre del mes y el año, en castellano: «Diciembre 2026». El día de hoy se marca.
 - La semana empieza el domingo.
 - En pantalla ancha se ve una grilla de semanas, con las columnas de domingo a sábado; los lugares de días de otros meses quedan vacíos. Cada día muestra su número y debajo el almuerzo y la cena con los nombres completos de sus recetas.
-- En pantalla angosta se ve la lista de todos los días del mes, con los vacíos incluidos, cada uno con el nombre del día de la semana y el número («Jueves 17») y sus comidas. En el mes actual la lista arranca mostrando hoy; los días anteriores quedan arriba.
+- En pantalla angosta se ve la lista de todos los días del mes, con los vacíos incluidos, cada uno con el nombre del día de la semana y el número («Jueves 17») y sus comidas. En el mes actual la lista arranca mostrando hoy, al abrir la app y al cambiar de mes con ◀ y ▶; los días anteriores quedan arriba.
 - La grilla y la lista muestran lo mismo; cuál se ve depende solo del ancho de la pantalla. En el mes no se muestra el número de personas de las comidas.
 - Mientras el grupo no tiene recetas (sección 7), el calendario muestra «Tocá un día para elegir el almuerzo y la cena.» arriba de los días: arriba de la grilla en pantalla ancha y de la lista en pantalla angosta, en cualquier mes. En un mes que muestra «Sin conexión no se puede ver este mes.» no hay días y no se ve.
 
 **El día**
 
-- Tocar un día abre su detalle: la fecha completa («Jueves 17 de diciembre»), el almuerzo y la cena, cada uno con sus recetas, una cruz para quitar cada una, un buscador para agregar y el campo «Personas». Desde el detalle se vuelve al mes que se estaba mirando. No se pasa al día anterior o siguiente desde el detalle.
-- Cada receta del detalle muestra su nombre y se puede tocar. Tocarla abre la misma pantalla de receta de la sección 7, con «Editar» y «Borrar». Volver lleva al detalle del día. Si se borra desde ahí, se vuelve al detalle del día, donde ya no está.
+- Tocar un día abre su detalle: la fecha completa («Jueves 17 de diciembre»), el almuerzo y la cena, cada uno con sus recetas, una cruz para quitar cada una, un buscador para agregar y el campo «Personas». Desde el detalle se vuelve al mes que se estaba mirando, que se ve donde estaba. No se pasa al día anterior o siguiente desde el detalle.
+- Cada receta del detalle muestra su nombre y se puede tocar. Tocarla abre la misma pantalla de receta de la sección 7, con «Editar» y «Borrar». Volver lleva al detalle del día, que se ve donde estaba. Si se borra desde ahí, se vuelve al detalle del día, donde ya no está.
 - La cruz quita la receta de esa comida sin pedir confirmación; la receta sigue en el grupo y en los demás días.
 
 **Agregar una receta a una comida**
 
 - El buscador de una comida sigue las reglas del buscador de Recetas (sección 7): filtra mientras se escribe, sin distinguir mayúsculas ni acentos, en cualquier parte del nombre, de los ingredientes o de la nota, y muestra los nombres en orden alfabético; vacío muestra todas.
+- Los resultados tienen un alto máximo, de unos seis a la vez, y el resto se ve deslizando dentro de la lista; lo demás del día queda debajo, en su lugar, así la cena no queda lejos del buscador del almuerzo aunque haya muchas recetas. El número exacto lo puede ajustar el diseño.
+- «Escape» cierra el buscador y el foco queda en el campo «Buscar o crear receta».
 - No muestra las recetas que ya están en esa comida. Una receta que está en el almuerzo sí aparece en el buscador de la cena.
 - El campo para agregar una receta a un día dice siempre «Buscar o crear receta». Sigue las reglas de la sección 10: sin conexión se ve apagado.
 - Si el grupo no tiene recetas, con el buscador vacío muestra «Todavía no hay recetas. Escribí un nombre para crear la primera.»; con texto escrito muestra «Todavía no hay recetas.» junto a «Crear «texto»» (más abajo). Si el grupo tiene recetas y la búsqueda no encuentra nada, «No hay recetas con «texto».».
@@ -199,7 +201,7 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 
 - Cuando el buscador tiene texto y no muestra ningún resultado, junto a «No hay recetas con «texto».» (o a «Todavía no hay recetas.» si el grupo no tiene ninguna) aparece «Crear «texto»». No aparece si en el grupo ya hay una receta con ese nombre según la regla de nombre único (sección 7), porque esa receta ya está en esa comida.
 - Tocarlo abre el formulario de receta nueva (sección 7) con el nombre completo con el texto tal como se escribió en el buscador; se puede cambiar. Ese nombre no cuenta como cambio de quien edita: «Cancelar» pide «¿Descartar los cambios?» solo si se cambió algo más.
-- «Guardar» crea la receta, la agrega al final de esa comida y vuelve al detalle del día, no a la receta. «Cancelar» vuelve al detalle del día sin crear ni agregar nada.
+- «Guardar» crea la receta, la agrega al final de esa comida y vuelve al detalle del día, no a la receta. «Cancelar» vuelve al detalle del día sin crear ni agregar nada. Al volver, el detalle se ve donde estaba.
 - Si el guardado tiene un error (nombre repetido, largos, etc.), se muestra en el formulario como siempre y no se crea ni se agrega nada. Si falla, se avisa y no cambia nada: nunca queda la receta creada sin agregar a la comida.
 
 **Personas**
@@ -212,7 +214,7 @@ El calendario es del grupo. La pestaña Calendario muestra el mes.
 **Cambios de otro miembro**
 
 - Los cambios de otro miembro (agregar o quitar recetas de un día, cambiar las personas, editar o borrar una receta) aparecen sin recargar en el mes y en el detalle del día abierto.
-- Si otro miembro borra la receta mientras está abierta desde el detalle del día, se vuelve al detalle del día con el aviso «Esta receta se borró.».
+- Si otro miembro borra la receta mientras está abierta desde el detalle del día, se vuelve al detalle del día con el aviso «Esta receta se borró.», que se ve sin desplazarse.
 
 Ejemplos: Ana toca el jueves 17 de diciembre y en el almuerzo busca «tarta»; elige «Tarta de zapallo» y queda al final del almuerzo. Si busca de nuevo en el almuerzo, «Tarta de zapallo» ya no se ofrece, pero en la cena sí. Busca «Milanesas», que no existe: ve «No hay recetas con «Milanesas».» y «Crear «Milanesas»»; lo toca, guarda el formulario y vuelve al detalle del jueves 17 con «Milanesas» al final del almuerzo. En «Personas» del almuerzo escribe «4» y queda guardado; «0» o «60» no cambian nada. En un teléfono, el mes de diciembre de 2026 se ve como lista desde «Martes 1» hasta «Jueves 31», y arranca mostrando hoy, con los días anteriores arriba; en una pantalla ancha, el 1 de diciembre (martes) queda en la tercera columna de la primera semana, con domingo y lunes vacíos.
 
@@ -237,7 +239,7 @@ Las compras son del grupo. La pestaña Compras muestra la lista de lo que hay qu
 
 - «Hoy» es la fecha del dispositivo, como en el calendario (sección 8).
 - «Esta semana» y «Este mes» incluyen los días que ya pasaron, completos. Mientras el rango sea el mismo, la lista no cambia de un día al otro. Los rangos se definen por sus fechas: «Semana que viene» y «Elegir fechas» no cambian con el día.
-- Al abrir la app, Compras muestra «Esta semana»; mientras la app sigue abierta, al volver a la pestaña se ve el rango que se había elegido.
+- Al abrir la app, Compras muestra «Esta semana»; mientras la app sigue abierta, al volver a la pestaña se ve el rango que se había elegido, a la altura en que se la dejó; la primera vez que se abre se ve desde arriba, con el rango (sección «Lugar en la pantalla, foco y atrás»).
 - «Elegir fechas» pide las dos fechas. Un rango de un solo día se acepta y no hay largo máximo ni límite hacia atrás o adelante. Si la fecha de fin es anterior a la de inicio, se avisa «La fecha de fin no puede ser anterior a la de inicio.» y no se muestra lista.
 - La lista muestra las fechas del rango elegido: «Del 13 al 19 de diciembre»; si cruza de mes, «Del 27 de diciembre al 2 de enero»; si cruza de año, también el año de cada fecha: «Del 27 de diciembre de 2026 al 2 de enero de 2027». Un rango de un solo día se escribe igual: «Del 13 al 13 de diciembre».
 
@@ -262,7 +264,7 @@ Ejemplo: «Pechuga de pollo 400 g» en una receta que rinde 4, en una comida de 
 **Los tildes**
 
 - Los tildes se guardan por grupo, rango (fecha de inicio y de fin) e ítem (nombre y unidad, comparados como en «Qué entra en la lista»). Un tilde vale solo para ese rango exacto: lo tildado en «Esta semana» no aparece tildado en «Este mes» ni en «Semana que viene»; «Elegir fechas» con las mismas fechas que «Esta semana» muestra los mismos tildes; y cuando empieza otra semana, «Esta semana» es otro rango y arranca sin tildes.
-- Tildar y destildar se guarda al tocar, sin botón «Guardar». Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo, vuelve a su lugar entre los pendientes. Si el tilde llega y es rechazado, se avisa «Algo falló y no se cambió nada. Probá de nuevo.» y el ítem vuelve a como estaba. Si no se pudo guardar por falta de conexión, no se avisa: queda para mandarse después, y sin conexión se puede tildar y destildar (sección 10). Si dos miembros tildan o destildan a la vez el mismo ítem, queda el último que se guardó.
+- Tildar y destildar se guarda al tocar, sin botón «Guardar». Al tildar, el ítem pasa enseguida a la parte de los tildados; al destildarlo, vuelve a su lugar entre los pendientes. Si el tilde llega y es rechazado, se avisa «Algo falló y no se cambió nada. Probá de nuevo.» y el ítem vuelve a como estaba. Al tildar o destildar, la pantalla se queda donde estaba y el foco sigue en ese ítem (sección «Lugar en la pantalla, foco y atrás»). Si no se pudo guardar por falta de conexión, no se avisa: queda para mandarse después, y sin conexión se puede tildar y destildar (sección 10). Si dos miembros tildan o destildan a la vez el mismo ítem, queda el último que se guardó.
 - Un tilde confirma lo que se veía: guarda la cantidad que se veía después del nombre, el número ya redondeado junto con el «y más». Si esa cantidad cambia por cualquier causa (agregar o quitar recetas de una comida, cambiar Personas o Porciones, editar los ingredientes de una receta), el ítem se destilda y aparece sin tildar con la cantidad nueva, aunque el cambio lo haya hecho quien lo tildó y aunque la cantidad baje; aparecer o desaparecer «y más» también cuenta. Al destildarse no sale ningún aviso. Volver después a la cantidad anterior no lo vuelve a tildar.
 - Si lo que se ve no cambia (por ejemplo, se cambió solo una mayúscula del nombre, o un ajuste que redondeado da lo mismo), el tilde queda. Un ítem sin cantidad («Ajo») queda tildado mientras se siga viendo sin cantidad; si otra receta le agrega cantidad y pasa a verse «Ajo 1 y más», se destilda.
 - Un ítem que desaparece de la lista y vuelve en el mismo rango vuelve tildado solo si se ve con la misma cantidad que cuando se tildó.
@@ -340,14 +342,14 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 | Sin grupo | Quien entró y no tiene grupo | Opción «Crear un grupo» y la línea que explica que para sumarse a uno existente hay que abrir su link; aviso «Ya no estás en el grupo «X».» si lo sacaron con la app abierta |
 | Crear un grupo | Quien no tiene grupo | Campo del nombre (con el foco al abrir) y botón para crear; error asociado al campo si el nombre no cumple las reglas del nombre |
 | Pantalla del grupo | Miembros del grupo | Mientras el grupo no tiene recetas, arriba, «El grupo ya está listo.», «Empezá por elegir una comida, o pasale el link de invitación a quien quieras sumar.» y «Elegir la primera comida»; nombre del grupo, lista de miembros con nombre y foto o inicial, link de invitación para copiar, «Nuevo link», «Salir del grupo», «Cerrar sesión», y «Sacar» junto a cada otro miembro solo para quien tiene el permiso; se abre desde el encabezado |
-| Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta; cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; «Tocá un día para elegir el almuerzo y la cena.» arriba de los días mientras el grupo no tiene recetas; se ve al abrir la app |
-| Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador «Buscar o crear receta» para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas. Escribí un nombre para crear la primera.» (grupo sin recetas, buscador vacío), «Todavía no hay recetas.» (grupo sin recetas, con texto) o «No hay recetas con «texto».», y «Personas»; vuelve al mes |
-| Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.» si no hay comidas elegidas, «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.» si no hay ingredientes; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app |
+| Pestaña Calendario | Miembros del grupo | Título del mes («Diciembre 2026») con ◀ y ▶; grilla de semanas de domingo a sábado en pantalla ancha, lista de días en pantalla angosta (arranca mostrando hoy al abrir la app y al cambiar de mes); cada día con su número y el almuerzo y la cena con los nombres de sus recetas; el día de hoy marcado; «Tocá un día para elegir el almuerzo y la cena.» arriba de los días mientras el grupo no tiene recetas; se ve al abrir la app |
+| Detalle del día | Miembros del grupo | Fecha completa («Jueves 17 de diciembre»); almuerzo y cena, cada uno con sus recetas (nombre tocable y cruz para quitar), buscador «Buscar o crear receta» para agregar, «Crear «texto»» cuando no hay resultados, «Todavía no hay recetas. Escribí un nombre para crear la primera.» (grupo sin recetas, buscador vacío), «Todavía no hay recetas.» (grupo sin recetas, con texto) o «No hay recetas con «texto».», y «Personas»; los resultados del buscador tienen un alto máximo y se deslizan adentro; vuelve al mes, que se ve donde estaba |
+| Pestaña Compras | Miembros del grupo | Rangos «Esta semana», «Semana que viene», «Este mes» y «Elegir fechas» (desde y hasta); fechas del rango («Del 13 al 19 de diciembre»); lista de ítems con nombre, cantidad y unidad, alfabética, con tilde en cada uno y los tildados al final, tachados; «No hay comidas en estas fechas. Elegilas en el Calendario y acá aparece lo que hay que comprar.» si no hay comidas elegidas, «Las recetas de estas fechas no tienen ingredientes. Agregalos en Recetas y aparecen acá.» si no hay ingredientes; «La fecha de fin no puede ser anterior a la de inicio.» si el rango está al revés; se ve «Esta semana» al abrir la app; la primera vez se ve desde arriba |
 | Aviso de sin conexión | Miembros del grupo | «Sin conexión. Se ve lo último que se cargó y solo se puede tildar en Compras.», arriba, debajo del encabezado, en todas las pantallas, mientras dure la falta de conexión (sección 10) |
 | Mes o rango sin guardar | Miembros del grupo, sin conexión | En el calendario, el título del mes con ◀ y ▶ y «Sin conexión no se puede ver este mes.»; en Compras, «Sin conexión no se puede ver la lista de estas fechas.» (sección 10) |
-| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+» (nombre accesible «Agregar receta»); «Todavía no hay recetas. Tocá + para agregar la primera.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada |
-| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista, o al detalle del día si se abrió desde ahí, si la borró otro miembro |
-| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7, «¿Descartar los cambios?» y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia |
+| Pestaña Recetas | Miembros del grupo | Buscador y lista de nombres de recetas, botón «+» (nombre accesible «Agregar receta»); «Todavía no hay recetas. Tocá + para agregar la primera.» si no hay; «No hay recetas con «texto».» si la búsqueda no encuentra nada; al volver de una receta, la lista se ve donde estaba |
+| Receta | Miembros del grupo | Nombre, ingredientes en orden de carga (cantidad con coma, unidad), «Rinde N porciones» si tiene porciones, carbohidratos por porción y nota si tienen; botones «Editar» y «Borrar»; aviso «Esta receta se borró.» al volver a la lista, o al detalle del día si se abrió desde ahí, si la borró otro miembro (se ve sin desplazarse); se abre desde arriba |
+| Agregar o editar receta | Miembros del grupo | Campos de la receta y filas de ingredientes con sugerencias, «Guardar», «Cancelar»; errores de las reglas de la sección 7 junto a sus campos (al tocar «Guardar» se va al primero), «¿Descartar los cambios?» sin desplazarse, y «Otro miembro cambió esta receta.» arriba del formulario cuando otro miembro guarda la misma receta y algo de lo que se ve cambia; se abre desde arriba |
 
 ## Sincronización
 
@@ -366,3 +368,44 @@ Ejemplos: hoy es el jueves 17 de diciembre de 2026 y Ana abrió la app con conex
 - **Navegación adaptable**: cuando la persona tiene grupo, el encabezado reúne la marca, la barra de navegación con las pestañas existentes y el botón del grupo (marcado como activo cuando se ve la pantalla del grupo). En pantalla angosta (`< 768px`) la barra de pestañas queda fija abajo; en pantalla ancha (`>= 768px`) queda integrada en el encabezado fijo arriba, sin barra inferior.
 - **Vista previa al compartir**: al compartir el link de la app (por ejemplo en WhatsApp) se ve el título «Menú», la descripción «Elegí qué comen en el mes, compartilo con tu casa y sacá la lista de compras.» y una imagen con el logo. Es la misma para cualquier link de la app, sea de invitación o no, y no muestra datos del grupo.
 - **Botón «Volver»**: el de la pantalla del día y el de la receta no tiene el texto pegado al borde izquierdo.
+
+### Lugar en la pantalla, foco y atrás
+
+Reglas generales de toda la app. Las secciones 7, 8, 9 y 10 y la tabla de Pantallas remiten acá.
+
+**Lugar en la pantalla**
+
+- Una pantalla que se abre (un día, una receta, un formulario) se ve desde arriba.
+- Al volver a una pantalla, con «Volver», «Cancelar», «Guardar», al borrar o con el atrás, se la ve donde estaba, con lo mismo escrito en su buscador. Vale para la lista de Recetas al volver de una receta, el detalle del día al volver de una receta o del formulario de «Crear «texto»», la receta al volver del formulario, y el mes al volver de un día, en pantalla angosta y en pantalla ancha.
+- Cada pestaña recuerda a qué altura quedó mientras la app sigue abierta: al volver a una pestaña se ve donde se la dejó. La primera vez que se abre Compras o Recetas se ve desde arriba, con el rango o el buscador. El Calendario arranca como dice la sección 8 (el mes actual y, en pantalla angosta, mostrando hoy) al abrir la app y al cambiar de mes con ◀ y ▶.
+- Mover el foco nunca desplaza la pantalla por sí solo, salvo para ir al primer error al tocar «Guardar». Ejemplo: al tildar un ítem en Compras, el ítem pasa a la parte de los tildados y la pantalla se queda donde estaba, aunque el foco siga en ese ítem.
+- Las preguntas y avisos que salen por algo que tocó la persona en las pantallas de receta y del grupo se ven sin desplazarse, en el lugar que ya dice este spec: «¿Descartar los cambios?», «¿Borrar «X»?», las preguntas de salir, sacar y cambiar de grupo, y «Algo falló y no se cambió nada. Probá de nuevo.». Lo mismo vale para «Esta receta se borró.» al volver: se ve sin desplazarse y la pantalla igual queda donde estaba.
+- Al tocar «Guardar» con errores, la pantalla va al primer error del formulario, el de más arriba, y el foco queda en su campo. Los demás errores siguen junto a sus campos.
+
+**Foco**
+
+- Al abrir un día, una receta o un formulario, el foco va al título de esa pantalla (la fecha, el nombre de la receta, el primer campo del formulario, como en «Crear un grupo»). Al volver, el foco vuelve a lo que se tocó para abrirla (el día en el mes, la receta en la lista o en el día). Si eso ya no está (la receta se borró), va al título de la pantalla a la que se volvió.
+- Al tildar o destildar en Compras, el foco sigue en el mismo ítem aunque pase a la otra parte de la lista.
+
+**El atrás**
+
+El atrás del navegador, y el gesto o el botón de atrás del teléfono, vuelve a la pantalla anterior dentro de la app en vez de salir de ella.
+
+| Desde | El atrás lleva a |
+|---|---|
+| Un día | El mes |
+| Una receta | La lista de Recetas, o el día desde donde se abrió |
+| El formulario de receta | Lo mismo que «Cancelar»: la receta, la lista o el día |
+| «Crear un grupo» | La pantalla sin grupo |
+| La pantalla del grupo | La pestaña que se veía antes, o el Calendario si no había ninguna (al terminar de crear un grupo o de unirse) |
+| Recetas o Compras, sin nada abierto | El Calendario |
+| El Calendario, sin nada abierto | Sale de la app |
+
+- Cambiar de mes con ◀ y ▶, elegir un rango en Compras y escribir en un buscador no cuentan como pantallas. Las pestañas que se tocaron no se van guardando: el atrás desde Recetas o Compras va directo al Calendario.
+- En el formulario con cambios, el atrás hace lo mismo que «Cancelar»: pide «¿Descartar los cambios?», y si se contesta «Cancelar» se sigue en el formulario con lo escrito; sin cambios, sale sin preguntar.
+- Con una pregunta abierta («¿Descartar los cambios?», «¿Borrar «X»?», salir, sacar, cambiar de grupo), el atrás la contesta «Cancelar»: se cierra y no cambia nada. Con el buscador del día abierto, el atrás lo cierra igual que «Escape» y se queda en el día. El atrás nunca confirma nada.
+- Mientras algo se está guardando o borrando, el atrás no hace nada, como los botones bloqueados (sección 10).
+- En la primera pantalla el atrás hace lo de siempre en el navegador (sale de la app, o vuelve a la página de donde se vino); la app no agrega ninguna pregunta ni aviso. Son primera pantalla la de entrada, la sin grupo y la que se ve al abrir la app. Lo que había antes de abrir la app es del navegador y la app no lo cambia, pero el atrás nunca vuelve a la pantalla de entrada después de entrar.
+- Recargar es abrir la app: se ve el Calendario en el mes actual (secciones 7 y 8) y el atrás arranca de cero desde ahí. El atrás nunca vuelve a abrir un link de invitación ni su pregunta de cambio de grupo, y después de cerrar sesión, salir del grupo, pasar a otro grupo o ser sacado no vuelve a pantallas del grupo anterior. Las pantallas no tienen dirección propia para compartir o guardar.
+
+Ejemplos: en un teléfono, Ana abre Compras por primera vez y ve el rango desde arriba; baja, pasa a Recetas y vuelve: ve Compras donde la dejó. Toca el jueves 17 de diciembre, busca «tarta», abre una receta y toca «Volver»: ve el día con «tarta» escrito, donde lo dejó. Toca el atrás: ve el mes en el lugar donde estaba, y otro atrás sale de la app. Desde Recetas, el atrás va al Calendario; desde el Calendario, sale.

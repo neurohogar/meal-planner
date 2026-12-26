@@ -2,6 +2,39 @@
 
 ## Specs
 
+- **S1** (§7): ««Guardar» guarda y vuelve a la receta. «Cancelar» vuelve sin guardar y, si se cambió algo, pide confirmación: «¿Descartar los cambios?». Esa pregunta y los errores al guardar se ven sin desplazarse, y al tocar «Guardar» con errores se va al primero (sección «Lugar en la pantalla, foco y atrás»).»
+- **S2** (§7): «Al volver de una receta, la lista se ve donde estaba (sección «Lugar en la pantalla, foco y atrás»).»
+- **S3** (§7): «se vuelve a la lista con el aviso «Esta receta se borró.», que se ve sin desplazarse, y lo que se estaba editando no se guarda.»
+- **S4** (§8): «Al abrir la app se ve el mes actual; mientras la app sigue abierta, al volver a la pestaña se ve el mes que se estaba mirando, a la altura en que se lo dejó (sección «Lugar en la pantalla, foco y atrás»).»
+- **S5** (§8): «En el mes actual la lista arranca mostrando hoy, al abrir la app y al cambiar de mes con ◀ y ▶; los días anteriores quedan arriba.»
+- **S6** (§8): «Los resultados tienen un alto máximo, de unos seis a la vez, y el resto se ve deslizando dentro de la lista; lo demás del día queda debajo, en su lugar, así la cena no queda lejos del buscador del almuerzo aunque haya muchas recetas. El número exacto lo puede ajustar el diseño.»
+- **S7** (§8): ««Escape» cierra el buscador y el foco queda en el campo «Buscar o crear receta».»
+- **S8** (§8): ««Cancelar» vuelve al detalle del día sin crear ni agregar nada. Al volver, el detalle se ve donde estaba.»
+- **S9** (§9): «al volver a la pestaña se ve el rango que se había elegido, a la altura en que se la dejó; la primera vez que se abre se ve desde arriba, con el rango (sección «Lugar en la pantalla, foco y atrás»).»
+- **S10** (§9): «Al tildar o destildar, la pantalla se queda donde estaba y el foco sigue en ese ítem (sección «Lugar en la pantalla, foco y atrás»).»
+- **S11** (Aspecto y navegación): «Una pantalla que se abre (un día, una receta, un formulario) se ve desde arriba.»
+- **S12** (Aspecto y navegación): «Al volver a una pantalla, con «Volver», «Cancelar», «Guardar», al borrar o con el atrás, se la ve donde estaba, con lo mismo escrito en su buscador. Vale para la lista de Recetas al volver de una receta, el detalle del día al volver de una receta o del formulario de «Crear «texto»», la receta al volver del formulario, y el mes al volver de un día, en pantalla angosta y en pantalla ancha.»
+- **S13** (Aspecto y navegación): «Cada pestaña recuerda a qué altura quedó mientras la app sigue abierta: al volver a una pestaña se ve donde se la dejó. La primera vez que se abre Compras o Recetas se ve desde arriba, con el rango o el buscador. El Calendario arranca como dice la sección 8 (el mes actual y, en pantalla angosta, mostrando hoy) al abrir la app y al cambiar de mes con ◀ y ▶.»
+- **S14** (Aspecto y navegación): «Mover el foco nunca desplaza la pantalla por sí solo, salvo para ir al primer error al tocar «Guardar». Ejemplo: al tildar un ítem en Compras, el ítem pasa a la parte de los tildados y la pantalla se queda donde estaba, aunque el foco siga en ese ítem.»
+- **S15** (Aspecto y navegación): «Las preguntas y avisos que salen por algo que tocó la persona en las pantallas de receta y del grupo se ven sin desplazarse, en el lugar que ya dice este spec: «¿Descartar los cambios?», «¿Borrar «X»?», las preguntas de salir, sacar y cambiar de grupo, y «Algo falló y no se cambió nada. Probá de nuevo.». Lo mismo vale para «Esta receta se borró.» al volver: se ve sin desplazarse y la pantalla igual queda donde estaba.»
+- **S16** (Aspecto y navegación): «Al tocar «Guardar» con errores, la pantalla va al primer error del formulario, el de más arriba, y el foco queda en su campo. Los demás errores siguen junto a sus campos.»
+- **S17** (Aspecto y navegación): «Al abrir un día, una receta o un formulario, el foco va al título de esa pantalla (la fecha, el nombre de la receta, el primer campo del formulario, como en «Crear un grupo»). Al volver, el foco vuelve a lo que se tocó para abrirla (el día en el mes, la receta en la lista o en el día). Si eso ya no está (la receta se borró), va al título de la pantalla a la que se volvió.»
+- **S18** (Aspecto y navegación): «Al tildar o destildar en Compras, el foco sigue en el mismo ítem aunque pase a la otra parte de la lista.»
+- **S19** (Aspecto y navegación): «El atrás del navegador, y el gesto o el botón de atrás del teléfono, vuelve a la pantalla anterior dentro de la app en vez de salir de ella.»
+- **S20** (Aspecto y navegación): «| Un día | El mes |
+| Una receta | La lista de Recetas, o el día desde donde se abrió |
+| El formulario de receta | Lo mismo que «Cancelar»: la receta, la lista o el día |
+| «Crear un grupo» | La pantalla sin grupo |
+| La pantalla del grupo | La pestaña que se veía antes, o el Calendario si no había ninguna (al terminar de crear un grupo o de unirse) |
+| Recetas o Compras, sin nada abierto | El Calendario |
+| El Calendario, sin nada abierto | Sale de la app |»
+- **S21** (Aspecto y navegación): «Cambiar de mes con ◀ y ▶, elegir un rango en Compras y escribir en un buscador no cuentan como pantallas. Las pestañas que se tocaron no se van guardando: el atrás desde Recetas o Compras va directo al Calendario.»
+- **S22** (Aspecto y navegación): «En el formulario con cambios, el atrás hace lo mismo que «Cancelar»: pide «¿Descartar los cambios?», y si se contesta «Cancelar» se sigue en el formulario con lo escrito; sin cambios, sale sin preguntar.»
+- **S23** (Aspecto y navegación): «Con una pregunta abierta («¿Descartar los cambios?», «¿Borrar «X»?», salir, sacar, cambiar de grupo), el atrás la contesta «Cancelar»: se cierra y no cambia nada. Con el buscador del día abierto, el atrás lo cierra igual que «Escape» y se queda en el día. El atrás nunca confirma nada.»
+- **S24** (Aspecto y navegación): «Mientras algo se está guardando o borrando, el atrás no hace nada, como los botones bloqueados (sección 10).»
+- **S25** (Aspecto y navegación): «En la primera pantalla el atrás hace lo de siempre en el navegador (sale de la app, o vuelve a la página de donde se vino); la app no agrega ninguna pregunta ni aviso. Son primera pantalla la de entrada, la sin grupo y la que se ve al abrir la app. Lo que había antes de abrir la app es del navegador y la app no lo cambia, pero el atrás nunca vuelve a la pantalla de entrada después de entrar.»
+- **S26** (Aspecto y navegación): «Recargar es abrir la app: se ve el Calendario en el mes actual (secciones 7 y 8) y el atrás arranca de cero desde ahí. El atrás nunca vuelve a abrir un link de invitación ni su pregunta de cambio de grupo, y después de cerrar sesión, salir del grupo, pasar a otro grupo o ser sacado no vuelve a pantallas del grupo anterior. Las pantallas no tienen dirección propia para compartir o guardar.»
+
 ## Decisions
 
 Pedido del usuario: «hace todo», sobre los puntos de la revisión de pantallas del 2026-12-25. El punto 1 (casillas de Compras) ya está hecho en 18a6891.
