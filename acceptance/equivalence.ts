@@ -277,6 +277,20 @@ function esEquivalenteDeRecetas(feature: Feature, candidate: Candidato): boolean
         valido('porciones', mutated) &&
         mutated !== ejemplo[key === 'primero' ? 'ultimo' : 'primero']
       )
+    case 'foco:foco 5': {
+      // S16: lo que importa de cada campo es si es válido o no: el primer error de arriba y los demás errores siguen igual.
+      const campo = { nombre: 'nombre', cantidad: 'cantidad', porciones: 'porciones', carbohidratos: 'carbohidratos por porción' }[key]
+      if (campo === undefined) return false
+      if (!valido(campo, ejemplo[key] ?? '\u0000')) return sigueInvalido(campo, ejemplo[key] ?? '') && sigueInvalido(campo, mutated)
+      if (valido(campo, mutated)) return true
+      // Un campo válido puede pasar a inválido si queda después del que recibe el foco y no es el error que se mira.
+      const orden = ['nombre', 'cantidad', 'porciones', 'carbohidratos']
+      const conFoco = orden.indexOf((ejemplo.foco ?? '').replace('el campo ', ''))
+      return conFoco >= 0 && orden.indexOf(key) > conFoco && campo !== ejemplo.otro
+    }
+    case 'foco:foco 6':
+      // S7, S23: «Escape» cierra el buscador sea lo que sea que se escribió en él.
+      return key === 'texto'
     case 'formulario-abierto:formulario-abierto 14':
       // S38, S49: quien edita cambió otro campo del formulario.
       if (key === 'campo_de_quien_edita') return CAMPOS_DEL_FORMULARIO.includes(mutated)
