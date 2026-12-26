@@ -61,7 +61,7 @@ Pedido del usuario: «hace todo», sobre los puntos de la revisión de pantallas
 - D20 (2026-12-25, analyst): D5. Los resultados del buscador del día muestran como mucho unos seis a la vez y el resto se ve deslizando dentro de la lista; lo demás del día queda debajo, en su lugar. Porque con eso, en un teléfono, la cena queda a menos de media pantalla del buscador del almuerzo; el número exacto puede ajustarlo el diseño.
 - D21 (2026-12-25, usuario): «Ir al Calendario (Recomendada)». Sin nada abierto, el atrás desde Recetas o Compras lleva al Calendario; desde el Calendario sale de la app. Las pestañas que se tocaron no se van guardando.
 - D22 (2026-12-25, orquestador): mover el foco nunca desplaza la pantalla por sí solo, salvo para llevar al primer error (D11). Al tildar en Compras, el ítem se va a la parte de los tildados y la pantalla se queda donde estaba, aunque el foco siga en ese ítem. Porque en el súper se tildan varios seguidos y saltar al final de la lista haría perder el lugar, que es lo que se está arreglando.
-- D23 (2026-12-25, orquestador): precisa D8. Lo escrito se conserva solo en el buscador de la pestaña Recetas. El buscador del día sigue como hoy: se cierra y se vacía al salir de él, también al abrir una receta. Porque §8 ya lo define así y nadie pidió cambiarlo.
+- D23 (2026-12-25, orquestador): precisa D8. Lo escrito se conserva solo en el buscador de la pestaña Recetas. El buscador del día sigue como hoy: se cierra y se vacía al salir de él, también al abrir una receta. Porque así funciona hoy y nadie pidió cambiarlo.
 
 ## Artifacts
 
