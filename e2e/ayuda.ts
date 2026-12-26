@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 const CLAVE = 'qa-clave-de-prueba'
-const MAILS = { Ana: 'ana@qa.test', Beto: 'beto@qa.test', Caro: 'caro@qa.test', Dani: 'dani@qa.test' } as const
+const MAILS = { Ana: 'ana@qa.test', Beto: 'beto@qa.test', Caro: 'caro@qa.test', Dani: 'dani@qa.test', Eli: 'eli@qa.test' } as const
 export type Persona = keyof typeof MAILS
 
 export const LINK_NO_SIRVE = 'Este link de invitación ya no sirve. Pedí uno nuevo.'

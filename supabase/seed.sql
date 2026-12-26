@@ -18,7 +18,8 @@ from (values
   ('a0000000-0000-4000-8000-000000000001'::uuid, 'ana@qa.test',  'Ana',  '/avatars/ana.svg'),
   ('a0000000-0000-4000-8000-000000000002'::uuid, 'beto@qa.test', 'Beto', null),
   ('a0000000-0000-4000-8000-000000000003'::uuid, 'caro@qa.test', 'Caro', null),
-  ('a0000000-0000-4000-8000-000000000004'::uuid, 'dani@qa.test', 'Dani', null)
+  ('a0000000-0000-4000-8000-000000000004'::uuid, 'dani@qa.test', 'Dani', null),
+  ('a0000000-0000-4000-8000-000000000005'::uuid, 'eli@qa.test',  'Eli',  null)
 ) as p (id, email, nombre, foto);
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)

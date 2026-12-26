@@ -332,6 +332,10 @@ test('Flujo 3: la pista del grupo y «Elegir la primera comida»', async ({ brow
   for (const ventana of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 360, height: 640 }]) {
     await p.setViewportSize(ventana)
     await verMes(p, 'Diciembre 2026')
+    // El Calendario se queda donde se lo dejó: ◀ y ▶ lo vuelven a mostrar desde hoy.
+    await tocaFlecha(p, '◀')
+    await tocaFlecha(p, '▶')
+    await verMes(p, 'Diciembre 2026')
     await pistaYHoyJuntos(p)
   }
   await p.setViewportSize(ANGOSTA)

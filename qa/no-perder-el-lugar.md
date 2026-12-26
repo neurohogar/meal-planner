@@ -31,9 +31,9 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 2. Ana baja hasta que «Receta 30» se ve entera en la mitad de la pantalla y anota el lugar. Toca «Receta 30»: la receta se ve desde arriba y el foco está en el título «Receta 30».
 3. Ana toca «Volver»: ve la lista donde estaba (no arriba de todo) y el foco está en «Receta 30» de la lista.
 4. Ana toca «Receta 31» y toca atrás: ve la lista donde estaba y el foco está en «Receta 31».
-5. Ana escribe «receta 3» en el buscador: ve «Receta 03» y «Receta 30» a «Receta 39». Baja hasta que «Receta 36» es la primera entera y anota el lugar. Toca «Receta 38» y toca «Volver»: el buscador sigue diciendo «receta 3», ve las mismas recetas y la lista donde estaba.
-6. Ana toca «Receta 35», toca «Editar», escribe «Al horno» en la nota y toca «Guardar»: ve la receta «Receta 35» con la nota y el foco está en «Editar». Toca «Volver»: el buscador sigue diciendo «receta 3» y ve la lista donde estaba.
-7. Ana toca «Receta 39» y toca «Borrar»: «¿Borrar «Receta 39»? También se quita de los días del calendario donde está. No se puede deshacer.» se ve sin desplazarse. Confirma: ve la lista con «receta 3» en el buscador, sin «Receta 39», en el mismo lugar o, si la lista quedó más corta que ese lugar, lo más abajo que se puede. El foco está en el título de la lista de Recetas.
+5. Ana escribe «3» en el buscador: ve 15 recetas, «Receta 01» (por su «Ingrediente 03»), «Receta 03», «Receta 13», «Receta 23», «Receta 30» a «Receta 39» y «Receta 43». Baja hasta el final de la lista y anota el lugar. Toca «Receta 38» y toca «Volver»: el buscador sigue diciendo «3», ve las mismas recetas y la lista donde estaba.
+6. Ana toca «Receta 35», toca «Editar», escribe «Al horno» en la nota y toca «Guardar»: ve la receta «Receta 35» con la nota y el foco está en «Editar». Toca «Volver»: el buscador sigue diciendo «3» y ve la lista donde estaba.
+7. Ana toca «Receta 39» y toca «Borrar»: «¿Borrar «Receta 39»? También se quita de los días del calendario donde está. No se puede deshacer.» se ve sin desplazarse. Confirma: ve la lista con «3» en el buscador, sin «Receta 39», en el mismo lugar o, si la lista quedó más corta que ese lugar, lo más abajo que se puede. El foco está en el título de la lista de Recetas.
 8. Ana borra lo escrito en el buscador. Agranda la ventana a pantalla ancha y repite los pasos 2 a 4 con «Receta 40» y «Receta 41»: lo mismo. Vuelve a pantalla angosta.
 
 ## Flujo 2: cada pestaña recuerda a qué altura quedó
@@ -59,7 +59,7 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 7. Ana escribe «Milanesas» en el buscador de la cena y toca «Crear «Milanesas»»: el formulario se ve desde arriba, con el foco en el campo del nombre, que dice «Milanesas». Toca «Cancelar»: ve el detalle donde estaba, sin «Milanesas» en ninguna comida y con el buscador de la cena cerrado y vacío; el foco está en el título «Jueves 17 de diciembre».
 8. Ana escribe otra vez «Milanesas» en la cena, toca «Crear «Milanesas»» y toca «Guardar»: ve el detalle donde estaba, con «Milanesas» al final de la cena.
 9. Ana toca atrás: ve el mes donde lo había dejado, con el foco en el día 17. Toca atrás otra vez: sale de la app.
-10. Ana vuelve a abrir la app y agranda la ventana a pantalla ancha. Baja hasta la última semana de la grilla, anota el lugar y toca el día 31: el detalle se ve desde arriba. Toca «Volver»: ve la grilla donde estaba, con el foco en el día 31. Repite con atrás: lo mismo. Vuelve a pantalla angosta.
+10. Ana vuelve a abrir la app y agranda la ventana a pantalla ancha. Baja hasta la última semana de la grilla, anota el lugar y toca el día 31: el detalle se ve desde arriba. Toca «Volver»: ve la grilla donde estaba, con el foco en el día 31. Repite con atrás: lo mismo. Abre el día 17 de diciembre de 2026, quita «Milanesas» de la cena con ✕ y repite los pasos 3 y 4, con media pantalla de 400 px: lo mismo. Vuelve a pantalla angosta.
 
 ## Flujo 4: el formulario de receta: preguntas y errores a la vista
 
@@ -72,7 +72,8 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 7. Ana escribe «1» en la cantidad de «Ingrediente 25» y borra las porciones. Empieza un corte sin aviso. Ana baja hasta el final y toca «Guardar»: «Algo falló y no se cambió nada. Probá de nuevo.» se ve sin desplazarse. Termina el corte.
 8. Ana tiene una conexión lenta. Escribe «Al horno» en la nota y toca «Guardar»; enseguida toca atrás: sigue en el formulario, con los botones bloqueados y sin ninguna pregunta. Cuando termina de guardar, ve «Receta 01» con la nota «Al horno». Termina la conexión lenta.
 9. Ana baja hasta el final de «Receta 01» y toca «Borrar»: «¿Borrar «Receta 01»? También se quita de los días del calendario donde está. No se puede deshacer.», con sus botones, se ve sin desplazarse. Toca atrás: la pregunta se cierra, sigue viendo «Receta 01» y la receta sigue en la lista.
-10. Ana agranda la ventana a pantalla ancha y repite los pasos 2, 5 y 9: lo mismo. Vuelve a pantalla angosta.
+10. Ana agranda la ventana a pantalla ancha y repite los pasos 2, 5 y 9: lo mismo. En el paso 2 escribe «Con papas» en la nota, porque «Al horno» ya quedó guardada; y para pasar de un paso al siguiente toca «Editar» y, al salir del formulario, toca «Cancelar» y confirma. Vuelve a pantalla angosta.
+11. Ana toca «Recetas», toca «Receta 01», toca «Editar», borra la nota y escribe «Con papas» con el teclado (la nota guardada es «Al horno») y toca atrás ocho veces seguidas, sin tocar nada más: sigue en la app, ve el formulario (o su pregunta «¿Descartar los cambios?», nunca una pantalla anterior) y en la nota sigue «Con papas».
 
 ## Flujo 5: «Esta receta se borró.» al volver
 
@@ -88,7 +89,9 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 3. Ana aprieta Espacio: «Ingrediente 15» vuelve a su lugar entre los sin tildar, la pantalla no se movió y el foco sigue en su tilde.
 4. Ana tilda, uno detrás del otro con el dedo, «Ingrediente 16», «Ingrediente 17» y «Ingrediente 18»: después de cada uno la pantalla no se movió.
 5. Ana baja hasta los tildados y destilda «Ingrediente 17»: vuelve a su lugar entre los sin tildar y la pantalla no se movió.
-6. Ana agranda la ventana a pantalla ancha y repite los pasos 1 a 3 con «Ingrediente 20»: lo mismo. Vuelve a pantalla angosta.
+6. Ana tiene una conexión lenta. Baja hasta que «Ingrediente 05» queda en la mitad de la pantalla y la tilda. Sin esperar, baja unos 500 px y anota el lugar. Cuando llega la respuesta de la conexión lenta, la pantalla sigue donde Ana la dejó y «Ingrediente 05» está entre los tildados. Termina la conexión lenta.
+7. Ana tiene una conexión lenta otra vez. Tilda «Ingrediente 06» y, antes de que termine, tilda «Ingrediente 07». Cuando llegan las dos respuestas, los dos están entre los tildados, el foco está en el tilde de «Ingrediente 07» y la pantalla no se movió. Termina la conexión lenta.
+8. Ana agranda la ventana a pantalla ancha y repite los pasos 1 a 3 con «Ingrediente 20»: lo mismo. Vuelve a pantalla angosta.
 
 ## Flujo 7: el atrás dentro de la app
 
@@ -101,6 +104,9 @@ Los problemas aparecían con muchas recetas y listas largas, así que casi todos
 7. Ana toca «Tarta de zapallo», toca «Borrar» y toca atrás: la pregunta se cierra y sigue en la receta, que sigue en la lista. Toca el botón «Casa», toca «Salir del grupo» y toca atrás: la pregunta se cierra y sigue en «Casa». Toca «Sacar» junto a Beto y toca atrás: la pregunta se cierra y Beto sigue en la lista de miembros.
 8. Ana abre el día 17 de diciembre de 2026, toca el buscador del almuerzo y escribe «Milanesas». Toca atrás: el buscador se cierra, sigue en el día y no se creó ni se agregó nada. Toca atrás: ve el mes.
 9. Ana abre el día 17 de diciembre de 2026 y recarga: ve el Calendario en «Diciembre 2026». Toca atrás: sale de la app.
+10. Ana vuelve a abrir la app, toca «Recetas», toca «Tarta de zapallo», toca atrás y, enseguida, toca atrás otra vez: ve la pestaña Recetas y después el Calendario, y entre un atrás y el otro la app no agregó ninguna entrada al historial (en el script, ninguna llamada a `history.pushState`).
+11. Ana toca «Recetas», toca «Tarta de zapallo», toca «Volver» y, enseguida, vuelve a tocar «Tarta de zapallo»; toca atrás: ve la pestaña Recetas; toca atrás: ve el Calendario. Después abre el día 17 de diciembre de 2026, toca «Volver» y, enseguida, vuelve a tocar el día 17; toca atrás: ve el mes; toca atrás: sale de la app. Vuelve a abrir la app.
+12. Ana toca «Recetas», toca «Tarta de zapallo» y recarga: ve el Calendario en «Diciembre 2026». Toca atrás: sale de la app.
 
 ## Flujo 8: la primera pantalla, los links y el grupo anterior
 
