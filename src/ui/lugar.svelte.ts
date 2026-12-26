@@ -96,6 +96,12 @@ export function hayAlgoQueDeshacer(): boolean {
   return !atrasQuedaParaElNavegador({ ...situacion(), ocupado: false })
 }
 
+/** Algo se está guardando o borrando: lo que se ve en el medio (por ejemplo «sin grupo» al crear uno) es transitorio. */
+export function estaOcupado(): boolean {
+  // Sin sesión (cerrar sesión) lo que se ve ya es definitivo: se consume enseguida, antes de que se abra otra página.
+  return (estado.ocupado && estado.sesion !== null) || recetasEstado.ocupado
+}
+
 /** S19 a S25: lo que hace el atrás de la persona. Pregunta a `core` y ejecuta lo que dice. */
 export function alAtras(): void {
   const situacionActual = situacion()

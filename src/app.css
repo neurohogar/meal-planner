@@ -181,7 +181,7 @@ button.cruz { min-width: 2.75rem; padding: 0.25rem 0.6rem; color: var(--suave); 
 .buscador-de-comida input { width: 100%; }
 .resultados { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--borde); border-radius: 0.6rem; background: var(--fondo); padding: 0.4rem; }
 .resultados p { margin: 0.25rem 0.4rem; }
-.sugerencias.en-linea { position: static; box-shadow: none; border: 0; background: transparent; }
+.sugerencias.en-linea { position: static; box-shadow: none; border: 0; background: transparent; flex-shrink: 0; }
 button.crear { text-align: left; color: var(--marca); }
 label.personas { max-width: 12rem; }
 label.personas input { width: 100%; }

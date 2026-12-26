@@ -64,15 +64,28 @@ describe('historial: reserva de entradas', () => {
     vi.unstubAllGlobals()
   })
 
-  it('sin un toque no agrega nada; con un toque completa la reserva', () => {
+  it('en la base completa la reserva sin un toque, desde el arranque y desde sincronizar', () => {
     const n = navegadorFalso()
+    hay = true
     iniciar()
+    expect(n.pushes()).toBe(RESERVA)
+    dejar?.()
+    const m = navegadorFalso()
+    hay = false
+    iniciar()
+    expect(m.pushes()).toBe(0)
     hay = true
     sincronizarElHistorial(true)
+    expect(m.pushes()).toBe(RESERVA)
+  })
+
+  it('con la posición mayor que 0 sin un toque no agrega nada; con un toque completa', () => {
+    const n = navegadorFalso({ menuEntradaExtra: 2 })
+    hay = true
+    iniciar()
     expect(n.pushes()).toBe(0)
     n.toca()
-    expect(n.pushes()).toBe(RESERVA)
-    expect(n.posicion()).toBe(RESERVA)
+    expect(n.pushes()).toBe(RESERVA - 2)
   })
 
   it('un atrás de la persona llama a la app una vez y no agrega entradas; el próximo toque completa', () => {
@@ -168,5 +181,28 @@ describe('historial: reserva de entradas', () => {
     n.toca()
     sincronizarElHistorial(true)
     expect(n.posicion()).toBe(RESERVA)
+  })
+})
+
+describe('historial: retener la reserva mientras algo se guarda', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('con retener en true no consume; al soltarlo y sincronizar, sí', () => {
+    const n = navegadorFalso()
+    let hay = true
+    let retiene = false
+    const dejar = escucharElAtras({ hayAlgoQueDeshacer: () => hay, alAtras: () => {}, retener: () => retiene })
+    expect(n.posicion()).toBe(RESERVA)
+    hay = false
+    retiene = true
+    sincronizarElHistorial(false)
+    expect(n.posicion()).toBe(RESERVA)
+    hay = true
+    retiene = false
+    sincronizarElHistorial(true)
+    expect(n.posicion()).toBe(RESERVA)
+    hay = false
+    sincronizarElHistorial(false)
+    expect(n.posicion()).toBe(0)
+    dejar()
   })
 })

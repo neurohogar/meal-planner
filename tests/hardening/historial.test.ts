@@ -125,27 +125,21 @@ describe('historial con el popstate diferido', () => {
     expect(alAtras).toHaveBeenCalledTimes(2)
   })
 
-  it('sin toque durante el go propio, la reserva espera al primer toque', () => {
+  it('sin toque durante el go propio, al llegar a la base la reserva se completa igual (posición 0)', () => {
     const n = enLaPosicionTres()
-    const antes = n.pushes()
     cambia(false)
     cambia(true)
     n.llegan()
-    expect(n.posicion()).toBe(0)
-    expect(n.pushes()).toBe(antes)
-    n.toca()
     expect(n.posicion()).toBe(5)
   })
 
-  it('un toque anterior al go propio no se arrastra: hace falta uno nuevo', () => {
+  it('con el go propio terminado en la base y algo que deshacer, la reserva se completa sin un toque nuevo', () => {
     const n = enLaPosicionTres()
     n.toca()
-    const antes = n.pushes()
     cambia(false)
     cambia(true)
     n.llegan()
-    expect(n.pushes()).toBe(antes)
-    expect(n.posicion()).toBe(0)
+    expect(n.posicion()).toBe(5)
   })
 
   it('el go propio llega a la base con un atrás de la persona antes: la app lo atiende solo una vez y no sale', () => {
@@ -157,7 +151,7 @@ describe('historial con el popstate diferido', () => {
     expect(n.salio()).toBe(false)
   })
 
-  it('la llegada a la base por un atrás de la persona no deja un permiso para el popstate propio siguiente', () => {
+  it('al llegar a la base (por un atrás de la persona o por el go propio) la reserva se completa; en posición > 0 hace falta un toque', () => {
     const n = navegador()
     iniciar()
     hay = true
@@ -165,17 +159,18 @@ describe('historial con el popstate diferido', () => {
     h.sincronizarElHistorial(true)
     for (let i = 0; i < 5; i++) n.atras()
     n.llegan()
-    // Llegó a la base y completó la reserva sin toque (queda en 5).
     expect(n.posicion()).toBe(5)
     n.atras()
     n.atras()
     n.llegan()
     expect(n.posicion()).toBe(3)
     const antes = n.pushes()
+    n.llegan()
+    expect(n.pushes()).toBe(antes)
     cambia(false)
     cambia(true)
     n.llegan()
-    expect(n.pushes()).toBe(antes)
+    expect(n.posicion()).toBe(5)
   })
 
   it('un popstate a la misma posición no es un atrás de la persona', () => {

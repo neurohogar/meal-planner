@@ -6,10 +6,10 @@
  * Chromium saltea con el botón atrás las entradas que un documento agrega sin un toque de la persona, y después de un
  * atrás la activación anterior ya no vale: por eso la reserva se completa solo en el primer toque (click, pointerup o
  * keydown) posterior al último atrás de la persona o a la última salida propia, y no en la respuesta al atrás.
- * Excepción: si un atrás de la persona la deja en la base (posición 0) y todavía hay algo que deshacer, la reserva se
- * completa sin esperar un toque, porque cada atrás baja una posición y sin ella el siguiente atrás sale de la app (y con un
- * formulario con cambios pierde lo escrito). En Chromium esas entradas pueden quedar salteables hasta el próximo toque, así que
- * no está garantizado que protejan; nunca es peor que no tenerlas. Con posición > 0, o al arrancar, sin un toque no se agrega nada.
+ * Excepción: en la base (posición 0) con algo que deshacer, la reserva se completa sin esperar un toque, también al arrancar y
+ * cuando cambia lo que se ve: en esa posición nunca es peor que no tenerla (sin ella el atrás sale de la app o pierde lo escrito)
+ * y, según el documento de Chromium, un toque posterior vuelve válidas todas las entradas del documento; hasta ese toque, en
+ * Chromium el atrás puede salir de la app. Con posición > 0 sigue haciendo falta el toque.
  * Cuando ya no hay nada que deshacer, las entradas que sobran se consumen de una vez con history.go(-n), que no pasa por
  * el salteo, así desde el Calendario un solo atrás sale de la app.
  */
@@ -19,6 +19,8 @@ export const RESERVA = 5
 interface Pedidos {
   /** La app tiene algo que deshacer con el atrás: hace falta la reserva. */
   hayAlgoQueDeshacer: () => boolean
+  /** Algo se guarda o se borra: no se consume la reserva (lo que se ve en el medio puede ser transitorio). */
+  retener?: () => boolean
   /** La persona tocó atrás: la app hace lo que corresponde, una vez. */
   alAtras: () => void
 }
@@ -31,8 +33,6 @@ let consumiendo: boolean
 /** Hubo un toque de la persona después del último atrás suyo o del último history.go() propio. */
 let hayToque: boolean
 let hacenFalta: boolean
-/** El atrás de la persona que se está atendiendo la dejó en la base. */
-let llegoALaBase = false
 
 function posicionDe(estado: unknown): number {
   if (typeof estado !== 'object' || estado === null || !(MARCA in estado)) return 0
@@ -40,13 +40,15 @@ function posicionDe(estado: unknown): number {
   return Math.max(0, Number.isFinite(n) ? (n as number) : 0)
 }
 
-function sincronizar(sinToque = false): void {
+function sincronizar(): void {
   if (!pedidos || consumiendo) return
   if (hacenFalta) {
-    // Solo con un toque (la entrada creada sin él queda para que el atrás la saltee); misma dirección.
-    if (!hayToque && !sinToque) return
+    // Con posición > 0 solo con un toque: en Chromium agregar sin él marca como salteables también las que ya estaban.
+    // En la base no hace falta: nunca es peor que no tenerlas, y un toque posterior las vuelve válidas a todas.
+    if (posicion > 0 && !hayToque) return
     while (posicion < RESERVA) history.pushState({ [MARCA]: ++posicion }, '')
   } else if (posicion > 0) {
+    if (pedidos.retener?.()) return
     consumiendo = true
     hayToque = false
     history.go(-posicion)
@@ -64,16 +66,11 @@ function alPopState(evento: PopStateEvent): void {
     posicion = nueva
     hayToque = false
     pedidos.alAtras()
-    llegoALaBase = nueva === 0
   } else {
     posicion = nueva
   }
   hacenFalta = pedidos.hayAlgoQueDeshacer()
-  // En la base, si todavía hay algo que deshacer, se completa la reserva aunque no haya habido un toque: el próximo atrás
-  // saldría de la app (y con un formulario con cambios, perdería lo escrito). Solo como respuesta a un atrás de la persona.
-  const sinToque = llegoALaBase
-  llegoALaBase = false
-  sincronizar(sinToque)
+  sincronizar()
 }
 
 const alTocar = () => {
